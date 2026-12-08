@@ -54,7 +54,7 @@ metainfo = i18n.merge_file(
 # https://github.com/mesonbuild/meson/issues/1687
 generate_enums = custom_target('gsettings-enums',
   input: '../lib/ephy-prefs.h',
-  output: 'org.gnome.Epiphany.enums.xml',
+  output: 'io.github.kudokudo1.PostApolloBrowser.enums.xml',
   install: true,
   install_dir: join_paths(datadir, 'glib-2.0', 'schemas'),
   capture: true,
@@ -69,7 +69,7 @@ generate_enums = custom_target('gsettings-enums',
   ]
 )
 copy_gschema = custom_target('copy-gschema-to-builddir',
-  input: 'org.gnome.epiphany.gschema.xml',
+  input: 'io.github.kudokudo1.PostApolloBrowser.gschema.xml',
   output: 'renamed-hack.gschema.xml',
   command: ['cp', '@INPUT@', '@OUTPUT@']
 )
@@ -81,7 +81,7 @@ compile_schemas = custom_target('glib-compile-schemas',
   ],
   depends: [generate_enums, copy_gschema]
 )
-install_data('org.gnome.epiphany.gschema.xml',
+install_data('io.github.kudokudo1.PostApolloBrowser.gschema.xml',
   install_dir: join_paths(datadir, 'glib-2.0', 'schemas')
 )
 
@@ -97,7 +97,7 @@ configure_file(
 
 configure_file(
   input: 'org.gnome.Epiphany.WebAppProvider.service.in',
-  output: 'org.gnome.Epiphany.WebAppProvider.service',
+  output: '@0@.WebAppProvider.service'.format(application_id),
   configuration: service_conf,
   install_dir: servicedir
 )

@@ -195,7 +195,7 @@ executable('epiphany-search-provider',
 
 webapp_codegen = gnome.gdbus_codegen('ephy-webapp-provider-generated',
   'webapp-provider/org.gnome.Epiphany.WebAppProvider.xml',
-  interface_prefix: 'org.gnome.Epiphany',
+  interface_prefix: 'io.github.kudokudo1.PostApolloBrowser',
   namespace: 'Ephy'
 )
 
