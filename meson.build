@@ -44,6 +44,16 @@ settings_namespace = 'io.github.kudokudo1.PostApolloBrowser'
 settings_base_path = '/io/github/kudokudo1/postapollobrowser/'
 credential_namespace = 'io.github.kudokudo1.PostApolloBrowser'
 
+# Preserve existing development storage.
+# Assign independent storage to all other build profiles.
+if profile != 'Devel'
+  storage_profile = profile == '' ? 'Stable' : profile
+  profile_directory_name += '-' + storage_profile.to_lower()
+  settings_namespace += '.' + storage_profile
+  settings_base_path += storage_profile.to_lower() + '/'
+  credential_namespace += '.' + storage_profile
+endif
+
 conf = configuration_data()
 conf.set_quoted('APPLICATION_ID', application_id)
 conf.set_quoted('PROFILE_DIRECTORY_NAME', profile_directory_name)
