@@ -44,7 +44,7 @@ const SecretSchema *
 ephy_sync_utils_get_secret_schema (void)
 {
   static const SecretSchema schema = {
-    "io.github.kudokudo1.PostApolloBrowser.SyncSecrets", SECRET_SCHEMA_NONE,
+    CREDENTIAL_NAMESPACE ".SyncSecrets", SECRET_SCHEMA_NONE,
     {
       { EPHY_SYNC_SECRET_ACCOUNT_KEY, SECRET_SCHEMA_ATTRIBUTE_STRING },
       { "NULL", 0 },

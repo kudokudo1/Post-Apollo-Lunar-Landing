@@ -54,36 +54,41 @@ metainfo = i18n.merge_file(
 # https://github.com/mesonbuild/meson/issues/1687
 generate_enums = custom_target('gsettings-enums',
   input: '../lib/ephy-prefs.h',
-  output: 'io.github.kudokudo1.PostApolloBrowser.enums.xml',
+  output: settings_namespace + '.enums.xml',
   install: true,
   install_dir: join_paths(datadir, 'glib-2.0', 'schemas'),
   capture: true,
   command: [find_program('glib-mkenums'),
     '--comments', '<!-- @comment@ -->',
     '--fhead', '<schemalist>',
-    '--vhead', '  <@type@ id="io.github.kudokudo1.PostApolloBrowser.@EnumName@">',
+    '--vhead', '  <@type@ id="' + settings_namespace + '.@EnumName@">',
     '--vprod', '    <value nick="@valuenick@" value="@valuenum@"/>',
     '--vtail', '  </@type@>',
     '--ftail', '</schemalist>',
     '@INPUT@'
   ]
 )
-copy_gschema = custom_target('copy-gschema-to-builddir',
+schema_conf = configuration_data()
+schema_conf.set('SETTINGS_NAMESPACE', settings_namespace)
+schema_conf.set('SETTINGS_BASE_PATH', settings_base_path)
+
+configured_schema = configure_file(
   input: 'io.github.kudokudo1.PostApolloBrowser.gschema.xml',
-  output: 'renamed-hack.gschema.xml',
-  command: ['cp', '@INPUT@', '@OUTPUT@']
+  output: settings_namespace + '.gschema.xml',
+  configuration: schema_conf,
+  install: true,
+  install_dir: join_paths(datadir, 'glib-2.0', 'schemas')
 )
+
 compile_schemas = custom_target('glib-compile-schemas',
   output: 'gschemas.compiled',
   install: false,
   command: [find_program('glib-compile-schemas'),
     meson.current_build_dir()
   ],
-  depends: [generate_enums, copy_gschema]
+  depends: [generate_enums]
 )
-install_data('io.github.kudokudo1.PostApolloBrowser.gschema.xml',
-  install_dir: join_paths(datadir, 'glib-2.0', 'schemas')
-)
+
 
 service_conf = configuration_data()
 service_conf.set('appid', application_id)

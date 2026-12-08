@@ -39,8 +39,18 @@ if profile != ''
   application_id = 'io.github.kudokudo1.PostApolloBrowser.' + profile
 endif
 
+profile_directory_name = 'post-apollo-browser'
+settings_namespace = 'io.github.kudokudo1.PostApolloBrowser'
+settings_base_path = '/io/github/kudokudo1/postapollobrowser/'
+credential_namespace = 'io.github.kudokudo1.PostApolloBrowser'
+
 conf = configuration_data()
 conf.set_quoted('APPLICATION_ID', application_id)
+conf.set_quoted('PROFILE_DIRECTORY_NAME', profile_directory_name)
+conf.set_quoted('SETTINGS_NAMESPACE', settings_namespace)
+conf.set_quoted('SETTINGS_BASE_PATH', settings_base_path)
+conf.set_quoted('CREDENTIAL_NAMESPACE', credential_namespace)
+
 conf.set_quoted('BUILD_ROOT', meson.project_build_root())
 developer_mode = get_option('developer_mode')
 conf.set10('DEVELOPER_MODE', developer_mode)

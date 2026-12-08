@@ -88,7 +88,7 @@ static const SecretSchema *
 get_schema (void)
 {
   static const SecretSchema schema = {
-    "io.github.kudokudo1.PostApolloBrowser.autofill", SECRET_SCHEMA_NONE,
+    CREDENTIAL_NAMESPACE ".autofill", SECRET_SCHEMA_NONE,
     {
       { FIELD_KEY, SECRET_SCHEMA_ATTRIBUTE_STRING },
       { "NULL", 0 }

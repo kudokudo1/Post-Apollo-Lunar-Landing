@@ -907,9 +907,9 @@ ephy_web_application_initialize_settings (const char                *profile_dir
   g_autofree char *path = NULL;
 
   name = g_path_get_basename (profile_directory);
-  settings = g_settings_new_with_path (EPHY_PREFS_WEB_SCHEMA, "/io/github/kudokudo1/postapollobrowser/web/");
+  settings = g_settings_new_with_path (EPHY_PREFS_WEB_SCHEMA, SETTINGS_BASE_PATH "web/");
 
-  path = g_build_path ("/", "/io/github/kudokudo1/postapollobrowser/web-apps/", name, "web/", NULL);
+  path = g_build_path ("/", SETTINGS_BASE_PATH "web-apps/", name, "web/", NULL);
   web_app_settings = g_settings_new_with_path (EPHY_PREFS_WEB_SCHEMA, path);
 
   for (guint i = 0; i < G_N_ELEMENTS (ephy_prefs_web_schema); i++) {
@@ -920,10 +920,10 @@ ephy_web_application_initialize_settings (const char                *profile_dir
   }
 
   g_clear_object (&settings);
-  settings = g_settings_new_with_path (EPHY_PREFS_STATE_SCHEMA, "/io/github/kudokudo1/postapollobrowser/state/");
+  settings = g_settings_new_with_path (EPHY_PREFS_STATE_SCHEMA, SETTINGS_BASE_PATH "state/");
 
   g_clear_pointer (&path, g_free);
-  path = g_build_path ("/", "/io/github/kudokudo1/postapollobrowser/web-apps/", name, "state/", NULL);
+  path = g_build_path ("/", SETTINGS_BASE_PATH "web-apps/", name, "state/", NULL);
   g_clear_object (&web_app_settings);
   web_app_settings = g_settings_new_with_path (EPHY_PREFS_STATE_SCHEMA, path);
 
@@ -936,7 +936,7 @@ ephy_web_application_initialize_settings (const char                *profile_dir
 
   if (options) {
     g_clear_pointer (&path, g_free);
-    path = g_build_path ("/", "/io/github/kudokudo1/postapollobrowser/web-apps/", name, "webapp/", NULL);
+    path = g_build_path ("/", SETTINGS_BASE_PATH "web-apps/", name, "webapp/", NULL);
     g_clear_object (&web_app_settings);
     web_app_settings = g_settings_new_with_path (EPHY_PREFS_WEB_APP_SCHEMA, path);
 
@@ -1115,7 +1115,7 @@ ephy_web_application_is_system (EphyWebApplication *app)
   profile_directory = ephy_web_application_get_profile_directory (app->id);
   name = g_path_get_basename (profile_directory);
 
-  path = g_build_path ("/", "/io/github/kudokudo1/postapollobrowser/web-apps/", name, "webapp/", NULL);
+  path = g_build_path ("/", SETTINGS_BASE_PATH "web-apps/", name, "webapp/", NULL);
   web_app_settings = g_settings_new_with_path (EPHY_PREFS_WEB_APP_SCHEMA, path);
 
   return g_settings_get_boolean (web_app_settings, EPHY_PREFS_WEB_APP_SYSTEM);
