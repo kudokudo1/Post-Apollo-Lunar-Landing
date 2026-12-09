@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+cache="$PWD/.flatpak-builder/build/epiphany-1"
+app="../build-space-race-dev"
+
+[[ -f "$cache/_flatpak_build/build.ninja" ]] || {
+    echo "Missing Space Race compilation cache."
+    exit 1
+}
+
+[[ -f "$app/metadata" ]] || {
+    echo "Missing Space Race SDK environment."
+    exit 1
+}
+
+/usr/bin/rsync -rlticO \
+    --exclude='/.git' \
+    --exclude='/.flatpak-builder' \
+    --exclude='/_flatpak_build' \
+    ./ "$cache/"
+
+time /usr/bin/flatpak build \
+    --bind-mount="/run/build/epiphany=$cache" \
+    "$app" \
+    ninja -C /run/build/epiphany/_flatpak_build -j4

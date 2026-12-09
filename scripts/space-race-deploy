@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+cache="$PWD/.flatpak-builder/build/epiphany-1"
+app="../build-space-race-dev"
+repo="../space-race-local-repo"
+id="io.github.kudokudo1.PostApolloBrowser.Devel"
+
+if /usr/bin/flatpak ps --columns=application | grep -Fxq "$id"; then
+    echo "Close Space Race before deploying."
+    exit 1
+fi
+
+./scripts/space-race-build
+
+/usr/bin/flatpak build \
+    --bind-mount="/run/build/epiphany=$cache" \
+    "$app" \
+    meson install \
+    -C /run/build/epiphany/_flatpak_build \
+    --no-rebuild
+
+/usr/bin/flatpak build-export "$repo" "$app" master
+
+/usr/bin/flatpak install --user --reinstall \
+    "$PWD/$repo" "app/$id/x86_64/master"
+
+/usr/bin/flatpak info --user --show-commit "$id"
