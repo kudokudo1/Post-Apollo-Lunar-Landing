@@ -15,6 +15,14 @@ install_data(
 
 desktop_conf = configuration_data()
 desktop_conf.set('icon', application_id)
+browser_name = 'Post Apollo // Lunar Landing'
+if profile == 'Devel'
+  browser_name = 'Post Apollo // Space Race'
+elif profile != ''
+  browser_name = 'Post Apollo Browser (' + profile + ')'
+endif
+desktop_conf.set('browser_name', browser_name)
+
 desktop = i18n.merge_file(
   input: configure_file(
     input: files('org.gnome.Epiphany.desktop.in.in'),
