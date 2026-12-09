@@ -7,7 +7,7 @@
     "tags": [
         "nightly"
     ],
-    "desktop-file-name-suffix": " (Post Apollo Development)",
+    "desktop-file-name-suffix": " (Development)",
     "finish-args": [
         "--device=dri",
         "--filesystem=xdg-download",
