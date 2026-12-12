@@ -838,7 +838,7 @@ pa_install_workspace (EphyPasswordsView *self)
   page = pa_workspace_page (_("Security"), &body);
   gtk_widget_add_css_class (page, "pa-credential-security");
   pa_workspace_label (body, _("Credential storage"), "title-2");
-  pa_workspace_label (body, _("The browser uses the system Secret Service through libsecret. Independent vault locking is not available in this build."), NULL);
+  pa_workspace_label (body, _("The browser uses libsecret for credential storage. Bitwarden migration requires a restricted Flatpak Secret portal environment. Independent vault locking is not available in this build."), NULL);
   pa_workspace_label (body, _("Copied passwords may remain in clipboard history. Avoid copying sensitive credentials on untrusted systems."), NULL);
   gtk_box_append (GTK_BOX (body), gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
   pa_workspace_label (body, _("Destructive operations"), "title-2");

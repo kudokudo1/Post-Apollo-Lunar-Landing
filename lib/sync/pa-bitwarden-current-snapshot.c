@@ -1,21 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "pa-bitwarden-current-snapshot.h"
 #include <libsecret/secret.h>
-/* P5c.7a compatibility probe only: the installed 0.21.8.2 backend
- * header is not included by secret.h, even with the unstable opt-in.
- * Scope the upstream inclusion guard to this one header; do not alter
- * SDK headers, invent declarations, or set SECRET_COMPILATION globally.
- * This is not a supported public-header integration contract. */
-#ifndef SECRET_TYPE_BACKEND
-# ifdef SECRET_COMPILATION
-#  error Unexpected global libsecret compilation mode
-# endif
-# define SECRET_COMPILATION
-# include <libsecret/secret-backend.h>
-# undef SECRET_COMPILATION
-#endif
 #include <string.h>
-
 static char *canonical(const char *origin) {
   g_autoptr(GUri) u=NULL;
   g_autofree char *host=NULL;
@@ -34,7 +20,7 @@ static char *canonical(const char *origin) {
   if (port==(https?443:80)) port=-1;
   return g_uri_join(G_URI_FLAGS_NONE,https?"https":"http",NULL,host,port,"",NULL,NULL);
 }
-static PaBwSnapshot *file_snapshot(GCancellable *cancel,GError **error) {
+static PaBwSnapshot *public_snapshot(GCancellable *cancel,GError **error) {
   g_autoptr(GHashTable) empty=g_hash_table_new(g_str_hash,g_str_equal);
   g_autoptr(GError) local=NULL;
   g_autoptr(PaBwSnapshot) snapshot=NULL;
@@ -54,7 +40,7 @@ static PaBwSnapshot *file_snapshot(GCancellable *cancel,GError **error) {
     GHashTableIter iter; gpointer k,v;
     const char *stored_user;
     if (g_cancellable_set_error_if_cancelled(cancel,error)) {g_list_free_full(rows,g_object_unref);return NULL;}
-    if (!SECRET_IS_RETRIEVABLE(p->data) || strcmp(G_OBJECT_TYPE_NAME(p->data),"SecretFileItem")) goto invalid;
+    if (!SECRET_IS_RETRIEVABLE(p->data) || SECRET_IS_ITEM(p->data)) goto invalid;
     attrs=secret_retrievable_get_attributes(SECRET_RETRIEVABLE(p->data));
     if (!attrs || g_hash_table_size(attrs)>128) goto invalid;
     g_hash_table_iter_init(&iter,attrs);
@@ -80,80 +66,101 @@ invalid:
   g_set_error_literal(error,G_IO_ERROR,G_IO_ERROR_INVALID_DATA,"Credential metadata unavailable or incomplete");return NULL;
 }
 
-/* Inspect the backend selected by libsecret, including for an empty store.
- * Never infer it from service visibility or fall back after a failed read. */
-typedef struct {
-  gboolean done;
-  SecretBackend *backend;
-  GError *error;
-} BackendResult;
-
-static void backend_ready(GObject *source, GAsyncResult *result, gpointer data)
-{
-  BackendResult *r = data;
-  (void)source;
-  r->backend = secret_backend_get_finish(result, &r->error);
-  r->done = TRUE;
+/* Restricted portal policy: never enumerate a shared keyring. The policy
+ * is intentionally narrower than libsecret's backend selection. No fallback. */
+static gboolean context_allowed(GKeyFile *info,const char *key,const char * const *allowed) {
+  g_autofree char *raw=NULL;
+  g_auto(GStrv) parts=NULL;
+  g_autoptr(GError) local=NULL;
+  if (!g_key_file_has_key(info,"Context",key,NULL)) return TRUE;
+  raw=g_key_file_get_string(info,"Context",key,&local);
+  if (!raw || local) return FALSE;
+  parts=g_strsplit(raw,";",-1);
+  for (guint i=0;parts[i];i++) {
+    gboolean ok=FALSE;
+    if (!*parts[i]) continue;
+    for (guint j=0;allowed[j];j++) if (!strcmp(parts[i],allowed[j])) ok=TRUE;
+    if (!ok) return FALSE;
+  }
+  return TRUE;
 }
-
+static gboolean metadata_allowed(GKeyFile *info) {
+  const char *none[]={NULL};
+  const char *shared[]={"ipc",NULL};
+  const char *sockets[]={"wayland","fallback-x11","x11","pulseaudio",NULL};
+  const char *devices[]={"dri",NULL};
+  return !g_key_file_has_group(info,"Session Bus Policy") &&
+         !g_key_file_has_group(info,"System Bus Policy") &&
+         context_allowed(info,"filesystems",none) && context_allowed(info,"persistent",none) &&
+         context_allowed(info,"features",none) && context_allowed(info,"shared",shared) &&
+         context_allowed(info,"sockets",sockets) && context_allowed(info,"devices",devices);
+}
+static gboolean portal_allowed(GCancellable *cancel,GError **error) {
+  g_autoptr(GKeyFile) info=g_key_file_new();
+  g_autofree char *name=NULL,*expected=NULL;
+  g_autoptr(GDBusConnection) bus=NULL;
+  g_autoptr(GVariant) active=NULL,props=NULL,boxed=NULL,version=NULL;
+  g_autoptr(GVariant) names=NULL,list=NULL;
+  GVariantIter iter;
+  const char *entry;
+  gboolean owner=FALSE;
+  if (g_cancellable_set_error_if_cancelled(cancel,error)) return FALSE;
+  if (g_getenv("SECRET_BACKEND") || g_getenv("SECRET_FILE_TEST_PATH") ||
+      g_getenv("SECRET_FILE_TEST_PASSWORD") || g_getenv("SNAP_NAME")) goto denied;
+  if (!g_key_file_load_from_file(info,"/.flatpak-info",G_KEY_FILE_NONE,NULL) || !metadata_allowed(info)) goto denied;
+  name=g_key_file_get_string(info,"Application","name",NULL);
+  if (!name || !g_application_id_is_valid(name)) goto denied;
+  expected=g_build_filename(g_get_home_dir(),".var","app",name,"data",NULL);
+  if (g_strcmp0(g_getenv("XDG_DATA_HOME"),expected) || g_strcmp0(g_get_user_data_dir(),expected)) goto denied;
+  bus=g_bus_get_sync(G_BUS_TYPE_SESSION,cancel,error);
+  if (!bus) return FALSE;
+  active=g_dbus_connection_call_sync(bus,"org.freedesktop.DBus","/org/freedesktop/DBus","org.freedesktop.DBus","NameHasOwner",g_variant_new("(s)","org.freedesktop.secrets"),G_VARIANT_TYPE("(b)"),G_DBUS_CALL_FLAGS_NONE,5000,cancel,error);
+  if (!active) return FALSE;
+  g_variant_get(active,"(b)",&owner);
+  if (owner) goto denied;
+  names=g_dbus_connection_call_sync(bus,"org.freedesktop.DBus","/org/freedesktop/DBus","org.freedesktop.DBus","ListActivatableNames",NULL,G_VARIANT_TYPE("(as)"),G_DBUS_CALL_FLAGS_NONE,5000,cancel,error);
+  if (!names) return FALSE;
+  list=g_variant_get_child_value(names,0);
+  g_variant_iter_init(&iter,list);
+  while (g_variant_iter_next(&iter,"&s",&entry)) if (!strcmp(entry,"org.freedesktop.secrets")) goto denied;
+  props=g_dbus_connection_call_sync(bus,"org.freedesktop.portal.Desktop","/org/freedesktop/portal/desktop","org.freedesktop.DBus.Properties","Get",g_variant_new("(ss)","org.freedesktop.portal.Secret","version"),G_VARIANT_TYPE("(v)"),G_DBUS_CALL_FLAGS_NONE,5000,cancel,error);
+  if (!props) return FALSE;
+  boxed=g_variant_get_child_value(props,0);
+  version=g_variant_get_variant(boxed);
+  if (!g_variant_is_of_type(version,G_VARIANT_TYPE_UINT32) || g_variant_get_uint32(version)<1) goto denied;
+  if (g_cancellable_set_error_if_cancelled(cancel,error)) return FALSE;
+  return TRUE;
+ denied:
+  g_set_error_literal(error,G_IO_ERROR,G_IO_ERROR_PERMISSION_DENIED,"Credential migration requires a restricted Flatpak Secret portal environment");
+  return FALSE;
+}
 PaBwSnapshot *pa_bw_snapshot_current(const char *schema, GCancellable *cancel, GError **error)
 {
-  g_autoptr(GMainContext) context = NULL;
-  g_autoptr(GDBusConnection) bus = NULL;
-  BackendResult r = {0};
-  PaBwSnapshot *out = NULL;
-  const char *override = g_getenv("SECRET_BACKEND");
-  if (!schema || !*schema || strlen(schema)>256 ||
-      (override && *override && strcmp(override,"file") && strcmp(override,"service"))) {
-    g_set_error_literal(error,G_IO_ERROR,G_IO_ERROR_INVALID_ARGUMENT,"Unsupported credential backend configuration");
+  if (!schema || !*schema || strlen(schema)>256) {
+    g_set_error_literal(error,G_IO_ERROR,G_IO_ERROR_INVALID_ARGUMENT,"Invalid credential schema");
     return NULL;
   }
-  if (g_file_test("/.flatpak-info",G_FILE_TEST_EXISTS) &&
-      ((override && *override) || g_getenv("SECRET_FILE_TEST_PATH") || g_getenv("SECRET_FILE_TEST_PASSWORD"))) {
-    g_set_error_literal(error,G_IO_ERROR,G_IO_ERROR_PERMISSION_DENIED,"Credential backend overrides are not supported in Flatpak");
-    return NULL;
-  }
-  if (g_cancellable_set_error_if_cancelled(cancel,error)) return NULL;
-  /* P5c.7c diagnostic: initialize through libsecret's normal password API
-   * before borrowing an additional reference with the backend getter.
-   * Upstream caches the first returned backend pointer without a separate
-   * ref; directly releasing that first result can leave a dangling cache.
-   * This randomized, metadata-only query is NOT the conflict snapshot.
-   * Never unlock items or load secret values here. Never fall back on error. */
-  {
-    g_autoptr(GHashTable) probe = g_hash_table_new(g_str_hash,g_str_equal);
-    g_autofree char *nonce = g_uuid_string_random();
-    g_autoptr(GError) local = NULL;
-    GList *matches;
-    g_hash_table_insert(probe,(gpointer)"pa-backend-init-probe",nonce);
-    matches=secret_password_searchv_sync(NULL,probe,SECRET_SEARCH_ALL,cancel,&local);
-    if (local || matches) {
-      g_list_free_full(matches,g_object_unref);
-      if (local) g_propagate_error(error,g_steal_pointer(&local));
-      else g_set_error_literal(error,G_IO_ERROR,G_IO_ERROR_INVALID_DATA,"Unexpected backend initialization match");
-      return NULL;
-    }
-  }
-  if (g_cancellable_set_error_if_cancelled(cancel,error)) return NULL;
-  context = g_main_context_new();
-  g_main_context_push_thread_default(context);
-  secret_backend_get(SECRET_BACKEND_NONE,cancel,backend_ready,&r);
-  while (!r.done) g_main_context_iteration(context,TRUE);
-  g_main_context_pop_thread_default(context);
-  if (!r.backend || r.error) {
-    if (r.backend) g_object_unref(r.backend);
-    if (r.error) g_propagate_error(error,r.error);
-    else g_set_error_literal(error,G_IO_ERROR,G_IO_ERROR_FAILED,"Credential backend unavailable");
-    return NULL;
-  }
-  if (!strcmp(G_OBJECT_TYPE_NAME(r.backend),"SecretFileBackend")) {
-    out = file_snapshot(cancel,error);
-  } else if (SECRET_IS_SERVICE(r.backend)) {
-    bus = g_bus_get_sync(G_BUS_TYPE_SESSION,cancel,error);
-    if (bus) out = pa_bw_snapshot_read(bus,schema,cancel,error);
-  } else {
-    g_set_error_literal(error,G_IO_ERROR,G_IO_ERROR_NOT_SUPPORTED,"Unknown credential backend");
-  }
-  g_object_unref(r.backend);
-  return out;
+  if (!portal_allowed(cancel,error)) return NULL;
+  return public_snapshot(cancel,error);
 }
+#ifdef PA_POLICY_TEST
+void pa_test_policy_metadata(void) {
+  const char *cases[]={
+    "[Context]\nshared=ipc;\nsockets=wayland;fallback-x11;pulseaudio;\ndevices=dri;\n",
+    "[Context]\nfilesystems=home;\n",
+    "[Context]\nsockets=session-bus;\n",
+    "[Context]\nshared=network;\n",
+    "[Session Bus Policy]\norg.freedesktop.secrets=talk\n",
+    "[System Bus Policy]\norg.example.Service=talk\n",
+    "[Context]\npersistent=.local/share;\n",
+    "[Context]\nfeatures=devel;\n",
+    "[Context]\ndevices=all;\n"
+  };
+  for (guint i=0;i<G_N_ELEMENTS(cases);i++) {
+    g_autoptr(GKeyFile) f=g_key_file_new();
+    if (!g_key_file_load_from_data(f,cases[i],-1,G_KEY_FILE_NONE,NULL) || metadata_allowed(f)!=(i==0))
+      g_error("Policy metadata case %u failed",i);
+  }
+  g_print("PASS: allowed lab metadata and eight unsafe policy fixtures\n");
+}
+#endif
