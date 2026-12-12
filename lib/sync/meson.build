@@ -7,6 +7,14 @@ libephysync_sources = [
   'ephy-password-export.c',
   'ephy-password-import.c',
   'ephy-password-manager.c',
+  'pa-bitwarden-crypto.c',
+  'pa-bitwarden-records.c',
+  'pa-bitwarden-preview.c',
+  'pa-bitwarden-preview-adapter.c',
+  'pa-bitwarden-envelope.c',
+  'pa-bitwarden-snapshot.c',
+  'pa-bitwarden-current-snapshot.c',
+  'pa-bitwarden-write.c',
   'ephy-password-record.c',
   'ephy-sync-crypto.c',
   'ephy-sync-service.c',
@@ -24,6 +32,7 @@ libephysync_deps = [
   libsecret_dep,
   libsoup_dep,
   nettle_dep,
+  dependency('libgcrypt'),
 ]
 
 libephysync_includes = include_directories(

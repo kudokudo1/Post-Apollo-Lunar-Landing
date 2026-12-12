@@ -96,4 +96,15 @@ gboolean             ephy_password_manager_forget_finish             (EphyPasswo
                                                                       GError              **error);
 void                 ephy_password_manager_forget_all                (EphyPasswordManager *self);
 
+/* PA P3e: acknowledged manual creation. */
+void                 pa_password_manager_create (EphyPasswordManager *self,
+                                                  const char *website,
+                                                  const char *username,
+                                                  const char *password,
+                                                  GAsyncReadyCallback callback,
+                                                  gpointer user_data);
+gboolean             pa_password_manager_create_finish (EphyPasswordManager *self,
+                                                         GAsyncResult *result,
+                                                         GError **error);
+
 G_END_DECLS

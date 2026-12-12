@@ -19,6 +19,7 @@
  */
 
 #include "ephy-passwords-view.h"
+#include "pa-bitwarden-ui.h"
 
 #include "ephy-shell.h"
 
@@ -93,20 +94,79 @@ forget_clicked (GtkWidget *button,
 }
 
 
+/* PA P5a shared password clipboard expiry. */
+typedef struct {
+  GdkClipboard *clipboard;
+  GWeakRef provider;
+} PaClipboardExpiry;
+
+static void
+pa_clipboard_expiry_free (gpointer data)
+{
+  PaClipboardExpiry *expiry = data;
+
+  g_weak_ref_clear (&expiry->provider);
+  g_object_unref (expiry->clipboard);
+  g_free (expiry);
+}
+
+static gboolean
+pa_clipboard_expire (gpointer data)
+{
+  PaClipboardExpiry *expiry = data;
+  GObject *provider = g_weak_ref_get (&expiry->provider);
+
+  /* Compare provider identity, never read back arbitrary clipboard text. */
+  if (provider && gdk_clipboard_is_local (expiry->clipboard) &&
+      gdk_clipboard_get_content (expiry->clipboard) == GDK_CONTENT_PROVIDER (provider))
+    gdk_clipboard_set_content (expiry->clipboard, NULL);
+  g_clear_object (&provider);
+  return G_SOURCE_REMOVE;
+}
+
+static gboolean
+pa_copy_password_with_expiry (GtkWidget *widget,
+                              const char *password)
+{
+  GdkClipboard *clipboard;
+  GdkContentProvider *provider;
+  PaClipboardExpiry *expiry;
+
+  if (!password || !*password)
+    return FALSE;
+  clipboard = gtk_widget_get_clipboard (widget);
+  provider = gdk_content_provider_new_typed (G_TYPE_STRING, password);
+  if (!gdk_clipboard_set_content (clipboard, provider)) {
+    g_object_unref (provider);
+    return FALSE;
+  }
+  expiry = g_new0 (PaClipboardExpiry, 1);
+  expiry->clipboard = g_object_ref (clipboard);
+  g_weak_ref_init (&expiry->provider, G_OBJECT (provider));
+  g_timeout_add_full (G_PRIORITY_DEFAULT, 30000, pa_clipboard_expire, expiry, pa_clipboard_expiry_free);
+  g_object_unref (provider);
+  return TRUE;
+}
+
 static void
 copy_password_clicked (GtkWidget *button,
                        gpointer   user_data)
 {
   const char *password = user_data;
+  GtkWidget *ancestor = gtk_widget_get_ancestor (button, EPHY_TYPE_PASSWORDS_VIEW);
+  EphyPasswordsView *self;
+  AdwToastOverlay *toast_overlay;
+  AdwToast *toast;
 
-  if (password) {
-    EphyPasswordsView *self = EPHY_PASSWORDS_VIEW (gtk_widget_get_ancestor (button, EPHY_TYPE_PASSWORDS_VIEW));
-    AdwToastOverlay *toast_overlay = ephy_data_view_get_toast_overlay (self->data_view);
-    AdwToast *toast = adw_toast_new (_("Password copied"));
-
-    gdk_clipboard_set_text (gtk_widget_get_clipboard (GTK_WIDGET (button)), password);
-    adw_toast_overlay_add_toast (toast_overlay, toast);
-  }
+  if (!ancestor)
+    return;
+  self = EPHY_PASSWORDS_VIEW (ancestor);
+  toast_overlay = ephy_data_view_get_toast_overlay (self->data_view);
+  if (pa_copy_password_with_expiry (button, password))
+    toast = adw_toast_new (_("Password copied. Clipboard clear attempted after 30 seconds; history may retain it."));
+  else
+    toast = adw_toast_new (_("Password copy failed."));
+  adw_toast_overlay_add_toast (toast_overlay, toast);
 }
 
 static void
@@ -364,6 +424,443 @@ password_filter (GtkListBoxRow *row,
   return visible;
 }
 
+#include "pa-password-generator.h"
+
+/* PA P3c workspace */
+static void
+pa_workspace_label (GtkWidget *box,
+                    const char *text,
+                    const char *style)
+{
+  GtkWidget *label = gtk_label_new (text);
+
+  gtk_label_set_wrap (GTK_LABEL (label), TRUE);
+  gtk_label_set_xalign (GTK_LABEL (label), 0.0);
+  gtk_label_set_max_width_chars (GTK_LABEL (label), 55);
+  if (style)
+    gtk_widget_add_css_class (label, style);
+  gtk_box_append (GTK_BOX (box), label);
+}
+
+static GtkWidget *
+pa_workspace_page (const char *title,
+                   GtkWidget **body)
+{
+  GtkWidget *page = adw_toolbar_view_new ();
+  GtkWidget *header = adw_header_bar_new ();
+  GtkWidget *heading = gtk_label_new (title);
+  GtkWidget *scroll = gtk_scrolled_window_new ();
+  GtkWidget *clamp = adw_clamp_new ();
+  GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
+
+  gtk_widget_add_css_class (heading, "title");
+  adw_header_bar_set_title_widget (ADW_HEADER_BAR (header), heading);
+  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (page), header);
+  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  gtk_widget_set_margin_top (box, 18);
+  gtk_widget_set_margin_bottom (box, 18);
+  gtk_widget_set_margin_start (box, 18);
+  gtk_widget_set_margin_end (box, 18);
+  adw_clamp_set_child (ADW_CLAMP (clamp), box);
+  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), clamp);
+  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (page), scroll);
+  *body = box;
+  return page;
+}
+
+static GtkWidget *
+pa_workspace_action (GtkWidget *box,
+                     const char *label,
+                     const char *action,
+                     const char *style)
+{
+  GtkWidget *button = gtk_button_new_with_label (label);
+
+  gtk_actionable_set_action_name (GTK_ACTIONABLE (button), action);
+  if (style)
+    gtk_widget_add_css_class (button, style);
+  gtk_box_append (GTK_BOX (box), button);
+  return button;
+}
+
+/* PA P3d generator UI. */
+typedef struct {
+  GtkWidget *length;
+  GtkWidget *classes[4];
+  GtkWidget *exclude;
+  GtkWidget *reveal;
+  GtkWidget *output;
+  GtkWidget *copy;
+  GtkWidget *status;
+  char value[PA_PASSWORD_MAX + 1];
+} PaGenerator;
+
+static void
+pa_generator_refresh (PaGenerator *gen)
+{
+  gboolean has_value = gen->value[0] != '\0';
+  GString *masked;
+  gsize i;
+
+  if (!has_value) {
+    gtk_label_set_text (GTK_LABEL (gen->output), _("No password generated"));
+  } else if (gtk_check_button_get_active (GTK_CHECK_BUTTON (gen->reveal))) {
+    gtk_label_set_text (GTK_LABEL (gen->output), gen->value);
+  } else {
+    masked = g_string_new (NULL);
+    for (i = 0; i < strlen (gen->value); i++)
+      g_string_append (masked, "•");
+    gtk_label_set_text (GTK_LABEL (gen->output), masked->str);
+    g_string_free (masked, TRUE);
+  }
+  gtk_widget_set_sensitive (gen->copy, has_value);
+  gtk_widget_set_sensitive (gen->reveal, has_value);
+}
+
+static void
+pa_generator_reveal (GtkCheckButton *button, gpointer data)
+{
+  (void)button;
+  pa_generator_refresh (data);
+}
+
+static void
+pa_generator_reset (PaGenerator *gen)
+{
+  pa_password_wipe (gen->value, sizeof gen->value);
+  gtk_check_button_set_active (GTK_CHECK_BUTTON (gen->reveal), FALSE);
+  pa_generator_refresh (gen);
+}
+
+static void
+pa_generator_generate (GtkButton *button, gpointer data)
+{
+  PaGenerator *gen = data;
+  unsigned int mask = 0;
+  unsigned int i;
+  unsigned int length;
+
+  (void)button;
+  pa_generator_reset (gen);
+  for (i = 0; i < 4; i++)
+    if (gtk_check_button_get_active (GTK_CHECK_BUTTON (gen->classes[i])))
+      mask |= 1u << i;
+  if (!mask) {
+    gtk_label_set_text (GTK_LABEL (gen->status), _("Choose at least one character class."));
+    return;
+  }
+  length = (unsigned int)gtk_spin_button_get_value_as_int (GTK_SPIN_BUTTON (gen->length));
+  if (!pa_password_generate (gen->value, length, mask,
+                            gtk_check_button_get_active (GTK_CHECK_BUTTON (gen->exclude)))) {
+    gtk_label_set_text (GTK_LABEL (gen->status), _("Generation failed. No password was produced."));
+    return;
+  }
+  pa_generator_refresh (gen);
+  gtk_label_set_text (GTK_LABEL (gen->status), _("Generated locally. Not saved to your logins."));
+}
+
+static void
+pa_generator_copy (GtkButton *button, gpointer data)
+{
+  PaGenerator *gen = data;
+
+  if (!gen->value[0])
+    return;
+  if (!pa_copy_password_with_expiry (GTK_WIDGET (button), gen->value)) {
+    gtk_label_set_text (GTK_LABEL (gen->status), _("Clipboard copy failed."));
+    return;
+  }
+  gtk_label_set_text (GTK_LABEL (gen->status), _("Copied. Clearing is attempted after 30 seconds if this copy is still current. Clipboard history may retain it."));
+}
+
+static void
+pa_generator_unmap (GtkWidget *widget, gpointer data)
+{
+  PaGenerator *gen = data;
+
+  (void)widget;
+  pa_generator_reset (gen);
+  gtk_label_set_text (GTK_LABEL (gen->status), _("Generate a new password when needed."));
+}
+
+static void
+pa_generator_free (gpointer data)
+{
+  PaGenerator *gen = data;
+
+  pa_password_wipe (gen->value, sizeof gen->value);
+  g_free (gen);
+}
+
+static void
+pa_install_generator (GtkWidget *body)
+{
+  PaGenerator *gen = g_new0 (PaGenerator, 1);
+  GtkWidget *row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
+  GtkWidget *label = gtk_label_new (_("Length"));
+  GtkWidget *generate = gtk_button_new_with_label (_("Generate password"));
+  const char *names[] = { _("Uppercase letters"), _("Lowercase letters"), _("Numbers"), _("Special characters") };
+  unsigned int i;
+
+  g_object_set_data_full (G_OBJECT (body), "pa-generator-state", gen, pa_generator_free);
+  pa_workspace_label (body, _("Password generator"), "title-2");
+  gen->output = gtk_label_new (NULL);
+  gtk_label_set_selectable (GTK_LABEL (gen->output), FALSE);
+  gtk_label_set_wrap (GTK_LABEL (gen->output), TRUE);
+  gtk_label_set_wrap_mode (GTK_LABEL (gen->output), PANGO_WRAP_CHAR);
+  gtk_label_set_max_width_chars (GTK_LABEL (gen->output), 40);
+  gtk_widget_add_css_class (gen->output, "monospace");
+  gtk_widget_add_css_class (gen->output, "pa-generated-password");
+  gtk_box_append (GTK_BOX (body), gen->output);
+  gen->reveal = gtk_check_button_new_with_label (_("Reveal password"));
+  gen->copy = gtk_button_new_with_label (_("Copy password"));
+  gtk_box_append (GTK_BOX (body), gen->reveal);
+  gtk_box_append (GTK_BOX (body), gen->copy);
+  gtk_widget_set_hexpand (label, TRUE);
+  gtk_label_set_xalign (GTK_LABEL (label), 0.0);
+  gen->length = gtk_spin_button_new_with_range (PA_PASSWORD_MIN, PA_PASSWORD_MAX, 1);
+  gtk_spin_button_set_value (GTK_SPIN_BUTTON (gen->length), 24);
+  gtk_box_append (GTK_BOX (row), label);
+  gtk_box_append (GTK_BOX (row), gen->length);
+  gtk_box_append (GTK_BOX (body), row);
+  for (i = 0; i < 4; i++) {
+    gen->classes[i] = gtk_check_button_new_with_label (names[i]);
+    gtk_check_button_set_active (GTK_CHECK_BUTTON (gen->classes[i]), TRUE);
+    gtk_box_append (GTK_BOX (body), gen->classes[i]);
+  }
+  gen->exclude = gtk_check_button_new_with_label (_("Exclude ambiguous characters (0 O 1 I l |)"));
+  gtk_check_button_set_active (GTK_CHECK_BUTTON (gen->exclude), TRUE);
+  gtk_box_append (GTK_BOX (body), gen->exclude);
+  gtk_widget_add_css_class (generate, "suggested-action");
+  gtk_box_append (GTK_BOX (body), generate);
+  gen->status = gtk_label_new (_("Choose options and generate. Changes apply on the next generation."));
+  gtk_label_set_wrap (GTK_LABEL (gen->status), TRUE);
+  gtk_label_set_xalign (GTK_LABEL (gen->status), 0.0);
+  gtk_box_append (GTK_BOX (body), gen->status);
+  g_signal_connect (generate, "clicked", G_CALLBACK (pa_generator_generate), gen);
+  g_signal_connect (gen->copy, "clicked", G_CALLBACK (pa_generator_copy), gen);
+  g_signal_connect (gen->reveal, "toggled", G_CALLBACK (pa_generator_reveal), gen);
+  g_signal_connect (body, "unmap", G_CALLBACK (pa_generator_unmap), gen);
+  pa_generator_refresh (gen);
+}
+
+/* PA P3e manual login form. */
+typedef struct {
+  EphyPasswordsView *view;
+  GtkWidget *expander;
+  GtkWidget *website;
+  GtkWidget *username;
+  GtkWidget *password;
+  GtkWidget *status;
+  gboolean busy;
+} PaManualLogin;
+
+static void
+pa_manual_reload_cb (GList **records, gpointer data)
+{
+  EphyPasswordsView *self = data;
+
+  populate_model_cb (records, self);
+  g_object_unref (self);
+}
+
+static void
+pa_manual_saved (GObject *source, GAsyncResult *result, gpointer data)
+{
+  EphyPasswordsView *self = data;
+  PaManualLogin *form = g_object_get_data (G_OBJECT (self), "pa-manual-login-state");
+  g_autoptr (GError) error = NULL;
+  gboolean saved = pa_password_manager_create_finish (EPHY_PASSWORD_MANAGER (source), result, &error);
+
+  form->busy = FALSE;
+  gtk_widget_set_sensitive (adw_dialog_get_child (ADW_DIALOG (self)), TRUE);
+  if (saved) {
+    gtk_editable_set_text (GTK_EDITABLE (form->website), "");
+    gtk_editable_set_text (GTK_EDITABLE (form->username), "");
+    gtk_expander_set_expanded (GTK_EXPANDER (form->expander), FALSE);
+    if (gtk_widget_get_mapped (GTK_WIDGET (self))) {
+      gtk_list_box_remove_all (GTK_LIST_BOX (self->listbox));
+      g_clear_list (&self->records, g_object_unref);
+      ephy_data_view_set_has_data (self->data_view, FALSE);
+      ephy_data_view_set_is_loading (self->data_view, TRUE);
+      ephy_password_manager_query (self->manager, NULL, NULL, NULL, NULL, NULL, NULL,
+                                   FALSE, pa_manual_reload_cb, g_object_ref (self));
+      adw_toast_overlay_add_toast (ephy_data_view_get_toast_overlay (self->data_view),
+                                   adw_toast_new (_("Login saved")));
+    }
+    gtk_label_set_text (GTK_LABEL (form->status), _("Login saved."));
+  } else if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_EXISTS)) {
+    gtk_label_set_text (GTK_LABEL (form->status), _("This website and username already have a login. Edit it in Logins instead."));
+  } else if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT)) {
+    gtk_label_set_text (GTK_LABEL (form->status), _("Enter a valid HTTPS website origin, username and password. Re-enter the password to retry."));
+  } else {
+    gtk_label_set_text (GTK_LABEL (form->status), _("Storage did not confirm the save. Check Logins before retrying."));
+  }
+  g_object_unref (self);
+}
+
+static void
+pa_manual_submit (GtkButton *button, gpointer data)
+{
+  PaManualLogin *form = data;
+  EphyPasswordsView *self = form->view;
+  const char *website;
+  const char *username;
+  const char *password;
+
+  if (form->busy || ephy_data_view_get_is_loading (self->data_view))
+    return;
+  website = gtk_editable_get_text (GTK_EDITABLE (form->website));
+  username = gtk_editable_get_text (GTK_EDITABLE (form->username));
+  password = gtk_editable_get_text (GTK_EDITABLE (form->password));
+  if (!*website || !*username || !*password) {
+    gtk_label_set_text (GTK_LABEL (form->status), _("All three fields are required."));
+    return;
+  }
+  form->busy = TRUE;
+  gtk_widget_set_sensitive (adw_dialog_get_child (ADW_DIALOG (self)), FALSE);
+  gtk_label_set_text (GTK_LABEL (form->status), _("Checking and saving login…"));
+  pa_password_manager_create (self->manager, website, username, password,
+                              pa_manual_saved, g_object_ref (self));
+  /* The asynchronous operation owns a record copy, not the widget buffer. */
+  gtk_editable_set_text (GTK_EDITABLE (form->password), "");
+}
+
+static void
+pa_manual_unmap (GtkWidget *widget, gpointer data)
+{
+  PaManualLogin *form = data;
+
+  gtk_editable_set_text (GTK_EDITABLE (form->password), "");
+}
+
+static void
+pa_manual_expanded (GObject *object, GParamSpec *pspec, gpointer data)
+{
+  PaManualLogin *form = data;
+
+  if (!gtk_expander_get_expanded (GTK_EXPANDER (object)))
+    gtk_editable_set_text (GTK_EDITABLE (form->password), "");
+}
+
+static GtkWidget *
+pa_install_manual_login (EphyPasswordsView *self, GtkWidget *logins)
+{
+  PaManualLogin *form = g_new0 (PaManualLogin, 1);
+  GtkWidget *wrapper = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+  GtkWidget *body = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
+  GtkWidget *save = gtk_button_new_with_label (_("Save login"));
+
+  form->view = self;
+  form->expander = gtk_expander_new (_("Add login"));
+  form->website = gtk_entry_new ();
+  form->username = gtk_entry_new ();
+  form->password = gtk_password_entry_new ();
+  form->status = gtk_label_new (_("Use the HTTPS origin only, for example https://example.invalid. Existing logins will not be overwritten."));
+  gtk_entry_set_placeholder_text (GTK_ENTRY (form->website), _("https://example.invalid"));
+  gtk_entry_set_max_length (GTK_ENTRY (form->website), 2048);
+  gtk_entry_set_placeholder_text (GTK_ENTRY (form->username), _("Username"));
+  gtk_entry_set_max_length (GTK_ENTRY (form->username), 1024);
+  gtk_password_entry_set_show_peek_icon (GTK_PASSWORD_ENTRY (form->password), TRUE);
+  gtk_label_set_wrap (GTK_LABEL (form->status), TRUE);
+  gtk_label_set_xalign (GTK_LABEL (form->status), 0.0);
+  gtk_widget_set_margin_start (form->expander, 12);
+  gtk_widget_set_margin_end (form->expander, 12);
+  gtk_widget_set_margin_top (form->expander, 6);
+  gtk_widget_set_margin_bottom (form->expander, 6);
+  pa_workspace_label (body, _("Website origin"), NULL);
+  gtk_box_append (GTK_BOX (body), form->website);
+  pa_workspace_label (body, _("Username"), NULL);
+  gtk_box_append (GTK_BOX (body), form->username);
+  pa_workspace_label (body, _("Password"), NULL);
+  gtk_box_append (GTK_BOX (body), form->password);
+  gtk_widget_add_css_class (save, "suggested-action");
+  gtk_box_append (GTK_BOX (body), save);
+  gtk_box_append (GTK_BOX (body), form->status);
+  gtk_expander_set_child (GTK_EXPANDER (form->expander), body);
+  gtk_widget_set_vexpand (logins, TRUE);
+  gtk_box_append (GTK_BOX (wrapper), logins);
+  gtk_box_append (GTK_BOX (wrapper), gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
+  gtk_box_append (GTK_BOX (wrapper), form->expander);
+  gtk_widget_add_css_class (form->expander, "pa-manual-login");
+  g_object_set_data_full (G_OBJECT (self), "pa-manual-login-state", form, g_free);
+  g_object_bind_property (self->data_view, "is-loading", form->expander, "sensitive",
+                          G_BINDING_SYNC_CREATE | G_BINDING_INVERT_BOOLEAN);
+  g_signal_connect (save, "clicked", G_CALLBACK (pa_manual_submit), form);
+  g_signal_connect (form->expander, "notify::expanded", G_CALLBACK (pa_manual_expanded), form);
+  g_signal_connect (wrapper, "unmap", G_CALLBACK (pa_manual_unmap), form);
+  return wrapper;
+}
+
+static void
+pa_install_workspace (EphyPasswordsView *self)
+{
+  GtkWidget *outer = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+  GtkWidget *stack = gtk_stack_new ();
+  GtkWidget *switcher = gtk_stack_switcher_new ();
+  GtkWidget *logins = GTK_WIDGET (self->data_view);
+  GtkWidget *page;
+  GtkWidget *body;
+  GtkWidget *remove;
+  GObject *clear_button;
+  GtkWidget *clear_bar;
+
+  /* Do not change the shared EphyDataView class or other data dialogs. */
+  clear_button = gtk_widget_get_template_child (logins, EPHY_TYPE_DATA_VIEW, "clear_button");
+  if (GTK_IS_WIDGET (clear_button)) {
+    clear_bar = gtk_widget_get_ancestor (GTK_WIDGET (clear_button), GTK_TYPE_ACTION_BAR);
+    gtk_widget_set_visible (clear_bar ? clear_bar : GTK_WIDGET (clear_button), FALSE);
+  }
+
+  /* Preserve the exact existing login list, search, editor and model. */
+  g_object_ref (logins);
+  adw_dialog_set_child (ADW_DIALOG (self), NULL);
+  gtk_stack_add_titled (GTK_STACK (stack), pa_install_manual_login (self, logins), "logins", _("Logins"));
+  g_object_unref (logins);
+
+  page = pa_workspace_page (_("Generator"), &body);
+  gtk_widget_add_css_class (page, "pa-credential-generator");
+  pa_install_generator (body);
+  gtk_stack_add_titled (GTK_STACK (stack), page, "generator", _("Generator"));
+
+  page = pa_workspace_page (_("Transfer"), &body);
+  gtk_widget_add_css_class (page, "pa-credential-transfer");
+  pa_workspace_label (body, _("Import existing logins"), "title-2");
+  pa_workspace_label (body, _("Use the existing browser importer. Dedicated Bitwarden migration is not yet available."), NULL);
+  pa_workspace_action (body, _("Import passwords…"), "app.import-passwords", NULL);
+  pa_bw_install_preview_button (body, self->manager);
+  gtk_box_append (GTK_BOX (body), gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
+  pa_workspace_label (body, _("Export logins"), "title-2");
+  pa_workspace_label (body, _("Warning: the existing CSV export is not encrypted. Anyone with access to the exported file can read its passwords."), NULL);
+  pa_workspace_action (body, _("Export unencrypted CSV…"), "app.export-passwords", NULL);
+  gtk_stack_add_titled (GTK_STACK (stack), page, "transfer", _("Transfer"));
+
+  page = pa_workspace_page (_("Security"), &body);
+  gtk_widget_add_css_class (page, "pa-credential-security");
+  pa_workspace_label (body, _("Credential storage"), "title-2");
+  pa_workspace_label (body, _("The browser uses the system Secret Service through libsecret. Independent vault locking is not available in this build."), NULL);
+  pa_workspace_label (body, _("Copied passwords may remain in clipboard history. Avoid copying sensitive credentials on untrusted systems."), NULL);
+  gtk_box_append (GTK_BOX (body), gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
+  pa_workspace_label (body, _("Destructive operations"), "title-2");
+  pa_workspace_label (body, _("Deleting all saved passwords cannot be undone. This opens the existing confirmation dialog."), NULL);
+  remove = pa_workspace_action (body, _("Delete all passwords…"), "passwords.forget-all", "destructive-action");
+  g_object_bind_property (self->data_view, "has-data", remove, "sensitive", G_BINDING_SYNC_CREATE);
+  gtk_stack_add_titled (GTK_STACK (stack), page, "security", _("Security"));
+
+  gtk_widget_add_css_class (outer, "pa-credential-workspace");
+  gtk_widget_add_css_class (switcher, "pa-credential-navigation");
+  gtk_stack_switcher_set_stack (GTK_STACK_SWITCHER (switcher), GTK_STACK (stack));
+  gtk_widget_set_halign (switcher, GTK_ALIGN_CENTER);
+  gtk_widget_set_margin_top (switcher, 6);
+  gtk_widget_set_margin_bottom (switcher, 6);
+  gtk_widget_set_vexpand (stack, TRUE);
+  gtk_box_append (GTK_BOX (outer), stack);
+  gtk_box_append (GTK_BOX (outer), gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
+  gtk_box_append (GTK_BOX (outer), switcher);
+  gtk_stack_set_visible_child_name (GTK_STACK (stack), "logins");
+  adw_dialog_set_child (ADW_DIALOG (self), outer);
+}
+
 static void
 ephy_passwords_view_init (EphyPasswordsView *self)
 {
@@ -381,7 +878,8 @@ ephy_passwords_view_init (EphyPasswordsView *self)
 
   populate_model (self);
 
-  ephy_data_view_set_options_menu (EPHY_DATA_VIEW (self->data_view), G_MENU_MODEL (self->options_menu));
+  ephy_data_view_set_options_menu (EPHY_DATA_VIEW (self->data_view), NULL);
+  pa_install_workspace (self);
 }
 
 void

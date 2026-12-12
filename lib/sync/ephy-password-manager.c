@@ -419,7 +419,15 @@ secret_password_store_cb (GObject               *source_object,
   origin = ephy_password_record_get_origin (data->record);
   username = ephy_password_record_get_username (data->record);
 
-  secret_password_store_finish (result, &error);
+  if (!secret_password_store_finish (result, &error) && !error)
+    error = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_FAILED, "Secret storage did not confirm the save");
+  if (data->task)
+    g_object_set_data (G_OBJECT (data->manager), "pa-manual-create-pending", NULL);
+  if (data->task && error) {
+    g_task_return_error (data->task, error);
+    manage_record_async_data_free (data);
+    return;
+  }
   if (error) {
     if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
       g_warning ("Failed to store password record for (%s, %s, %s, %s, %s) (is the secret service or secrets portal broken?): %s",
@@ -433,14 +441,19 @@ secret_password_store_cb (GObject               *source_object,
     g_error_free (error);
   } else {
     ephy_password_manager_cache_add (data->manager, origin, username);
+    if (data->task) {
+      g_signal_emit (data->manager, signals[SYNCHRONIZABLE_MODIFIED], 0, data->record, FALSE);
+      g_task_return_boolean (data->task, TRUE);
+    }
   }
 
   manage_record_async_data_free (data);
 }
 
 static void
-ephy_password_manager_store_record (EphyPasswordManager *self,
-                                    EphyPasswordRecord  *record)
+ephy_password_manager_store_record_with_task (EphyPasswordManager *self,
+                                              EphyPasswordRecord  *record,
+                                              GTask               *task)
 {
   GHashTable *attributes;
   const char *id;
@@ -487,10 +500,157 @@ ephy_password_manager_store_record (EphyPasswordManager *self,
   secret_password_storev (EPHY_FORM_PASSWORD_SCHEMA,
                           attributes, NULL, label, password, NULL,
                           (GAsyncReadyCallback)secret_password_store_cb,
-                          manage_record_async_data_new (self, record, NULL));
+                          manage_record_async_data_new (self, record, task));
 
   g_free (label);
   g_hash_table_unref (attributes);
+}
+
+static void
+ephy_password_manager_store_record (EphyPasswordManager *self,
+                                    EphyPasswordRecord  *record)
+{
+  ephy_password_manager_store_record_with_task (self, record, NULL);
+}
+
+/* PA P3e: acknowledged manual creation, never update an existing record. */
+static char *
+pa_manual_origin (const char *input)
+{
+  g_autoptr (GUri) uri = NULL;
+  g_autofree char *host = NULL;
+  const char *p;
+  const char *path;
+  const char *label;
+  const char *last;
+  int port;
+
+  if (!input || !*input || strlen (input) > 2048)
+    return NULL;
+  for (p = input; *p; p++) {
+    if ((guchar)*p < 33 || (guchar)*p > 126 || *p == '%' || *p == '\\')
+      return NULL;
+  }
+  uri = g_uri_parse (input, G_URI_FLAGS_NONE, NULL);
+  if (!uri || g_strcmp0 (g_uri_get_scheme (uri), "https") != 0 ||
+      g_uri_get_userinfo (uri) || g_uri_get_query (uri) || g_uri_get_fragment (uri) ||
+      !g_uri_get_host (uri))
+    return NULL;
+  path = g_uri_get_path (uri);
+  if (path && *path && strcmp (path, "/") != 0)
+    return NULL;
+  host = g_ascii_strdown (g_uri_get_host (uri), -1);
+  /* First release: unambiguous ASCII DNS origins only. No IPs, IDNs or
+   * single-label names until their browser-origin normalization is tested. */
+  if (strlen (host) > 253 || !strchr (host, '.'))
+    return NULL;
+  label = host;
+  last = host;
+  for (p = host; ; p++) {
+    if (*p == '.' || !*p) {
+      if (p == label || p - label > 63 || *label == '-' || p[-1] == '-')
+        return NULL;
+      last = label;
+      label = p + 1;
+      if (!*p)
+        break;
+    } else if (!g_ascii_isalnum (*p) && *p != '-') {
+      return NULL;
+    }
+  }
+  /* Avoid alternative numeric IPv4 spellings and IDN/punycode ambiguity. */
+  for (p = host; p && *p; p = strchr (p, '.') ? strchr (p, '.') + 1 : NULL)
+    if (g_str_has_prefix (p, "xn--"))
+      return NULL;
+  for (p = last; *p; p++)
+    if (!g_ascii_isalpha (*p))
+      return NULL;
+  port = g_uri_get_port (uri);
+  if (port == 0 || port > 65535)
+    return NULL;
+  if (port == -1 || port == 443)
+    return g_strdup_printf ("https://%s", host);
+  return g_strdup_printf ("https://%s:%d", host, port);
+}
+
+static void
+pa_manual_duplicate_checked (GObject *source_object,
+                             GAsyncResult *result,
+                             gpointer user_data)
+{
+  g_autoptr (GTask) task = G_TASK (user_data);
+  EphyPasswordManager *self = g_task_get_source_object (task);
+  EphyPasswordRecord *record = g_task_get_task_data (task);
+  GError *error = NULL;
+  GList *matches = secret_password_search_finish (result, &error);
+  gboolean duplicate = matches != NULL;
+
+  g_list_free_full (matches, g_object_unref);
+  if (error) {
+    g_object_set_data (G_OBJECT (self), "pa-manual-create-pending", NULL);
+    g_task_return_error (task, error);
+    return;
+  }
+  if (duplicate) {
+    g_object_set_data (G_OBJECT (self), "pa-manual-create-pending", NULL);
+    g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_EXISTS,
+                             "A credential already exists for this origin and username");
+    return;
+  }
+  ephy_password_manager_store_record_with_task (self, record, task);
+}
+
+void
+pa_password_manager_create (EphyPasswordManager *self,
+                            const char *website,
+                            const char *username,
+                            const char *password,
+                            GAsyncReadyCallback callback,
+                            gpointer user_data)
+{
+  g_autoptr (GTask) task = g_task_new (self, NULL, callback, user_data);
+  g_autofree char *origin = pa_manual_origin (website);
+  g_autofree char *uuid = NULL;
+  g_autofree char *id = NULL;
+  EphyPasswordRecord *record;
+  GHashTable *attributes;
+  gint64 timestamp;
+
+  if (!origin || !username || !*username || strlen (username) > 1024 ||
+      !g_utf8_validate (username, -1, NULL) || !password || !*password ||
+      strlen (password) > 16384 || !g_utf8_validate (password, -1, NULL)) {
+    g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
+                             "Invalid manual login fields");
+    return;
+  }
+  if (g_object_get_data (G_OBJECT (self), "pa-manual-create-pending")) {
+    g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_PENDING,
+                             "Another manual creation is pending");
+    return;
+  }
+  g_object_set_data (G_OBJECT (self), "pa-manual-create-pending", GINT_TO_POINTER (1));
+  /* A UUID makes this a new record, not a replace operation. The preflight
+   * refuses existing origin/username records regardless of form field names. */
+  uuid = g_uuid_string_random ();
+  id = g_strdup_printf ("{%s}", uuid);
+  timestamp = g_get_real_time () / 1000;
+  record = ephy_password_record_new (id, origin, origin, username, password,
+                                     NULL, NULL, timestamp, timestamp);
+  g_task_set_task_data (task, record, g_object_unref);
+  attributes = get_attributes_table (NULL, origin, NULL, username, NULL, NULL, -1);
+  secret_password_searchv (EPHY_FORM_PASSWORD_SCHEMA, attributes,
+                           SECRET_SEARCH_ALL | SECRET_SEARCH_UNLOCK, NULL,
+                           pa_manual_duplicate_checked, g_object_ref (task));
+  g_hash_table_unref (attributes);
+}
+
+gboolean
+pa_password_manager_create_finish (EphyPasswordManager *self,
+                                   GAsyncResult *result,
+                                   GError **error)
+{
+  g_return_val_if_fail (g_task_is_valid (result, self), FALSE);
+  return g_task_propagate_boolean (G_TASK (result), error);
 }
 
 static GList *
