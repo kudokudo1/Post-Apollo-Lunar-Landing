@@ -96,6 +96,19 @@ gboolean             ephy_password_manager_forget_finish             (EphyPasswo
                                                                       GError              **error);
 void                 ephy_password_manager_forget_all                (EphyPasswordManager *self);
 
+/* PA P5c.10c: internal creation reservation shared with migration.
+ * A successful reservation must be released on refusal, or transferred
+ * exactly once to create_reserved. Not a vault-wide or cross-process lock. */
+gboolean             pa_password_manager_reserve_creation (GTask *owner);
+void                 pa_password_manager_release_creation (GTask *owner);
+void                 pa_password_manager_create_reserved (EphyPasswordManager *self,
+                                                           const char *website,
+                                                           const char *username,
+                                                           const char *password,
+                                                           GTask *reservation,
+                                                           GAsyncReadyCallback callback,
+                                                           gpointer user_data);
+
 /* PA P3e: acknowledged manual creation. */
 void                 pa_password_manager_create (EphyPasswordManager *self,
                                                   const char *website,

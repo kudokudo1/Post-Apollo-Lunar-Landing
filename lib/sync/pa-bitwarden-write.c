@@ -4,7 +4,6 @@
 #include <stdlib.h>
 #include <string.h>
 #define SCHEMA "io.github.kudokudo1.PostApolloBrowser.Security.FormPassword"
-#define PENDING "pa-bitwarden-write-pending"
 
 typedef struct {
   GPtrArray *rows;
@@ -19,8 +18,7 @@ static void request_free(gpointer data)
 }
 static void fail(GTask *task, GIOErrorEnum code, const char *message)
 {
-  GObject *manager = g_task_get_source_object(task);
-  g_object_set_data(manager, PENDING, NULL);
+  pa_password_manager_release_creation(task);
   g_task_return_new_error(task, G_IO_ERROR, code, "%s", message);
 }
 static void recheck(GTask *task, gpointer source, gpointer data, GCancellable *cancel)
@@ -50,7 +48,6 @@ static void stored(GObject *source, GAsyncResult *result, gpointer data)
   g_autoptr(GTask) task = data;
   g_autoptr(GError) error = NULL;
   gboolean ok = pa_password_manager_create_finish(EPHY_PASSWORD_MANAGER(source), result, &error);
-  g_object_set_data(source, PENDING, NULL);
   if (ok) g_task_return_boolean(task, TRUE);
   else if (g_error_matches(error, G_IO_ERROR, G_IO_ERROR_EXISTS))
     g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_EXISTS, "Credential already exists");
@@ -73,8 +70,8 @@ static void checked(GObject *source, GAsyncResult *result, gpointer data)
     return;
   }
   /* From this point onward, await the definitive backend result. */
-  pa_password_manager_create(EPHY_PASSWORD_MANAGER(source), row->origin, row->username,
-                             row->password, stored, g_object_ref(task));
+  pa_password_manager_create_reserved(EPHY_PASSWORD_MANAGER(source), row->origin, row->username,
+                                      row->password, task, stored, g_object_ref(task));
 }
 void pa_bw_write_one_async(EphyPasswordManager *manager, GPtrArray *rows,
                            const PaBwPreviewEntry *reviewed, gboolean selected,
@@ -106,8 +103,8 @@ void pa_bw_write_one_async(EphyPasswordManager *manager, GPtrArray *rows,
     g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_CANCELLED, "Cancelled before storage request");
     return;
   }
-  if (g_object_get_data(G_OBJECT(manager), PENDING)) {
-    g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_PENDING, "Another migration write is pending");
+  if (!pa_password_manager_reserve_creation(task)) {
+    g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_PENDING, "Another credential creation is pending");
     return;
   }
   r = g_new0(WriteRequest,1);
@@ -116,7 +113,6 @@ void pa_bw_write_one_async(EphyPasswordManager *manager, GPtrArray *rows,
   r->match_ack = match_ack;
   r->extra_ack = extra_ack;
   g_task_set_task_data(task,r,request_free);
-  g_object_set_data(G_OBJECT(manager),PENDING,GINT_TO_POINTER(1));
   worker = g_task_new(manager,cancel,checked,g_object_ref(task));
   /* Worker borrows request through the callback's retained parent task. */
   g_task_set_task_data(worker,r,NULL);

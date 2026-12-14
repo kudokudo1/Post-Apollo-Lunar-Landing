@@ -80,6 +80,27 @@ enum {
 
 static guint signals[LAST_SIGNAL];
 
+/* PA P5c.10c: one acknowledged creation reservation per process.
+ * This protects manual creation and migration only, not legacy mutation
+ * paths or other processes. The owner is retained by its async operation.
+ * Never block a main-context callback waiting for another callback. */
+static gpointer pa_create_owner;
+
+gboolean
+pa_password_manager_reserve_creation (GTask *owner)
+{
+  g_return_val_if_fail (G_IS_TASK (owner), FALSE);
+  return g_atomic_pointer_compare_and_exchange (&pa_create_owner, NULL, owner);
+}
+
+void
+pa_password_manager_release_creation (GTask *owner)
+{
+  if (!g_atomic_pointer_compare_and_exchange (&pa_create_owner, owner, NULL))
+    g_critical ("Credential creation reservation owner mismatch");
+}
+
+
 static void ephy_password_manager_forget_record (EphyPasswordManager *self,
                                                  EphyPasswordRecord  *record,
                                                  EphyPasswordRecord  *replacement,
@@ -421,9 +442,8 @@ secret_password_store_cb (GObject               *source_object,
 
   if (!secret_password_store_finish (result, &error) && !error)
     error = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_FAILED, "Secret storage did not confirm the save");
-  if (data->task)
-    g_object_set_data (G_OBJECT (data->manager), "pa-manual-create-pending", NULL);
   if (data->task && error) {
+    pa_password_manager_release_creation (data->task);
     g_task_return_error (data->task, error);
     manage_record_async_data_free (data);
     return;
@@ -443,6 +463,7 @@ secret_password_store_cb (GObject               *source_object,
     ephy_password_manager_cache_add (data->manager, origin, username);
     if (data->task) {
       g_signal_emit (data->manager, signals[SYNCHRONIZABLE_MODIFIED], 0, data->record, FALSE);
+      pa_password_manager_release_creation (data->task);
       g_task_return_boolean (data->task, TRUE);
     }
   }
@@ -587,12 +608,12 @@ pa_manual_duplicate_checked (GObject *source_object,
 
   g_list_free_full (matches, g_object_unref);
   if (error) {
-    g_object_set_data (G_OBJECT (self), "pa-manual-create-pending", NULL);
+    pa_password_manager_release_creation (task);
     g_task_return_error (task, error);
     return;
   }
   if (duplicate) {
-    g_object_set_data (G_OBJECT (self), "pa-manual-create-pending", NULL);
+    pa_password_manager_release_creation (task);
     g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_EXISTS,
                              "A credential already exists for this origin and username");
     return;
@@ -600,13 +621,14 @@ pa_manual_duplicate_checked (GObject *source_object,
   ephy_password_manager_store_record_with_task (self, record, task);
 }
 
-void
-pa_password_manager_create (EphyPasswordManager *self,
-                            const char *website,
-                            const char *username,
-                            const char *password,
-                            GAsyncReadyCallback callback,
-                            gpointer user_data)
+static void
+pa_password_manager_create_internal (EphyPasswordManager *self,
+                                     const char *website,
+                                     const char *username,
+                                     const char *password,
+                                     GTask *reservation,
+                                     GAsyncReadyCallback callback,
+                                     gpointer user_data)
 {
   g_autoptr (GTask) task = g_task_new (self, NULL, callback, user_data);
   g_autofree char *origin = pa_manual_origin (website);
@@ -619,16 +641,24 @@ pa_password_manager_create (EphyPasswordManager *self,
   if (!origin || !username || !*username || strlen (username) > 1024 ||
       !g_utf8_validate (username, -1, NULL) || !password || !*password ||
       strlen (password) > 16384 || !g_utf8_validate (password, -1, NULL)) {
+    if (reservation)
+      pa_password_manager_release_creation (reservation);
     g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
                              "Invalid manual login fields");
     return;
   }
-  if (g_object_get_data (G_OBJECT (self), "pa-manual-create-pending")) {
+  if (reservation) {
+    /* Transfer ownership without opening a gap after the migration check. */
+    if (!g_atomic_pointer_compare_and_exchange (&pa_create_owner, reservation, task)) {
+      g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_FAILED,
+                               "Credential creation reservation unavailable");
+      return;
+    }
+  } else if (!pa_password_manager_reserve_creation (task)) {
     g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_PENDING,
-                             "Another manual creation is pending");
+                             "Another credential creation is pending");
     return;
   }
-  g_object_set_data (G_OBJECT (self), "pa-manual-create-pending", GINT_TO_POINTER (1));
   /* A UUID makes this a new record, not a replace operation. The preflight
    * refuses existing origin/username records regardless of form field names. */
   uuid = g_uuid_string_random ();
@@ -642,6 +672,30 @@ pa_password_manager_create (EphyPasswordManager *self,
                            SECRET_SEARCH_ALL | SECRET_SEARCH_UNLOCK, NULL,
                            pa_manual_duplicate_checked, g_object_ref (task));
   g_hash_table_unref (attributes);
+}
+
+void
+pa_password_manager_create (EphyPasswordManager *self,
+                            const char *website,
+                            const char *username,
+                            const char *password,
+                            GAsyncReadyCallback callback,
+                            gpointer user_data)
+{
+  pa_password_manager_create_internal (self, website, username, password, NULL, callback, user_data);
+}
+
+void
+pa_password_manager_create_reserved (EphyPasswordManager *self,
+                                     const char *website,
+                                     const char *username,
+                                     const char *password,
+                                     GTask *reservation,
+                                     GAsyncReadyCallback callback,
+                                     gpointer user_data)
+{
+  g_return_if_fail (G_IS_TASK (reservation));
+  pa_password_manager_create_internal (self, website, username, password, reservation, callback, user_data);
 }
 
 gboolean
