@@ -1185,28 +1185,94 @@ ephy_password_manager_forget_record (EphyPasswordManager *self,
   g_hash_table_unref (attributes);
 }
 
+/* PA P5c.12b: individual removal shares the creation reservation.
+ * Never use the legacy deduplication path here: ambiguous IDs are refused.
+ * Hold the reservation through the backend acknowledgement, not merely dispatch. */
 static void
-forget_cb (GList    **records,
-           gpointer   data)
+pa_forget_clear_cb (GObject *source_object,
+                    GAsyncResult *result,
+                    gpointer user_data)
 {
-  GTask *task = data;
-  EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (g_task_get_source_object (task));
-  EphyPasswordRecord *record;
+  ManageRecordAsyncData *data = user_data;
+  g_autoptr (GError) error = NULL;
+  gboolean cleared = secret_password_clear_finish (result, &error);
 
-  /* Since we included ID in our query, this list should always be of length 1.
-   * But older versions of EphyPasswordManager would accidentally create
-   * duplicate records with the same ID, so we have to handle this.
-   *
-   * Note: a second copy of this comment exists in replace_existing_cb().
-   */
-  if (g_list_length (*records) > 1) {
-    g_warning ("Deleting unexpected duplicate password records (this likely indicates a bug in EphyPasswordManager)");
-    *records = deduplicate_records (self, *records);
+  if (cleared && !error) {
+    ephy_password_manager_cache_remove (data->manager,
+                                        ephy_password_record_get_origin (data->record),
+                                        ephy_password_record_get_username (data->record));
+    g_signal_emit (data->manager, signals[SYNCHRONIZABLE_DELETED], 0, data->record);
   }
+  pa_password_manager_release_creation (data->task);
+  if (error)
+    g_task_return_error (data->task, g_steal_pointer (&error));
+  else if (!cleared)
+    g_task_return_new_error (data->task, G_IO_ERROR, G_IO_ERROR_FAILED,
+                             "Secret storage did not confirm the removal");
+  else
+    g_task_return_boolean (data->task, TRUE);
+  manage_record_async_data_free (data);
+}
 
-  record = EPHY_PASSWORD_RECORD ((*records)->data);
-  g_signal_emit (self, signals[SYNCHRONIZABLE_DELETED], 0, record);
-  ephy_password_manager_forget_record (self, record, NULL, task);
+static void
+forget_cb (GList **records,
+           gpointer user_data)
+{
+  g_autoptr (GTask) task = user_data;
+  EphyPasswordManager *self = g_task_get_source_object (task);
+  EphyPasswordRecord *record;
+  g_autoptr (GHashTable) attributes = NULL;
+
+  if (g_cancellable_is_cancelled (g_task_get_cancellable (task))) {
+    pa_password_manager_release_creation (task);
+    g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_CANCELLED, "Removal cancelled before storage");
+    return;
+  }
+  if (g_list_length (*records) != 1 ||
+      g_strcmp0 (ephy_password_record_get_id ((*records)->data), g_task_get_task_data (task))) {
+    pa_password_manager_release_creation (task);
+    g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                             "Credential lookup was missing, incomplete or ambiguous");
+    return;
+  }
+  record = (*records)->data;
+  attributes = get_attributes_table (g_task_get_task_data (task),
+                                     ephy_password_record_get_origin (record),
+                                     ephy_password_record_get_target_origin (record),
+                                     ephy_password_record_get_username (record),
+                                     ephy_password_record_get_username_field (record),
+                                     ephy_password_record_get_password_field (record), -1);
+  /* Once dispatched, wait for the real acknowledgement even if the UI closes. */
+  secret_password_clearv (EPHY_FORM_PASSWORD_SCHEMA, attributes, NULL,
+                          pa_forget_clear_cb, manage_record_async_data_new (self, record, task));
+}
+
+static void
+pa_forget_metadata_cb (GObject *source_object,
+                       GAsyncResult *result,
+                       gpointer user_data)
+{
+  g_autoptr (GTask) task = user_data;
+  EphyPasswordManager *self = g_task_get_source_object (task);
+  g_autoptr (GError) error = NULL;
+  GList *matches = secret_password_search_finish (result, &error);
+  guint n = g_list_length (matches);
+  g_list_free_full (matches, g_object_unref);
+
+  if (error || n != 1 || g_cancellable_is_cancelled (g_task_get_cancellable (task))) {
+    pa_password_manager_release_creation (task);
+    if (error)
+      g_task_return_error (task, g_steal_pointer (&error));
+    else if (g_cancellable_is_cancelled (g_task_get_cancellable (task)))
+      g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_CANCELLED, "Removal cancelled before storage");
+    else
+      g_task_return_new_error (task, G_IO_ERROR, n ? G_IO_ERROR_INVALID_DATA : G_IO_ERROR_NOT_FOUND,
+                               "Credential ID missing or ambiguous");
+    return;
+  }
+  ephy_password_manager_query (self, g_task_get_task_data (task),
+                               NULL, NULL, NULL, NULL, NULL, FALSE,
+                               forget_cb, g_object_ref (task));
 }
 
 gboolean
@@ -1226,21 +1292,29 @@ ephy_password_manager_forget (EphyPasswordManager *self,
                               GAsyncReadyCallback  callback,
                               gpointer             user_data)
 {
-  GTask *task = NULL;
+  g_autoptr (GTask) task = g_task_new (self, cancellable, callback, user_data);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GHashTable) attributes = NULL;
 
   g_assert (EPHY_IS_PASSWORD_MANAGER (self));
-  g_assert (id);
-
-  task = g_task_new (self, cancellable, callback, user_data);
   g_task_set_source_tag (task, ephy_password_manager_forget);
-
-  /* synchronizable-deleted signal needs an EphySynchronizable object,
-  * therefore we need to obtain the password record first and then emit
-  * the signal before clearing the password from the secret schema. */
-  ephy_password_manager_query (self, id,
-                               NULL, NULL, NULL, NULL, NULL,
-                               FALSE,
-                               forget_cb, task);
+  g_task_set_check_cancellable (task, FALSE);
+  if (!id || !*id) {
+    g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, "Credential ID required");
+    return;
+  }
+  if (g_cancellable_is_cancelled (cancellable)) {
+    g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_CANCELLED, "Removal cancelled before storage");
+    return;
+  }
+  if (!pa_password_manager_reserve_creation (task, &error)) {
+    g_task_return_error (task, g_steal_pointer (&error));
+    return;
+  }
+  g_task_set_task_data (task, g_strdup (id), g_free);
+  attributes = get_attributes_table (id, NULL, NULL, NULL, NULL, NULL, -1);
+  secret_password_searchv (EPHY_FORM_PASSWORD_SCHEMA, attributes, SECRET_SEARCH_ALL,
+                           cancellable, pa_forget_metadata_cb, g_steal_pointer (&task));
 }
 
 static void

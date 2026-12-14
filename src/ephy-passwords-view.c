@@ -62,9 +62,11 @@ forget_operation_finished_cb (GObject      *source_object,
   g_autoptr (GError) error = NULL;
 
   if (!ephy_password_manager_forget_finish (EPHY_PASSWORD_MANAGER (source_object), result, &error)) {
-    if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-      g_warning ("Failed to forget password: %s", error->message);
-    return;
+    if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+      return;
+    adw_toast_overlay_add_toast (ephy_data_view_get_toast_overlay (passwords_view->data_view),
+                               adw_toast_new (_("Password removal was not confirmed. Try again.")));
+    /* A busy or refused removal must restore the list, not leave the spinner. */
   }
 
   /* Repopulate the list */
