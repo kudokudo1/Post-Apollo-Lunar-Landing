@@ -139,6 +139,20 @@ pa_open_creation_lock (GError **error)
       file_st.st_dev != named_st.st_dev || file_st.st_ino != named_st.st_ino ||
       named_st.st_nlink != 1)
     goto denied;
+  /* An unfinished re-key journal blocks every cooperating local writer.
+   * Inspect the entry without following links and while holding the same
+   * interprocess lock. Even an invalid entry requires explicit recovery.
+   * No automatic deletion or recovery is performed by ordinary writers. */
+  if (fstatat (dirfd, ".pa-credential-rekey-v1.journal", &named_st,
+               AT_SYMLINK_NOFOLLOW) == 0) {
+    close (fd);
+    close (dirfd);
+    g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_PENDING,
+                         "Credential recovery required before writing");
+    return -1;
+  }
+  if (errno != ENOENT)
+    goto denied;
   close (dirfd);
   return fd;
 
