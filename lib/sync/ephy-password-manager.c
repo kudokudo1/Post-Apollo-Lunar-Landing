@@ -22,7 +22,12 @@
 
 #include "ephy-password-manager.h"
 
+#include <errno.h>
+#include <fcntl.h>
 #include <inttypes.h>
+#include <sys/file.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #include <stdio.h>
 
 #include <glib/gi18n.h>
@@ -80,24 +85,117 @@ enum {
 
 static guint signals[LAST_SIGNAL];
 
-/* PA P5c.10c: one acknowledged creation reservation per process.
- * This protects manual creation and migration only, not legacy mutation
- * paths or other processes. The owner is retained by its async operation.
- * Never block a main-context callback waiting for another callback. */
-static gpointer pa_create_owner;
+/* PA P5c.11a: a process owner plus a nonblocking Linux file reservation.
+ * Only cooperating manual creation and migration operations are covered.
+ * Keep the descriptor open from fresh preflight until native completion.
+ * Never unlink the lock file: that could create two independent lock inodes.
+ * The mutex protects only owner/descriptor bookkeeping, never async work. */
+static GMutex pa_create_mutex;
+static GTask *pa_create_owner;
+static int pa_create_fd = -1;
+
+static int
+pa_open_creation_lock (GError **error)
+{
+  g_autoptr (GKeyFile) info = g_key_file_new ();
+  g_autofree char *name = NULL;
+  g_autofree char *expected = NULL;
+  struct stat dir_st, file_st, named_st;
+  const char *lock_name = ".pa-credential-creation-v1.lock";
+  int dirfd = -1, fd = -1, saved_errno;
+
+  if (!g_key_file_load_from_file (info, "/.flatpak-info", G_KEY_FILE_NONE, NULL))
+    goto denied;
+  name = g_key_file_get_string (info, "Application", "name", NULL);
+  if (!name || !g_application_id_is_valid (name))
+    goto denied;
+  expected = g_build_filename (g_get_home_dir (), ".var", "app", name, "data", NULL);
+  if (g_strcmp0 (g_get_user_data_dir (), expected) ||
+      g_strcmp0 (g_getenv ("XDG_DATA_HOME"), expected))
+    goto denied;
+  dirfd = open (expected, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+  if (dirfd < 0 || fstat (dirfd, &dir_st) != 0 ||
+      !S_ISDIR (dir_st.st_mode) || dir_st.st_uid != geteuid () ||
+      (dir_st.st_mode & 0022))
+    goto denied;
+  fd = openat (dirfd, lock_name, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK, 0600);
+  if (fd < 0 || fstat (fd, &file_st) != 0 || !S_ISREG (file_st.st_mode) ||
+      file_st.st_uid != geteuid () || (file_st.st_mode & 0777) != 0600 ||
+      file_st.st_nlink != 1 || file_st.st_size != 0)
+    goto denied;
+  if (flock (fd, LOCK_EX | LOCK_NB) != 0) {
+    saved_errno = errno;
+    close (fd);
+    close (dirfd);
+    g_set_error_literal (error, G_IO_ERROR,
+                         (saved_errno == EWOULDBLOCK || saved_errno == EAGAIN) ?
+                         G_IO_ERROR_PENDING : G_IO_ERROR_FAILED,
+                         (saved_errno == EWOULDBLOCK || saved_errno == EAGAIN) ?
+                         "Another credential creation is pending" :
+                         "Credential creation lock unavailable");
+    return -1;
+  }
+  if (fstatat (dirfd, lock_name, &named_st, AT_SYMLINK_NOFOLLOW) != 0 ||
+      file_st.st_dev != named_st.st_dev || file_st.st_ino != named_st.st_ino ||
+      named_st.st_nlink != 1)
+    goto denied;
+  close (dirfd);
+  return fd;
+
+denied:
+  if (fd >= 0)
+    close (fd);
+  if (dirfd >= 0)
+    close (dirfd);
+  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED,
+                       "Credential creation requires a safe app-private lock file");
+  return -1;
+}
 
 gboolean
-pa_password_manager_reserve_creation (GTask *owner)
+pa_password_manager_reserve_creation (GTask *owner, GError **error)
 {
+  gboolean ok;
   g_return_val_if_fail (G_IS_TASK (owner), FALSE);
-  return g_atomic_pointer_compare_and_exchange (&pa_create_owner, NULL, owner);
+  g_mutex_lock (&pa_create_mutex);
+  if (pa_create_owner) {
+    g_mutex_unlock (&pa_create_mutex);
+    g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_PENDING,
+                         "Another credential creation is pending");
+    return FALSE;
+  }
+  pa_create_fd = pa_open_creation_lock (error);
+  ok = pa_create_fd >= 0;
+  if (ok)
+    pa_create_owner = owner;
+  g_mutex_unlock (&pa_create_mutex);
+  return ok;
+}
+
+static gboolean
+pa_transfer_creation (GTask *from, GTask *to)
+{
+  gboolean ok;
+  g_mutex_lock (&pa_create_mutex);
+  ok = pa_create_owner == from && pa_create_fd >= 0;
+  if (ok)
+    pa_create_owner = to;
+  g_mutex_unlock (&pa_create_mutex);
+  return ok;
 }
 
 void
 pa_password_manager_release_creation (GTask *owner)
 {
-  if (!g_atomic_pointer_compare_and_exchange (&pa_create_owner, owner, NULL))
+  g_mutex_lock (&pa_create_mutex);
+  if (pa_create_owner == owner && pa_create_fd >= 0) {
+    close (pa_create_fd);
+    pa_create_fd = -1;
+    pa_create_owner = NULL;
+  } else {
     g_critical ("Credential creation reservation owner mismatch");
+  }
+  g_mutex_unlock (&pa_create_mutex);
 }
 
 
@@ -631,6 +729,7 @@ pa_password_manager_create_internal (EphyPasswordManager *self,
                                      gpointer user_data)
 {
   g_autoptr (GTask) task = g_task_new (self, NULL, callback, user_data);
+  g_autoptr (GError) reservation_error = NULL;
   g_autofree char *origin = pa_manual_origin (website);
   g_autofree char *uuid = NULL;
   g_autofree char *id = NULL;
@@ -649,14 +748,13 @@ pa_password_manager_create_internal (EphyPasswordManager *self,
   }
   if (reservation) {
     /* Transfer ownership without opening a gap after the migration check. */
-    if (!g_atomic_pointer_compare_and_exchange (&pa_create_owner, reservation, task)) {
+    if (!pa_transfer_creation (reservation, task)) {
       g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_FAILED,
                                "Credential creation reservation unavailable");
       return;
     }
-  } else if (!pa_password_manager_reserve_creation (task)) {
-    g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_PENDING,
-                             "Another credential creation is pending");
+  } else if (!pa_password_manager_reserve_creation (task, &reservation_error)) {
+    g_task_return_error (task, g_steal_pointer (&reservation_error));
     return;
   }
   /* A UUID makes this a new record, not a replace operation. The preflight

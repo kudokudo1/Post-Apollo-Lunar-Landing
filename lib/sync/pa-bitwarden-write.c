@@ -81,6 +81,7 @@ void pa_bw_write_one_async(EphyPasswordManager *manager, GPtrArray *rows,
 {
   g_autoptr(GTask) task = g_task_new(manager, cancel, callback, user_data);
   g_autoptr(GTask) worker = NULL;
+  g_autoptr(GError) reservation_error = NULL;
   const SecretSchema *schema = ephy_password_manager_get_password_schema();
   const PaBwRow *row;
   WriteRequest *r;
@@ -103,8 +104,8 @@ void pa_bw_write_one_async(EphyPasswordManager *manager, GPtrArray *rows,
     g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_CANCELLED, "Cancelled before storage request");
     return;
   }
-  if (!pa_password_manager_reserve_creation(task)) {
-    g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_PENDING, "Another credential creation is pending");
+  if (!pa_password_manager_reserve_creation(task, &reservation_error)) {
+    g_task_return_error(task, g_steal_pointer(&reservation_error));
     return;
   }
   r = g_new0(WriteRequest,1);
