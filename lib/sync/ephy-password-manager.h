@@ -59,6 +59,8 @@ typedef struct {
 void                 ephy_password_request_data_free                (EphyPasswordRequestData *request_data);
 
 EphyPasswordManager *ephy_password_manager_new                      (void);
+/* Security Lab: remote password mutation requires an acknowledged sync contract. */
+gboolean             pa_password_manager_sync_is_available          (void);
 GList               *ephy_password_manager_get_usernames_for_origin (EphyPasswordManager *self,
                                                                      const char          *origin);
 void                 ephy_password_manager_save                     (EphyPasswordManager *self,

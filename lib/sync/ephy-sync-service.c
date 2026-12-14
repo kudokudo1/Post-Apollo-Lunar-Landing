@@ -32,6 +32,7 @@
 
 #include "ephy-debug.h"
 #include "ephy-notification.h"
+#include "ephy-password-manager.h"
 #include "ephy-settings.h"
 #include "ephy-sync-crypto.h"
 #include "ephy-sync-utils.h"
@@ -1335,6 +1336,16 @@ merge_collection_finished_cb (GPtrArray *to_upload,
   const char *collection;
   char *endpoint = NULL;
 
+  if (EPHY_IS_PASSWORD_MANAGER (data->manager) && !to_upload) {
+    g_warning ("Password synchronization merge not confirmed; preserving initial-sync state");
+    if (data->is_last)
+      g_signal_emit (data->service, signals[SYNC_FINISHED], 0);
+    goto out;
+  }
+
+  if (EPHY_IS_PASSWORD_MANAGER (data->manager))
+    ephy_synchronizable_manager_set_is_initial_sync (data->manager, FALSE);
+
   if (!to_upload || to_upload->len == 0) {
     if (data->is_last)
       g_signal_emit (data->service, signals[SYNC_FINISHED], 0);
@@ -1421,7 +1432,8 @@ sync_collection_cb (SoupSession *session,
        g_list_length (data->remotes_updated),
        collection);
 
-  ephy_synchronizable_manager_set_is_initial_sync (data->manager, FALSE);
+  if (!EPHY_IS_PASSWORD_MANAGER (data->manager))
+    ephy_synchronizable_manager_set_is_initial_sync (data->manager, FALSE);
   ephy_synchronizable_manager_merge (data->manager, data->is_initial,
                                      data->remotes_deleted, data->remotes_updated,
                                      merge_collection_finished_cb, data);
@@ -2442,6 +2454,11 @@ ephy_sync_service_register_manager (EphySyncService           *self,
 {
   g_assert (EPHY_IS_SYNC_SERVICE (self));
   g_assert (EPHY_IS_SYNCHRONIZABLE_MANAGER (manager));
+
+  if (EPHY_IS_PASSWORD_MANAGER (manager) && !pa_password_manager_sync_is_available ()) {
+    g_warning ("Password synchronization registration deferred by Security Lab");
+    return;
+  }
 
   if (!g_slist_find (self->managers, manager)) {
     self->managers = g_slist_prepend (self->managers, manager);

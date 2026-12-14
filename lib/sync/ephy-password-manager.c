@@ -1673,12 +1673,25 @@ synchronizable_manager_set_sync_time (EphySynchronizableManager *manager,
   ephy_sync_utils_set_passwords_sync_time (sync_time);
 }
 
+/* Temporary Security Lab containment. Do not enable until every remote
+ * mutation path has an acknowledged reservation and retry contract. */
+gboolean
+pa_password_manager_sync_is_available (void)
+{
+  return FALSE;
+}
+
 static void
 synchronizable_manager_add (EphySynchronizableManager *manager,
                             EphySynchronizable        *synchronizable)
 {
   EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (manager);
   EphyPasswordRecord *record = EPHY_PASSWORD_RECORD (synchronizable);
+
+  if (!pa_password_manager_sync_is_available ()) {
+    g_warning ("Password synchronization mutation deferred by Security Lab");
+    return;
+  }
 
   ephy_password_manager_store_record (self, record);
 }
@@ -1689,6 +1702,11 @@ synchronizable_manager_remove (EphySynchronizableManager *manager,
 {
   EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (manager);
   EphyPasswordRecord *record = EPHY_PASSWORD_RECORD (synchronizable);
+
+  if (!pa_password_manager_sync_is_available ()) {
+    g_warning ("Password synchronization mutation deferred by Security Lab");
+    return;
+  }
 
   ephy_password_manager_forget_record (self, record, NULL, NULL);
 }
@@ -1734,6 +1752,11 @@ synchronizable_manager_save (EphySynchronizableManager *manager,
 {
   EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (manager);
   EphyPasswordRecord *record = EPHY_PASSWORD_RECORD (synchronizable);
+
+  if (!pa_password_manager_sync_is_available ()) {
+    g_warning ("Password synchronization mutation deferred by Security Lab");
+    return;
+  }
 
   ephy_password_manager_replace_existing (self, record);
 }
@@ -2005,6 +2028,13 @@ synchronizable_manager_merge (EphySynchronizableManager              *manager,
                               gpointer                                user_data)
 {
   EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (manager);
+
+  if (!pa_password_manager_sync_is_available ()) {
+    g_warning ("Password synchronization merge deferred by Security Lab");
+    /* NULL is a refusal for the password collection, not an empty upload. */
+    callback (NULL, user_data);
+    return;
+  }
 
   ephy_password_manager_query (self, NULL, NULL, NULL, NULL, NULL, NULL, FALSE,
                                merge_cb,
