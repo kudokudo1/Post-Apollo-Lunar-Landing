@@ -275,41 +275,54 @@ forget_all (GSimpleAction *action,
 }
 
 static void
-on_username_apply (AdwEntryRow *row,
-                   gpointer     user_data)
+pa_edit_finished_cb (GObject *source, GAsyncResult *result, gpointer user_data)
 {
-  EphyPasswordsView *self = EPHY_PASSWORDS_VIEW (user_data);
-  GtkWidget *expander_row = gtk_widget_get_ancestor (GTK_WIDGET (row), ADW_TYPE_EXPANDER_ROW);
-  EphyPasswordRecord *record = g_object_get_data (G_OBJECT (expander_row), "record");
-
-  ephy_password_manager_save (self->manager,
-                              ephy_password_record_get_origin (record),
-                              ephy_password_record_get_target_origin (record),
-                              ephy_password_record_get_username (record),
-                              gtk_editable_get_text (GTK_EDITABLE (row)),
-                              ephy_password_record_get_password (record),
-                              ephy_password_record_get_username_field (record),
-                              ephy_password_record_get_password_field (record),
-                              FALSE);
+  g_autoptr (EphyPasswordsView) self = user_data;
+  g_autoptr (GError) error = NULL;
+  if (!pa_password_manager_update_finish (EPHY_PASSWORD_MANAGER (source), result, &error)) {
+    const char *message = g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED) ?
+      _("Changing a stored username is not available in this build.") :
+      _("Password update was not confirmed. Check Logins before retrying.");
+    adw_toast_overlay_add_toast (ephy_data_view_get_toast_overlay (self->data_view), adw_toast_new (message));
+  }
+  gtk_list_box_remove_all (GTK_LIST_BOX (self->listbox));
+  g_clear_list (&self->records, g_object_unref);
+  ephy_data_view_set_has_data (EPHY_DATA_VIEW (self->data_view), FALSE);
+  ephy_password_manager_query (self->manager, NULL, NULL, NULL, NULL, NULL, NULL,
+                               FALSE, pa_bulk_reload_cb, g_object_ref (self));
 }
 
 static void
-on_password_apply (AdwEntryRow *row,
-                   gpointer     user_data)
+pa_apply_edit (AdwEntryRow *row, EphyPasswordsView *self, gboolean username_edit)
 {
-  EphyPasswordsView *self = EPHY_PASSWORDS_VIEW (user_data);
   GtkWidget *expander_row = gtk_widget_get_ancestor (GTK_WIDGET (row), ADW_TYPE_EXPANDER_ROW);
   EphyPasswordRecord *record = g_object_get_data (G_OBJECT (expander_row), "record");
 
-  ephy_password_manager_save (self->manager,
+  if (ephy_data_view_get_is_loading (self->data_view))
+    return;
+  gtk_widget_set_sensitive (adw_dialog_get_child (ADW_DIALOG (self)), FALSE);
+  ephy_data_view_set_is_loading (EPHY_DATA_VIEW (self->data_view), TRUE);
+  pa_password_manager_update (self->manager, ephy_password_record_get_id (record),
                               ephy_password_record_get_origin (record),
                               ephy_password_record_get_target_origin (record),
                               ephy_password_record_get_username (record),
-                              ephy_password_record_get_username (record),
-                              gtk_editable_get_text (GTK_EDITABLE (row)),
+                              username_edit ? gtk_editable_get_text (GTK_EDITABLE (row)) : ephy_password_record_get_username (record),
+                              username_edit ? ephy_password_record_get_password (record) : gtk_editable_get_text (GTK_EDITABLE (row)),
                               ephy_password_record_get_username_field (record),
                               ephy_password_record_get_password_field (record),
-                              FALSE);
+                              pa_edit_finished_cb, g_object_ref (self));
+}
+
+static void
+on_username_apply (AdwEntryRow *row, gpointer user_data)
+{
+  pa_apply_edit (row, user_data, TRUE);
+}
+
+static void
+on_password_apply (AdwEntryRow *row, gpointer user_data)
+{
+  pa_apply_edit (row, user_data, FALSE);
 }
 
 static void

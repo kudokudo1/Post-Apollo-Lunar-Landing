@@ -221,12 +221,6 @@ typedef struct {
 
 typedef struct {
   EphyPasswordManager *manager;
-  char *username;
-  char *password;
-} UpdateCredentialsAsyncData;
-
-typedef struct {
-  EphyPasswordManager *manager;
   EphyPasswordRecord *record;
   GTask *task;
 } ManageRecordAsyncData;
@@ -260,32 +254,6 @@ query_async_data_free (QueryAsyncData *data)
 
   g_list_free_full (data->records, g_object_unref);
   g_clear_object (&data->query_record);
-  g_free (data);
-}
-
-static UpdateCredentialsAsyncData *
-update_credentials_async_data_new (EphyPasswordManager *manager,
-                                   const char          *username,
-                                   const char          *password)
-{
-  UpdateCredentialsAsyncData *data;
-
-  data = g_new0 (UpdateCredentialsAsyncData, 1);
-  data->manager = g_object_ref (manager);
-  data->username = g_strdup (username);
-  data->password = g_strdup (password);
-
-  return data;
-}
-
-static void
-update_credentials_async_data_free (UpdateCredentialsAsyncData *data)
-{
-  g_assert (data);
-
-  g_object_unref (data->manager);
-  g_clear_pointer (&data->username, g_free);
-  g_clear_pointer (&data->password, g_free);
   g_free (data);
 }
 
@@ -829,49 +797,156 @@ deduplicate_records (EphyPasswordManager *manager,
   return newest;
 }
 
+/* Password-only edits retain the complete existing storage key. Never clear
+ * the original record to replace its secret. Username changes need a separate
+ * re-key operation and are deliberately refused by this candidate. */
 static void
-update_credentials_cb (GList    **records,
-                       gpointer   user_data)
+pa_update_metadata_cb (GObject *source, GAsyncResult *result, gpointer user_data)
 {
-  UpdateCredentialsAsyncData *data = (UpdateCredentialsAsyncData *)user_data;
-  g_autoptr (EphyPasswordRecord) replacement_record = NULL;
-  EphyPasswordRecord *original_record;
+  g_autoptr (GTask) task = user_data;
+  EphyPasswordManager *self = g_task_get_source_object (task);
+  EphyPasswordRecord *request = g_task_get_task_data (task);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GHashTable) attributes = NULL;
+  g_autoptr (GHashTable) expected = NULL;
+  g_autoptr (EphyPasswordRecord) record = NULL;
+  GList *matches = secret_password_search_finish (result, &error);
+  SecretRetrievable *item;
+  const char *id, *timestamp;
+  char *end = NULL;
+  gint64 modified;
+  GHashTableIter iter;
+  gpointer key, value;
+  gboolean valid = FALSE;
 
-  /* Since we didn't include ID in our query, there could be multiple records
-   * returned. We only want to have one saved at a time, so delete the rest.
-   */
-  if (g_list_length (*records) > 1)
-    *records = deduplicate_records (data->manager, *records);
-
-  if (*records) {
-    /* If only password has changed, we can update the existing record directly
-     * using ephy_password_manager_store_record(). But if username has also
-     * changed, then we need more work, because username is part of the attributes
-     * table that serves as the key. We have to delete the original record now,
-     * specifying the new record as replacement, or else adding the new one would
-     * create a second record with the same ID.
-     *
-     * For simplicity, let's just always use this way.
-     */
-
-    original_record = EPHY_PASSWORD_RECORD ((*records)->data);
-    replacement_record = ephy_password_record_copy (original_record);
-
-    ephy_password_record_set_username (replacement_record, data->username);
-    ephy_password_record_set_password (replacement_record, data->password);
-
-    ephy_password_manager_forget_record (data->manager, original_record, replacement_record, NULL);
-
-    g_signal_emit (data->manager, signals[SYNCHRONIZABLE_MODIFIED], 0, replacement_record, FALSE);
-  } else {
-    LOG ("Attempted to update password record that doesn't exist (likely Epiphany bug)");
+  if (error || g_list_length (matches) != 1)
+    goto out;
+  item = SECRET_RETRIEVABLE (matches->data);
+  attributes = secret_retrievable_get_attributes (item);
+  if (!attributes)
+    goto out;
+  id = g_hash_table_lookup (attributes, ID_KEY);
+  timestamp = g_hash_table_lookup (attributes, SERVER_TIME_MODIFIED_KEY);
+  if (!id || !*id || !timestamp || !*timestamp ||
+      (ephy_password_record_get_id (request) &&
+       g_strcmp0 (id, ephy_password_record_get_id (request))) ||
+      g_strcmp0 (g_hash_table_lookup (attributes, ORIGIN_KEY), ephy_password_record_get_origin (request)) ||
+      g_strcmp0 (g_hash_table_lookup (attributes, TARGET_ORIGIN_KEY), ephy_password_record_get_target_origin (request)) ||
+      g_strcmp0 (g_hash_table_lookup (attributes, USERNAME_KEY), ephy_password_record_get_username (request)) ||
+      g_strcmp0 (g_hash_table_lookup (attributes, USERNAME_FIELD_KEY), ephy_password_record_get_username_field (request)) ||
+      g_strcmp0 (g_hash_table_lookup (attributes, PASSWORD_FIELD_KEY), ephy_password_record_get_password_field (request)))
+    goto out;
+  errno = 0;
+  modified = g_ascii_strtoll (timestamp, &end, 10);
+  if (errno || end == timestamp || *end || modified < 0)
+    goto out;
+  expected = get_attributes_table (id, ephy_password_record_get_origin (request),
+                                   ephy_password_record_get_target_origin (request),
+                                   ephy_password_record_get_username (request),
+                                   ephy_password_record_get_username_field (request),
+                                   ephy_password_record_get_password_field (request), modified);
+  /* Refuse attributes which cannot round-trip through the native store key.
+   * libsecret can expose its own schema attribute separately. */
+  g_hash_table_iter_init (&iter, attributes);
+  while (g_hash_table_iter_next (&iter, &key, &value)) {
+    if (g_str_equal (key, "xdg:schema")) {
+      if (g_strcmp0 (value, EPHY_FORM_PASSWORD_SCHEMA->name))
+        goto out;
+    } else if (g_strcmp0 (value, g_hash_table_lookup (expected, key)))
+      goto out;
   }
+  g_hash_table_iter_init (&iter, expected);
+  while (g_hash_table_iter_next (&iter, &key, &value)) {
+    if (!g_str_equal (key, "xdg:schema") &&
+        g_strcmp0 (value, g_hash_table_lookup (attributes, key)))
+      goto out;
+  }
+  record = ephy_password_record_new (id, ephy_password_record_get_origin (request),
+                                     ephy_password_record_get_target_origin (request),
+                                     ephy_password_record_get_username (request),
+                                     ephy_password_record_get_password (request),
+                                     ephy_password_record_get_username_field (request),
+                                     ephy_password_record_get_password_field (request),
+                                     secret_retrievable_get_created (item) * 1000,
+                                     g_get_real_time () / 1000);
+  ephy_synchronizable_set_server_time_modified (EPHY_SYNCHRONIZABLE (record), modified);
+  valid = TRUE;
 
-  update_credentials_async_data_free (data);
+out:
+  g_list_free_full (matches, g_object_unref);
+  if (valid) {
+    ephy_password_manager_store_record_with_task (self, record, task);
+    return;
+  }
+  pa_password_manager_release_creation (task);
+  if (error)
+    g_task_return_error (task, g_steal_pointer (&error));
+  else
+    g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                             "Credential update target missing, ambiguous or not exactly matched");
+}
+
+void
+pa_password_manager_update (EphyPasswordManager *self,
+                            const char *id,
+                            const char *origin,
+                            const char *target_origin,
+                            const char *username,
+                            const char *new_username,
+                            const char *password,
+                            const char *username_field,
+                            const char *password_field,
+                            GAsyncReadyCallback callback,
+                            gpointer user_data)
+{
+  g_autoptr (GTask) task = g_task_new (self, NULL, callback, user_data);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GHashTable) attributes = NULL;
+  EphyPasswordRecord *request;
+
+  g_task_set_source_tag (task, pa_password_manager_update);
+  if (!origin || !*origin || !target_origin || !*target_origin || !password || (id && !*id)) {
+    g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, "Invalid credential update fields");
+    return;
+  }
+  if (g_strcmp0 (username, new_username)) {
+    g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
+                             "Changing a stored username is not supported by this candidate");
+    return;
+  }
+  if (!pa_password_manager_reserve_creation (task, &error)) {
+    g_task_return_error (task, g_steal_pointer (&error));
+    return;
+  }
+  request = ephy_password_record_new (id, origin, target_origin, username, password,
+                                      username_field, password_field, 0, 0);
+  g_task_set_task_data (task, request, g_object_unref);
+  /* Search all records with the ID, or broad login identity. Do not silently
+   * retry with fewer attributes or delete competing matches. */
+  attributes = id ? get_attributes_table (id, NULL, NULL, NULL, NULL, NULL, -1) :
+                    get_attributes_table (NULL, origin, target_origin, username, NULL, NULL, -1);
+  secret_password_searchv (EPHY_FORM_PASSWORD_SCHEMA, attributes, SECRET_SEARCH_ALL,
+                           NULL, pa_update_metadata_cb, g_steal_pointer (&task));
+}
+
+gboolean
+pa_password_manager_update_finish (EphyPasswordManager *self, GAsyncResult *result, GError **error)
+{
+  g_return_val_if_fail (g_task_is_valid (result, self), FALSE);
+  g_return_val_if_fail (g_async_result_is_tagged (result, pa_password_manager_update), FALSE);
+  return g_task_propagate_boolean (G_TASK (result), error);
+}
+
+static void
+pa_browser_update_done (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (GError) error = NULL;
+  if (!pa_password_manager_update_finish (EPHY_PASSWORD_MANAGER (source), result, &error))
+    g_warning ("Browser password update not confirmed (error code %d)", error ? error->code : -1);
 }
 
 /* New browser saves share the reservation with manual creation, migration
- * and removal. The legacy replacement path is intentionally unchanged here.
+ * and removal. Password-only updates use the separate acknowledged path.
  * Search before assigning a new ID, and never overwrite an existing login. */
 void
 pa_password_manager_save_new (EphyPasswordManager *self,
@@ -950,14 +1025,8 @@ ephy_password_manager_save (EphyPasswordManager *self,
   g_assert (password);
 
   if (!is_new) {
-    LOG ("Updating password for (%s, %s, %s, %s, %s)",
-         origin, target_origin, username, username_field, password_field);
-    ephy_password_manager_query (self, NULL,
-                                 origin, target_origin, username,
-                                 username_field, password_field,
-                                 TRUE,
-                                 update_credentials_cb,
-                                 update_credentials_async_data_new (self, new_username, password));
+    pa_password_manager_update (self, NULL, origin, target_origin, username, new_username,
+                                password, username_field, password_field, pa_browser_update_done, NULL);
     return;
   }
 

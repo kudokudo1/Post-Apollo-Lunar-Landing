@@ -70,6 +70,21 @@ void                 ephy_password_manager_save                     (EphyPasswor
                                                                      const char          *username_field,
                                                                      const char          *password_field,
                                                                      gboolean             is_new);
+/* Update a password in place, refusing a change of storage key. */
+void                 pa_password_manager_update (EphyPasswordManager *self,
+                                                  const char *id,
+                                                  const char *origin,
+                                                  const char *target_origin,
+                                                  const char *username,
+                                                  const char *new_username,
+                                                  const char *password,
+                                                  const char *username_field,
+                                                  const char *password_field,
+                                                  GAsyncReadyCallback callback,
+                                                  gpointer user_data);
+gboolean             pa_password_manager_update_finish (EphyPasswordManager *self,
+                                                         GAsyncResult *result,
+                                                         GError **error);
 /* Acknowledged new browser login; existing records are never replaced. */
 void                 pa_password_manager_save_new (EphyPasswordManager *self,
                                                     const char *origin,
