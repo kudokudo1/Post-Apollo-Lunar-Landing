@@ -870,6 +870,69 @@ update_credentials_cb (GList    **records,
   update_credentials_async_data_free (data);
 }
 
+/* New browser saves share the reservation with manual creation, migration
+ * and removal. The legacy replacement path is intentionally unchanged here.
+ * Search before assigning a new ID, and never overwrite an existing login. */
+void
+pa_password_manager_save_new (EphyPasswordManager *self,
+                              const char *origin,
+                              const char *target_origin,
+                              const char *username,
+                              const char *password,
+                              const char *username_field,
+                              const char *password_field,
+                              GAsyncReadyCallback callback,
+                              gpointer user_data)
+{
+  g_autoptr (GTask) task = g_task_new (self, NULL, callback, user_data);
+  g_autoptr (GError) error = NULL;
+  g_autofree char *uuid = NULL;
+  g_autofree char *id = NULL;
+  g_autoptr (GHashTable) attributes = NULL;
+  EphyPasswordRecord *record;
+  gint64 timestamp;
+
+  g_task_set_source_tag (task, pa_password_manager_save_new);
+  if (!origin || !*origin || !target_origin || !*target_origin || !password) {
+    g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
+                             "Invalid browser login fields");
+    return;
+  }
+  if (!pa_password_manager_reserve_creation (task, &error)) {
+    g_task_return_error (task, g_steal_pointer (&error));
+    return;
+  }
+  uuid = g_uuid_string_random ();
+  id = g_strdup_printf ("{%s}", uuid);
+  timestamp = g_get_real_time () / 1000;
+  record = ephy_password_record_new (id, origin, target_origin, username, password,
+                                     username_field, password_field, timestamp, timestamp);
+  g_task_set_task_data (task, record, g_object_unref);
+  /* Refuse matching origin/username even if the form attributes differ.
+   * A missing username is conservatively treated as origin-only matching. */
+  attributes = get_attributes_table (NULL, origin, NULL, username, NULL, NULL, -1);
+  secret_password_searchv (EPHY_FORM_PASSWORD_SCHEMA, attributes, SECRET_SEARCH_ALL,
+                           NULL, pa_manual_duplicate_checked, g_object_ref (task));
+}
+
+gboolean
+pa_password_manager_save_new_finish (EphyPasswordManager *self,
+                                     GAsyncResult *result,
+                                     GError **error)
+{
+  g_return_val_if_fail (g_task_is_valid (result, self), FALSE);
+  g_return_val_if_fail (g_async_result_is_tagged (result, pa_password_manager_save_new), FALSE);
+  return g_task_propagate_boolean (G_TASK (result), error);
+}
+
+static void
+pa_browser_save_done (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (GError) error = NULL;
+  if (!pa_password_manager_save_new_finish (EPHY_PASSWORD_MANAGER (source), result, &error))
+    g_warning ("New browser credential save not confirmed (error code %d)", error ? error->code : -1);
+}
+
 void
 ephy_password_manager_save (EphyPasswordManager *self,
                             const char          *origin,
@@ -881,11 +944,6 @@ ephy_password_manager_save (EphyPasswordManager *self,
                             const char          *password_field,
                             gboolean             is_new)
 {
-  EphyPasswordRecord *record;
-  char *uuid;
-  char *id;
-  gint64 timestamp;
-
   g_assert (EPHY_IS_PASSWORD_MANAGER (self));
   g_assert (origin);
   g_assert (target_origin);
@@ -903,19 +961,8 @@ ephy_password_manager_save (EphyPasswordManager *self,
     return;
   }
 
-  uuid = g_uuid_string_random ();
-  id = g_strdup_printf ("{%s}", uuid);
-  timestamp = g_get_real_time () / 1000;
-  record = ephy_password_record_new (id, origin, target_origin,
-                                     username, password,
-                                     username_field, password_field,
-                                     timestamp, timestamp);
-  ephy_password_manager_store_record (self, record);
-  g_signal_emit (self, signals[SYNCHRONIZABLE_MODIFIED], 0, record, FALSE);
-
-  g_free (uuid);
-  g_free (id);
-  g_object_unref (record);
+  pa_password_manager_save_new (self, origin, target_origin, username, password,
+                                username_field, password_field, pa_browser_save_done, NULL);
 }
 
 static void
