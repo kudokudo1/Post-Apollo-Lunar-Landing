@@ -1317,35 +1317,192 @@ ephy_password_manager_forget (EphyPasswordManager *self,
                            cancellable, pa_forget_metadata_cb, g_steal_pointer (&task));
 }
 
+/* PA P5c.12d: bulk removal is a sequence of acknowledged, ID-specific
+ * removals under a single shared reservation. Never clear a whole schema
+ * on the basis of an incomplete native query. Partial failure is reported. */
+typedef struct {
+  GHashTable *ids;
+  GList *records;
+  GList *next;
+} PaBulkRemoval;
+
 static void
-forget_all_cb (GList    **records,
-               gpointer   user_data)
+pa_bulk_removal_free (PaBulkRemoval *data)
 {
-  EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (user_data);
-  GHashTable *attributes;
+  g_hash_table_unref (data->ids);
+  g_list_free_full (data->records, g_object_unref);
+  g_free (data);
+}
 
-  attributes = secret_attributes_build (EPHY_FORM_PASSWORD_SCHEMA, NULL);
-  secret_password_clearv (EPHY_FORM_PASSWORD_SCHEMA, attributes, NULL,
-                          (GAsyncReadyCallback)secret_password_clear_cb, NULL);
+static void
+pa_bulk_fail (GTask *task, GError *error)
+{
+  pa_password_manager_release_creation (task);
+  g_task_return_error (task, error);
+}
 
-  for (GList *l = *records; l && l->data; l = l->next)
-    g_signal_emit (self, signals[SYNCHRONIZABLE_DELETED], 0, l->data);
-
+static void
+pa_bulk_verify_cb (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (GTask) task = user_data;
+  EphyPasswordManager *self = g_task_get_source_object (task);
+  g_autoptr (GError) error = NULL;
+  GList *matches = secret_password_search_finish (result, &error);
+  gboolean empty = matches == NULL;
+  g_list_free_full (matches, g_object_unref);
+  if (error || !empty) {
+    pa_bulk_fail (task, error ? g_steal_pointer (&error) :
+                  g_error_new_literal (G_IO_ERROR, G_IO_ERROR_FAILED,
+                                       "Credential storage is not empty after bulk removal"));
+    return;
+  }
   ephy_password_manager_cache_clear (self);
+  pa_password_manager_release_creation (task);
+  g_task_return_boolean (task, TRUE);
+}
 
-  g_hash_table_unref (attributes);
+static void pa_bulk_next (GTask *task);
+
+static void
+pa_bulk_clear_cb (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (GTask) task = user_data;
+  EphyPasswordManager *self = g_task_get_source_object (task);
+  PaBulkRemoval *data = g_task_get_task_data (task);
+  EphyPasswordRecord *record = data->next->data;
+  g_autoptr (GError) error = NULL;
+  gboolean cleared = secret_password_clear_finish (result, &error);
+  if (error || !cleared) {
+    pa_bulk_fail (task, error ? g_steal_pointer (&error) :
+                  g_error_new_literal (G_IO_ERROR, G_IO_ERROR_FAILED,
+                                       "Bulk removal stopped: storage did not confirm removal"));
+    return;
+  }
+  ephy_password_manager_cache_remove (self, ephy_password_record_get_origin (record),
+                                      ephy_password_record_get_username (record));
+  g_signal_emit (self, signals[SYNCHRONIZABLE_DELETED], 0, record);
+  data->next = data->next->next;
+  pa_bulk_next (task);
+}
+
+static void
+pa_bulk_next (GTask *task)
+{
+  PaBulkRemoval *data = g_task_get_task_data (task);
+  g_autoptr (GHashTable) attributes = NULL;
+  EphyPasswordRecord *record;
+  if (!data->next) {
+    attributes = secret_attributes_build (EPHY_FORM_PASSWORD_SCHEMA, NULL);
+    secret_password_searchv (EPHY_FORM_PASSWORD_SCHEMA, attributes, SECRET_SEARCH_ALL,
+                             NULL, pa_bulk_verify_cb, g_object_ref (task));
+    return;
+  }
+  if (g_cancellable_is_cancelled (g_task_get_cancellable (task))) {
+    pa_bulk_fail (task, g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED,
+                                            "Bulk removal cancelled; completed removals remain"));
+    return;
+  }
+  record = data->next->data;
+  attributes = get_attributes_table (ephy_password_record_get_id (record),
+                                     ephy_password_record_get_origin (record),
+                                     ephy_password_record_get_target_origin (record),
+                                     ephy_password_record_get_username (record),
+                                     ephy_password_record_get_username_field (record),
+                                     ephy_password_record_get_password_field (record), -1);
+  secret_password_clearv (EPHY_FORM_PASSWORD_SCHEMA, attributes, NULL,
+                          pa_bulk_clear_cb, g_object_ref (task));
+}
+
+static void
+pa_bulk_records_cb (GList **records, gpointer user_data)
+{
+  g_autoptr (GTask) task = user_data;
+  PaBulkRemoval *data = g_task_get_task_data (task);
+  g_autoptr (GHashTable) seen = g_hash_table_new (g_str_hash, g_str_equal);
+  if (g_list_length (*records) != g_hash_table_size (data->ids))
+    goto invalid;
+  for (GList *l = *records; l; l = l->next) {
+    const char *id = ephy_password_record_get_id (l->data);
+    if (!id || !g_hash_table_contains (data->ids, id) || !g_hash_table_add (seen, (gpointer)id))
+      goto invalid;
+  }
+  data->records = g_list_copy_deep (*records, (GCopyFunc)g_object_ref, NULL);
+  data->next = data->records;
+  pa_bulk_next (task);
+  return;
+invalid:
+  pa_bulk_fail (task, g_error_new_literal (G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                                          "Incomplete or ambiguous bulk credential query"));
+}
+
+static void
+pa_bulk_metadata_cb (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (GTask) task = user_data;
+  EphyPasswordManager *self = g_task_get_source_object (task);
+  PaBulkRemoval *data = g_task_get_task_data (task);
+  g_autoptr (GError) error = NULL;
+  GList *matches = secret_password_search_finish (result, &error);
+  if (!error) {
+    for (GList *l = matches; l; l = l->next) {
+      g_autoptr (GHashTable) attrs = secret_retrievable_get_attributes (SECRET_RETRIEVABLE (l->data));
+      const char *id = attrs ? g_hash_table_lookup (attrs, ID_KEY) : NULL;
+      if (!id || !*id || g_hash_table_contains (data->ids, id)) {
+        error = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                                     "Bulk removal refused missing or ambiguous credential ID");
+        break;
+      }
+      g_hash_table_add (data->ids, g_strdup (id));
+    }
+  }
+  g_list_free_full (matches, g_object_unref);
+  if (error || g_cancellable_is_cancelled (g_task_get_cancellable (task))) {
+    pa_bulk_fail (task, error ? g_steal_pointer (&error) :
+                  g_error_new_literal (G_IO_ERROR, G_IO_ERROR_CANCELLED, "Bulk removal cancelled"));
+    return;
+  }
+  if (!g_hash_table_size (data->ids)) {
+    pa_bulk_next (task);
+    return;
+  }
+  ephy_password_manager_query (self, NULL, NULL, NULL, NULL, NULL, NULL, FALSE,
+                               pa_bulk_records_cb, g_object_ref (task));
 }
 
 void
-ephy_password_manager_forget_all (EphyPasswordManager *self)
+ephy_password_manager_forget_all (EphyPasswordManager *self,
+                                  GCancellable *cancellable,
+                                  GAsyncReadyCallback callback,
+                                  gpointer user_data)
 {
-  g_assert (EPHY_IS_PASSWORD_MANAGER (self));
+  g_autoptr (GTask) task = g_task_new (self, cancellable, callback, user_data);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GHashTable) attributes = NULL;
+  PaBulkRemoval *data;
+  g_task_set_source_tag (task, ephy_password_manager_forget_all);
+  g_task_set_check_cancellable (task, FALSE);
+  if (g_cancellable_is_cancelled (cancellable)) {
+    g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_CANCELLED, "Bulk removal cancelled");
+    return;
+  }
+  if (!pa_password_manager_reserve_creation (task, &error)) {
+    g_task_return_error (task, g_steal_pointer (&error));
+    return;
+  }
+  data = g_new0 (PaBulkRemoval, 1);
+  data->ids = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  g_task_set_task_data (task, data, (GDestroyNotify)pa_bulk_removal_free);
+  attributes = secret_attributes_build (EPHY_FORM_PASSWORD_SCHEMA, NULL);
+  secret_password_searchv (EPHY_FORM_PASSWORD_SCHEMA, attributes, SECRET_SEARCH_ALL,
+                           cancellable, pa_bulk_metadata_cb, g_steal_pointer (&task));
+}
 
-  /* synchronizable-deleted signal needs an EphySynchronizable object, therefore
-   * we need to obtain the password records first and emit the signal for each
-   * one before clearing the secret schema. */
-  ephy_password_manager_query (self, NULL, NULL, NULL, NULL, NULL, NULL, FALSE,
-                               forget_all_cb, self);
+gboolean
+ephy_password_manager_forget_all_finish (EphyPasswordManager *self, GAsyncResult *result, GError **error)
+{
+  g_return_val_if_fail (g_task_is_valid (result, self), FALSE);
+  g_return_val_if_fail (g_async_result_is_tagged (result, ephy_password_manager_forget_all), FALSE);
+  return g_task_propagate_boolean (G_TASK (result), error);
 }
 
 static const char *

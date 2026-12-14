@@ -94,7 +94,13 @@ void                 ephy_password_manager_forget                    (EphyPasswo
 gboolean             ephy_password_manager_forget_finish             (EphyPasswordManager  *self,
                                                                       GAsyncResult         *result,
                                                                       GError              **error);
-void                 ephy_password_manager_forget_all                (EphyPasswordManager *self);
+void                 ephy_password_manager_forget_all                (EphyPasswordManager *self,
+                                                                      GCancellable *cancellable,
+                                                                      GAsyncReadyCallback callback,
+                                                                      gpointer user_data);
+gboolean             ephy_password_manager_forget_all_finish         (EphyPasswordManager *self,
+                                                                      GAsyncResult *result,
+                                                                      GError **error);
 
 /* PA P5c.11a: cooperating creation reservation shared with migration.
  * A successful reservation must be released on refusal, or transferred

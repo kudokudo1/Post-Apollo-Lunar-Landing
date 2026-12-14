@@ -195,15 +195,41 @@ ephy_passwords_view_class_init (EphyPasswordsViewClass *klass)
   gtk_widget_class_bind_template_callback (widget_class, on_search_text_changed);
 }
 
+static void populate_model_cb (GList **records, gpointer user_data);
+
+static void
+pa_bulk_reload_cb (GList **records, gpointer user_data)
+{
+  g_autoptr (EphyPasswordsView) self = user_data;
+  populate_model_cb (records, self);
+  gtk_widget_set_sensitive (adw_dialog_get_child (ADW_DIALOG (self)), TRUE);
+}
+
+static void
+pa_bulk_finished_cb (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (EphyPasswordsView) self = user_data;
+  g_autoptr (GError) error = NULL;
+  gboolean ok = ephy_password_manager_forget_all_finish (EPHY_PASSWORD_MANAGER (source), result, &error);
+  if (!ok)
+    adw_toast_overlay_add_toast (ephy_data_view_get_toast_overlay (self->data_view),
+                                 adw_toast_new (_("Not all password removals were confirmed. Check Logins before retrying.")));
+  gtk_list_box_remove_all (GTK_LIST_BOX (self->listbox));
+  g_clear_list (&self->records, g_object_unref);
+  ephy_data_view_set_has_data (EPHY_DATA_VIEW (self->data_view), FALSE);
+  ephy_password_manager_query (self->manager, NULL, NULL, NULL, NULL, NULL, NULL,
+                               FALSE, pa_bulk_reload_cb, g_object_ref (self));
+}
+
 static void
 confirmation_dialog_response_cb (EphyPasswordsView *self)
 {
-  ephy_password_manager_forget_all (self->manager);
-
-  gtk_list_box_remove_all (GTK_LIST_BOX (self->listbox));
-  ephy_data_view_set_has_data (EPHY_DATA_VIEW (self->data_view), FALSE);
-
-  g_clear_list (&self->records, g_object_unref);
+  if (ephy_data_view_get_is_loading (self->data_view))
+    return;
+  gtk_widget_set_sensitive (adw_dialog_get_child (ADW_DIALOG (self)), FALSE);
+  ephy_data_view_set_is_loading (EPHY_DATA_VIEW (self->data_view), TRUE);
+  ephy_password_manager_forget_all (self->manager, self->cancellable,
+                                    pa_bulk_finished_cb, g_object_ref (self));
 }
 
 static GtkWidget *
