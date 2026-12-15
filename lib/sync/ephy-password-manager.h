@@ -61,6 +61,14 @@ void                 ephy_password_request_data_free                (EphyPasswor
 EphyPasswordManager *ephy_password_manager_new                      (void);
 /* Security Lab: remote password mutation requires an acknowledged sync contract. */
 gboolean             pa_password_manager_sync_is_available          (void);
+/* Restricted-lab acknowledged remote insert; not a network sync entry point. */
+void                 pa_password_manager_sync_add_async             (EphyPasswordManager *self,
+                                                                      EphyPasswordRecord *record,
+                                                                      GAsyncReadyCallback callback,
+                                                                      gpointer user_data);
+gboolean             pa_password_manager_sync_add_finish            (EphyPasswordManager *self,
+                                                                      GAsyncResult *result,
+                                                                      GError **error);
 GList               *ephy_password_manager_get_usernames_for_origin (EphyPasswordManager *self,
                                                                      const char          *origin);
 void                 ephy_password_manager_save                     (EphyPasswordManager *self,

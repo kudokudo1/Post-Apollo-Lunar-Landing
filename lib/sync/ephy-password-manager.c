@@ -36,6 +36,7 @@
 #include "ephy-settings.h"
 #include "ephy-sync-utils.h"
 #include "ephy-synchronizable-manager.h"
+#include "pa-bitwarden-current-snapshot.h"
 
 void
 ephy_password_request_data_free (EphyPasswordRequestData *request_data)
@@ -542,7 +543,9 @@ secret_password_store_cb (GObject               *source_object,
   } else {
     ephy_password_manager_cache_add (data->manager, origin, username);
     if (data->task) {
-      g_signal_emit (data->manager, signals[SYNCHRONIZABLE_MODIFIED], 0, data->record, FALSE);
+      /* Remote inserts must not echo back into the outgoing sync queue. */
+      if (!g_async_result_is_tagged (G_ASYNC_RESULT (data->task), pa_password_manager_sync_add_async))
+        g_signal_emit (data->manager, signals[SYNCHRONIZABLE_MODIFIED], 0, data->record, FALSE);
       pa_password_manager_release_creation (data->task);
       g_task_return_boolean (data->task, TRUE);
     }
@@ -957,6 +960,127 @@ pa_browser_update_done (GObject *source, GAsyncResult *result, gpointer user_dat
   g_autoptr (GError) error = NULL;
   if (!pa_password_manager_update_finish (EPHY_PASSWORD_MANAGER (source), result, &error))
     g_warning ("Browser password update not confirmed (error code %d)", error ? error->code : -1);
+}
+
+/* P5c.14d: local acknowledged remote insertion, not yet wired to the
+ * legacy void-returning sync interface. Restrict to verified portal policy.
+ * Keep one reservation through both fresh checks and storage acknowledgement. */
+static gboolean
+pa_sync_add_text_valid (const char *text, gsize max, gboolean required)
+{
+  return text ? (!required || *text) && strlen (text) <= max &&
+                g_utf8_validate (text, -1, NULL) : !required;
+}
+
+static void
+pa_sync_add_check_worker (GTask *worker, gpointer source, gpointer data, GCancellable *cancel)
+{
+  EphyPasswordRecord *record = data;
+  g_autoptr (PaBwSnapshot) snapshot = NULL;
+  g_autoptr (GHashTable) attributes = NULL;
+  g_autoptr (GError) error = NULL;
+  GList *matches;
+  gboolean duplicate;
+
+  (void)source;
+  snapshot = pa_bw_snapshot_current (EPHY_FORM_PASSWORD_SCHEMA->name, cancel, &error);
+  if (!snapshot) {
+    if (error)
+      g_task_return_error (worker, g_steal_pointer (&error));
+    else
+      g_task_return_new_error (worker, G_IO_ERROR, G_IO_ERROR_FAILED, "Credential snapshot unavailable");
+    return;
+  }
+  for (gsize i = 0; i < snapshot->count; i++) {
+    if (!g_strcmp0 (snapshot->logins[i].origin, ephy_password_record_get_origin (record)) &&
+        !g_strcmp0 (snapshot->logins[i].username, ephy_password_record_get_username (record))) {
+      g_task_return_new_error (worker, G_IO_ERROR, G_IO_ERROR_EXISTS, "Remote login conflicts with local storage");
+      return;
+    }
+  }
+  attributes = get_attributes_table (ephy_password_record_get_id (record), NULL, NULL, NULL, NULL, NULL, -1);
+  matches = secret_password_searchv_sync (EPHY_FORM_PASSWORD_SCHEMA, attributes,
+                                          SECRET_SEARCH_ALL, cancel, &error);
+  duplicate = matches != NULL;
+  g_list_free_full (matches, g_object_unref);
+  if (error)
+    g_task_return_error (worker, g_steal_pointer (&error));
+  else if (duplicate)
+    g_task_return_new_error (worker, G_IO_ERROR, G_IO_ERROR_EXISTS, "Remote credential ID already exists");
+  else
+    g_task_return_boolean (worker, TRUE);
+}
+
+static void
+pa_sync_add_checked (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (GTask) task = G_TASK (user_data);
+  g_autoptr (GError) error = NULL;
+
+  if (!g_task_propagate_boolean (G_TASK (result), &error)) {
+    pa_password_manager_release_creation (task);
+    g_task_return_error (task, g_steal_pointer (&error));
+    return;
+  }
+  ephy_password_manager_store_record_with_task (EPHY_PASSWORD_MANAGER (source),
+                                                 g_task_get_task_data (task), task);
+}
+
+void
+pa_password_manager_sync_add_async (EphyPasswordManager *self, EphyPasswordRecord *record,
+                                    GAsyncReadyCallback callback, gpointer user_data)
+{
+  g_autoptr (GTask) task = g_task_new (self, NULL, callback, user_data);
+  g_autoptr (GTask) worker = NULL;
+  g_autoptr (GError) error = NULL;
+  g_autofree char *origin = NULL;
+  g_autofree char *target = NULL;
+  const char *id;
+
+  g_task_set_source_tag (task, pa_password_manager_sync_add_async);
+  if (!EPHY_IS_PASSWORD_RECORD (record))
+    goto invalid;
+  id = ephy_password_record_get_id (record);
+  origin = pa_manual_origin (ephy_password_record_get_origin (record));
+  target = pa_manual_origin (ephy_password_record_get_target_origin (record));
+  /* Conservative first slice: exact canonical HTTPS origins and bounded
+   * native text. No normalization/re-key or overwrite of existing records. */
+  if (!pa_sync_add_text_valid (id, 128, TRUE) ||
+      !origin || !target ||
+      g_strcmp0 (origin, ephy_password_record_get_origin (record)) ||
+      g_strcmp0 (target, ephy_password_record_get_target_origin (record)) ||
+      !pa_sync_add_text_valid (ephy_password_record_get_username (record), 1024, TRUE) ||
+      !pa_sync_add_text_valid (ephy_password_record_get_password (record), 16384, TRUE) ||
+      !pa_sync_add_text_valid (ephy_password_record_get_username_field (record), 1024, FALSE) ||
+      !pa_sync_add_text_valid (ephy_password_record_get_password_field (record), 1024, FALSE) ||
+      ephy_synchronizable_get_server_time_modified (EPHY_SYNCHRONIZABLE (record)) < 0)
+    goto invalid;
+  for (const char *p = id; *p; p++) {
+    if (!g_ascii_isalnum (*p) && *p != '-' && *p != '_' && *p != '{' && *p != '}')
+      goto invalid;
+  }
+  if (!pa_password_manager_reserve_creation (task, &error)) {
+    g_task_return_error (task, g_steal_pointer (&error));
+    return;
+  }
+  /* The caller may change its record after submission. Own an immutable copy. */
+  g_task_set_task_data (task, ephy_password_record_copy (record), g_object_unref);
+  worker = g_task_new (self, NULL, pa_sync_add_checked, g_object_ref (task));
+  g_task_set_task_data (worker, g_object_ref (g_task_get_task_data (task)), g_object_unref);
+  g_task_run_in_thread (worker, pa_sync_add_check_worker);
+  return;
+
+invalid:
+  g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
+                           "Remote credential cannot be inserted safely");
+}
+
+gboolean
+pa_password_manager_sync_add_finish (EphyPasswordManager *self, GAsyncResult *result, GError **error)
+{
+  g_return_val_if_fail (g_task_is_valid (result, self), FALSE);
+  g_return_val_if_fail (g_async_result_is_tagged (result, pa_password_manager_sync_add_async), FALSE);
+  return g_task_propagate_boolean (G_TASK (result), error);
 }
 
 /* New browser saves share the reservation with manual creation, migration
