@@ -36,6 +36,8 @@ struct _EphyPasswordsView {
   GtkWidget *toast_overlay;
   GtkWidget *listbox;
   GtkWidget *confirmation_dialog;
+  GtkWidget *workspace_stack;
+  GtkWidget *listing_status;
 
   GActionGroup *action_group;
   GCancellable *cancellable;
@@ -201,7 +203,11 @@ static void
 pa_bulk_reload_cb (GList **records, gpointer user_data)
 {
   g_autoptr (EphyPasswordsView) self = user_data;
+  guint count = g_list_length (*records);
   populate_model_cb (records, self);
+  gtk_label_set_text (GTK_LABEL (self->listing_status), count ? "" :
+                      _("No records returned. Storage errors may also produce an empty result."));
+  gtk_widget_set_visible (self->listing_status, count == 0);
   gtk_widget_set_sensitive (adw_dialog_get_child (ADW_DIALOG (self)), TRUE);
 }
 
@@ -217,8 +223,7 @@ pa_bulk_finished_cb (GObject *source, GAsyncResult *result, gpointer user_data)
   gtk_list_box_remove_all (GTK_LIST_BOX (self->listbox));
   g_clear_list (&self->records, g_object_unref);
   ephy_data_view_set_has_data (EPHY_DATA_VIEW (self->data_view), FALSE);
-  ephy_password_manager_query (self->manager, NULL, NULL, NULL, NULL, NULL, NULL,
-                               FALSE, pa_bulk_reload_cb, g_object_ref (self));
+  populate_model (self);
 }
 
 static void
@@ -279,17 +284,25 @@ pa_edit_finished_cb (GObject *source, GAsyncResult *result, gpointer user_data)
 {
   g_autoptr (EphyPasswordsView) self = user_data;
   g_autoptr (GError) error = NULL;
-  if (!pa_password_manager_update_finish (EPHY_PASSWORD_MANAGER (source), result, &error)) {
-    const char *message = g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED) ?
-      _("Changing a stored username is not available in this build.") :
-      _("Password update was not confirmed. Check Logins before retrying.");
-    adw_toast_overlay_add_toast (ephy_data_view_get_toast_overlay (self->data_view), adw_toast_new (message));
-  }
+  gboolean username_edit = g_async_result_is_tagged (result, pa_password_manager_rekey_async);
+  gboolean ok = username_edit ?
+    pa_password_manager_rekey_finish (EPHY_PASSWORD_MANAGER (source), result, &error) :
+    pa_password_manager_update_finish (EPHY_PASSWORD_MANAGER (source), result, &error);
+
+  g_print ("PA-LOGINS: edit=%s acknowledged=%d error_domain=%s error_code=%d\n",
+           username_edit ? "username" : "password", ok,
+           error ? g_quark_to_string (error->domain) : "none", error ? error->code : 0);
+  if (!ok)
+    adw_toast_overlay_add_toast (ephy_data_view_get_toast_overlay (self->data_view),
+                                 adw_toast_new (_("Login edit was not confirmed. Check Logins before retrying.")));
+  else if (username_edit)
+    adw_toast_overlay_add_toast (ephy_data_view_get_toast_overlay (self->data_view),
+                                 adw_toast_new (_("Username saved.")));
   gtk_list_box_remove_all (GTK_LIST_BOX (self->listbox));
   g_clear_list (&self->records, g_object_unref);
   ephy_data_view_set_has_data (EPHY_DATA_VIEW (self->data_view), FALSE);
-  ephy_password_manager_query (self->manager, NULL, NULL, NULL, NULL, NULL, NULL,
-                               FALSE, pa_bulk_reload_cb, g_object_ref (self));
+  /* Do not display a partially staged replacement if the edit failed. */
+  populate_model (self);
 }
 
 static void
@@ -302,12 +315,19 @@ pa_apply_edit (AdwEntryRow *row, EphyPasswordsView *self, gboolean username_edit
     return;
   gtk_widget_set_sensitive (adw_dialog_get_child (ADW_DIALOG (self)), FALSE);
   ephy_data_view_set_is_loading (EPHY_DATA_VIEW (self->data_view), TRUE);
+  if (username_edit) {
+    g_autoptr (EphyPasswordRecord) replacement = ephy_password_record_copy (record);
+    ephy_password_record_set_username (replacement, gtk_editable_get_text (GTK_EDITABLE (row)));
+    pa_password_manager_rekey_async (self->manager, record, replacement,
+                                     pa_edit_finished_cb, g_object_ref (self));
+    return;
+  }
   pa_password_manager_update (self->manager, ephy_password_record_get_id (record),
                               ephy_password_record_get_origin (record),
                               ephy_password_record_get_target_origin (record),
                               ephy_password_record_get_username (record),
-                              username_edit ? gtk_editable_get_text (GTK_EDITABLE (row)) : ephy_password_record_get_username (record),
-                              username_edit ? ephy_password_record_get_password (record) : gtk_editable_get_text (GTK_EDITABLE (row)),
+                              ephy_password_record_get_username (record),
+                              gtk_editable_get_text (GTK_EDITABLE (row)),
                               ephy_password_record_get_username_field (record),
                               ephy_password_record_get_password_field (record),
                               pa_edit_finished_cb, g_object_ref (self));
@@ -330,6 +350,7 @@ populate_model_cb (GList    **records,
                    gpointer   user_data)
 {
   EphyPasswordsView *passwords_view = EPHY_PASSWORDS_VIEW (user_data);
+  guint displayed = 0;
 
   ephy_data_view_set_is_loading (EPHY_DATA_VIEW (passwords_view->data_view), FALSE);
 
@@ -406,20 +427,50 @@ populate_model_cb (GList    **records,
 
   g_assert (!passwords_view->records);
   passwords_view->records = g_list_copy_deep (*records, (GCopyFunc)g_object_ref, NULL);
+  for (GtkWidget *child = gtk_widget_get_first_child (passwords_view->listbox); child;
+       child = gtk_widget_get_next_sibling (child))
+    displayed++;
+  g_print ("PA-LOGINS: returned=%u rows=%u has_data=%d\n",
+           g_list_length (*records), displayed,
+           ephy_data_view_get_has_data (passwords_view->data_view));
+}
+
+static void
+pa_view_recovery_done (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (EphyPasswordsView) self = user_data;
+  g_autoptr (GError) error = NULL;
+
+  if (!pa_password_manager_rekey_finish (EPHY_PASSWORD_MANAGER (source), result, &error)) {
+    ephy_data_view_set_is_loading (EPHY_DATA_VIEW (self->data_view), FALSE);
+    adw_toast_overlay_add_toast (ephy_data_view_get_toast_overlay (self->data_view),
+                                 adw_toast_new (_("Login recovery was not confirmed. Close and reopen Passwords to retry.")));
+    g_print ("PA-LOGINS: recovery=refused\n");
+    gtk_label_set_text (GTK_LABEL (self->listing_status), _("Recovery not confirmed. Close and reopen Passwords."));
+    gtk_widget_set_visible (self->listing_status, TRUE);
+    /* Keep the workspace disabled; do not query or display uncertain records. */
+    return;
+  }
+  g_print ("PA-LOGINS: recovery=acknowledged\n");
+  ephy_password_manager_query (self->manager, NULL, NULL, NULL, NULL, NULL, NULL,
+                               FALSE, pa_bulk_reload_cb, g_object_ref (self));
 }
 
 static void
 populate_model (EphyPasswordsView *self)
 {
   g_assert (EPHY_IS_PASSWORDS_VIEW (self));
-  g_assert (!ephy_data_view_get_has_data (EPHY_DATA_VIEW (self->data_view)));
+  gtk_list_box_remove_all (GTK_LIST_BOX (self->listbox));
+  g_clear_list (&self->records, g_object_unref);
+  ephy_data_view_set_has_data (self->data_view, FALSE);
+  gtk_widget_set_visible (self->listing_status, FALSE);
+  g_print ("PA-LOGINS: refresh requested\n");
 
+  gtk_widget_set_sensitive (adw_dialog_get_child (ADW_DIALOG (self)), FALSE);
   ephy_data_view_set_is_loading (EPHY_DATA_VIEW (self->data_view), TRUE);
-  /* Ask for all password records. */
-  ephy_password_manager_query (self->manager,
-                               NULL, NULL, NULL, NULL, NULL, NULL,
-                               FALSE,
-                               populate_model_cb, self);
+  /* Recover under the shared reservation before opening Logins or refreshing
+   * after an edit. The backend may refuse; never clear a journal in the UI. */
+  pa_password_manager_rekey_recover_async (self->manager, pa_view_recovery_done, g_object_ref (self));
 }
 
 static GActionGroup *
@@ -697,15 +748,6 @@ typedef struct {
 } PaManualLogin;
 
 static void
-pa_manual_reload_cb (GList **records, gpointer data)
-{
-  EphyPasswordsView *self = data;
-
-  populate_model_cb (records, self);
-  g_object_unref (self);
-}
-
-static void
 pa_manual_saved (GObject *source, GAsyncResult *result, gpointer data)
 {
   EphyPasswordsView *self = data;
@@ -723,9 +765,7 @@ pa_manual_saved (GObject *source, GAsyncResult *result, gpointer data)
       gtk_list_box_remove_all (GTK_LIST_BOX (self->listbox));
       g_clear_list (&self->records, g_object_unref);
       ephy_data_view_set_has_data (self->data_view, FALSE);
-      ephy_data_view_set_is_loading (self->data_view, TRUE);
-      ephy_password_manager_query (self->manager, NULL, NULL, NULL, NULL, NULL, NULL,
-                                   FALSE, pa_manual_reload_cb, g_object_ref (self));
+      populate_model (self);
       adw_toast_overlay_add_toast (ephy_data_view_get_toast_overlay (self->data_view),
                                    adw_toast_new (_("Login saved")));
     }
@@ -821,6 +861,10 @@ pa_install_manual_login (EphyPasswordsView *self, GtkWidget *logins)
   gtk_expander_set_child (GTK_EXPANDER (form->expander), body);
   gtk_widget_set_vexpand (logins, TRUE);
   gtk_box_append (GTK_BOX (wrapper), logins);
+  self->listing_status = gtk_label_new (NULL);
+  gtk_label_set_wrap (GTK_LABEL (self->listing_status), TRUE);
+  gtk_widget_set_visible (self->listing_status, FALSE);
+  gtk_box_append (GTK_BOX (wrapper), self->listing_status);
   gtk_box_append (GTK_BOX (wrapper), gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
   gtk_box_append (GTK_BOX (wrapper), form->expander);
   gtk_widget_add_css_class (form->expander, "pa-manual-login");
@@ -831,6 +875,31 @@ pa_install_manual_login (EphyPasswordsView *self, GtkWidget *logins)
   g_signal_connect (form->expander, "notify::expanded", G_CALLBACK (pa_manual_expanded), form);
   g_signal_connect (wrapper, "unmap", G_CALLBACK (pa_manual_unmap), form);
   return wrapper;
+}
+
+static void
+pa_logins_refresh_if_visible (EphyPasswordsView *self)
+{
+  if (gtk_widget_get_mapped (GTK_WIDGET (self)) &&
+      !g_strcmp0 (gtk_stack_get_visible_child_name (GTK_STACK (self->workspace_stack)), "logins") &&
+      !ephy_data_view_get_is_loading (self->data_view) &&
+      gtk_widget_get_sensitive (adw_dialog_get_child (ADW_DIALOG (self))))
+    populate_model (self);
+}
+
+static void
+pa_logins_page_changed (GObject *object, GParamSpec *pspec, gpointer data)
+{
+  (void)object;
+  (void)pspec;
+  pa_logins_refresh_if_visible (EPHY_PASSWORDS_VIEW (data));
+}
+
+static void
+pa_logins_mapped (GtkWidget *widget, gpointer data)
+{
+  (void)data;
+  pa_logins_refresh_if_visible (EPHY_PASSWORDS_VIEW (widget));
 }
 
 static void
@@ -900,6 +969,9 @@ pa_install_workspace (EphyPasswordsView *self)
   gtk_box_append (GTK_BOX (outer), switcher);
   gtk_stack_set_visible_child_name (GTK_STACK (stack), "logins");
   adw_dialog_set_child (ADW_DIALOG (self), outer);
+  self->workspace_stack = stack;
+  g_signal_connect (stack, "notify::visible-child-name", G_CALLBACK (pa_logins_page_changed), self);
+  g_signal_connect (self, "map", G_CALLBACK (pa_logins_mapped), NULL);
 }
 
 static void
@@ -917,10 +989,9 @@ ephy_passwords_view_init (EphyPasswordsView *self)
   gtk_list_box_set_filter_func (GTK_LIST_BOX (self->listbox), password_filter, self, NULL);
   gtk_list_box_set_selection_mode (GTK_LIST_BOX (self->listbox), GTK_SELECTION_NONE);
 
-  populate_model (self);
-
   ephy_data_view_set_options_menu (EPHY_DATA_VIEW (self->data_view), NULL);
   pa_install_workspace (self);
+  populate_model (self);
 }
 
 void

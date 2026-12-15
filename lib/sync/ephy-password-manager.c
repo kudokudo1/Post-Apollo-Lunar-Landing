@@ -1810,11 +1810,11 @@ pa_rekey_equal (GHashTable *a, GHashTable *b)
     return FALSE;
   schema = g_hash_table_lookup (a, "xdg:schema");
   if ((schema && g_strcmp0 (schema, EPHY_FORM_PASSWORD_SCHEMA->name)) ||
-      g_hash_table_size (a) != G_N_ELEMENTS (pa_rekey_keys) + (schema != NULL))
+      g_hash_table_size (a) != g_hash_table_size (b) + (schema != NULL))
     return FALSE;
   for (guint i = 0; i < G_N_ELEMENTS (pa_rekey_keys); i++) {
     const char *v = g_hash_table_lookup (a, pa_rekey_keys[i]);
-    if (!v || g_strcmp0 (v, g_hash_table_lookup (b, pa_rekey_keys[i])))
+    if (g_strcmp0 (v, g_hash_table_lookup (b, pa_rekey_keys[i])))
       return FALSE;
   }
   return TRUE;
@@ -1829,22 +1829,31 @@ pa_rekey_key_valid (GHashTable *key, gint64 *stamp)
   g_autofree char *target = NULL;
   g_autofree char *canonical_stamp = NULL;
 
-  if (!key || g_hash_table_size (key) != G_N_ELEMENTS (pa_rekey_keys))
+  guint present = 0;
+
+  if (!key)
     return FALSE;
   for (guint i = 0; i < G_N_ELEMENTS (pa_rekey_keys); i++) {
     const char *v = g_hash_table_lookup (key, pa_rekey_keys[i]);
-    if (!v || !pa_sync_add_text_valid (v, 2048, i != 4 && i != 5))
+    /* Form-field names are optional, not aliases for empty strings. */
+    if (!pa_sync_add_text_valid (v, 2048, i != 4 && i != 5))
       return FALSE;
+    if (v)
+      present++;
   }
+  if (g_hash_table_size (key) != present)
+    return FALSE;
   id = g_hash_table_lookup (key, ID_KEY);
   if (strlen (id) > 128)
     return FALSE;
   for (const char *p = id; *p; p++)
     if (!g_ascii_isalnum (*p) && *p != '-' && *p != '_' && *p != '{' && *p != '}')
       return FALSE;
-  for (guint i = 3; i <= 5; i++)
-    if (strlen (g_hash_table_lookup (key, pa_rekey_keys[i])) > 1024)
+  for (guint i = 3; i <= 5; i++) {
+    const char *v = g_hash_table_lookup (key, pa_rekey_keys[i]);
+    if (v && strlen (v) > 1024)
       return FALSE;
+  }
   origin = pa_manual_origin (g_hash_table_lookup (key, ORIGIN_KEY));
   target = pa_manual_origin (g_hash_table_lookup (key, TARGET_ORIGIN_KEY));
   if (!origin || !target || g_strcmp0 (origin, g_hash_table_lookup (key, ORIGIN_KEY)) ||
@@ -1893,11 +1902,54 @@ pa_rekey_private (const struct stat *st)
          st->st_size > 0 && st->st_size <= 32768;
 }
 
+/* Preserve legacy seven-element journals for complete keys. For optional
+ * fields, an eighth element encodes presence (username field, password field).
+ * Absent fields have empty placeholders, but are never inserted into the key. */
+static void
+pa_rekey_encode_key (GHashTable *key, const char **values, char *presence)
+{
+  for (guint i = 0; i < G_N_ELEMENTS (pa_rekey_keys); i++) {
+    const char *value = g_hash_table_lookup (key, pa_rekey_keys[i]);
+    values[i] = value ? value : "";
+    if (i == 4 || i == 5)
+      presence[i - 4] = value ? '1' : '0';
+  }
+  presence[2] = '\0';
+  if (strcmp (presence, "11"))
+    values[7] = presence;
+}
+
+static GHashTable *
+pa_rekey_decode_key (GStrv values)
+{
+  g_autoptr (GHashTable) key = NULL;
+  guint length = g_strv_length (values);
+  const char *presence = "11";
+
+  if (length == 8) {
+    presence = values[7];
+    if (strcmp (presence, "00") && strcmp (presence, "01") && strcmp (presence, "10"))
+      return NULL;
+  } else if (length != 7)
+    return NULL;
+  key = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
+  for (guint i = 0; i < G_N_ELEMENTS (pa_rekey_keys); i++) {
+    if ((i == 4 || i == 5) && presence[i - 4] == '0') {
+      if (*values[i])
+        return NULL;
+      continue;
+    }
+    g_hash_table_insert (key, g_strdup (pa_rekey_keys[i]), g_strdup (values[i]));
+  }
+  return g_steal_pointer (&key);
+}
+
 static gboolean
 pa_rekey_write (PaRekey *data, gboolean commit, GError **error)
 {
   g_autofree char *path = pa_rekey_path ();
-  const char *old_values[8] = {NULL}, *new_values[8] = {NULL};
+  const char *old_values[9] = {NULL}, *new_values[9] = {NULL};
+  char old_presence[3], new_presence[3];
   g_autoptr (GVariant) v = NULL;
   g_autofree char *text = NULL;
   struct stat st;
@@ -1906,10 +1958,8 @@ pa_rekey_write (PaRekey *data, gboolean commit, GError **error)
   if ((commit && (status != 0 || !pa_rekey_private (&st))) ||
       (!commit && (status == 0 || errno != ENOENT)))
     return pa_rekey_invalid (error);
-  for (guint i = 0; i < G_N_ELEMENTS (pa_rekey_keys); i++) {
-    old_values[i] = g_hash_table_lookup (data->old_key, pa_rekey_keys[i]);
-    new_values[i] = g_hash_table_lookup (data->new_key, pa_rekey_keys[i]);
-  }
+  pa_rekey_encode_key (data->old_key, old_values, old_presence);
+  pa_rekey_encode_key (data->new_key, new_values, new_presence);
   v = g_variant_ref_sink (g_variant_new ("(s^as^as)", commit ? "COMMIT" : "PREPARED", old_values, new_values));
   text = g_variant_print (v, TRUE);
   if (strlen (text) > 32768)
@@ -1973,16 +2023,10 @@ pa_rekey_read (PaRekey *data, GError **error)
       return pa_rekey_invalid (error);
   }
   g_variant_get (v, "(&s^as^as)", &state, &old_values, &new_values);
-  if ((strcmp (state, "PREPARED") && strcmp (state, "COMMIT")) ||
-      g_strv_length (old_values) != G_N_ELEMENTS (pa_rekey_keys) ||
-      g_strv_length (new_values) != G_N_ELEMENTS (pa_rekey_keys))
+  if (strcmp (state, "PREPARED") && strcmp (state, "COMMIT"))
     return pa_rekey_invalid (error);
-  data->old_key = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
-  data->new_key = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
-  for (guint i = 0; i < G_N_ELEMENTS (pa_rekey_keys); i++) {
-    g_hash_table_insert (data->old_key, g_strdup (pa_rekey_keys[i]), g_strdup (old_values[i]));
-    g_hash_table_insert (data->new_key, g_strdup (pa_rekey_keys[i]), g_strdup (new_values[i]));
-  }
+  data->old_key = pa_rekey_decode_key (old_values);
+  data->new_key = pa_rekey_decode_key (new_values);
   if (!pa_rekey_pair_valid (data))
     return pa_rekey_invalid (error);
   data->commit = !strcmp (state, "COMMIT");
