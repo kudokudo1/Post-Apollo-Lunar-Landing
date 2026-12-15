@@ -1455,7 +1455,8 @@ pa_forget_clear_cb (GObject *source_object,
     ephy_password_manager_cache_remove (data->manager,
                                         ephy_password_record_get_origin (data->record),
                                         ephy_password_record_get_username (data->record));
-    g_signal_emit (data->manager, signals[SYNCHRONIZABLE_DELETED], 0, data->record);
+    if (!g_async_result_is_tagged (G_ASYNC_RESULT (data->task), pa_password_manager_sync_remove_async))
+      g_signal_emit (data->manager, signals[SYNCHRONIZABLE_DELETED], 0, data->record);
   }
   pa_password_manager_release_creation (data->task);
   if (error)
@@ -1569,6 +1570,193 @@ ephy_password_manager_forget (EphyPasswordManager *self,
   attributes = get_attributes_table (id, NULL, NULL, NULL, NULL, NULL, -1);
   secret_password_searchv (EPHY_FORM_PASSWORD_SCHEMA, attributes, SECRET_SEARCH_ALL,
                            cancellable, pa_forget_metadata_cb, g_steal_pointer (&task));
+}
+
+/* A remote deletion must be based on a reviewed local record, not just a
+ * remote tombstone ID. Reject stale metadata or changed local secret under
+ * the same reservation; never emit an outgoing deletion for a remote one. */
+static GHashTable *
+pa_sync_remove_attributes (EphyPasswordRecord *record)
+{
+  return get_attributes_table (ephy_password_record_get_id (record),
+                               ephy_password_record_get_origin (record),
+                               ephy_password_record_get_target_origin (record),
+                               ephy_password_record_get_username (record),
+                               ephy_password_record_get_username_field (record),
+                               ephy_password_record_get_password_field (record),
+                               ephy_synchronizable_get_server_time_modified (EPHY_SYNCHRONIZABLE (record)));
+}
+
+static void
+pa_sync_remove_fail (GTask *task, GError *error)
+{
+  pa_password_manager_release_creation (task);
+  g_task_return_error (task, error);
+}
+
+static void
+pa_sync_remove_worker (GTask *worker, gpointer source, gpointer data, GCancellable *cancel)
+{
+  EphyPasswordRecord *record = data;
+  g_autoptr (PaBwSnapshot) snapshot = NULL;
+  g_autoptr (GHashTable) query = NULL;
+  g_autoptr (GHashTable) expected = NULL;
+  g_autoptr (GHashTable) actual = NULL;
+  g_autoptr (GError) error = NULL;
+  GHashTableIter iter;
+  gpointer key, value;
+  GList *matches;
+  guint identities = 0;
+  gboolean exact = FALSE;
+  guint n;
+
+  (void)source;
+  snapshot = pa_bw_snapshot_current (EPHY_FORM_PASSWORD_SCHEMA->name, cancel, &error);
+  if (!snapshot) {
+    if (error)
+      g_task_return_error (worker, g_steal_pointer (&error));
+    else
+      g_task_return_new_error (worker, G_IO_ERROR, G_IO_ERROR_FAILED, "Credential snapshot unavailable");
+    return;
+  }
+  for (gsize i = 0; i < snapshot->count; i++) {
+    if (!g_strcmp0 (snapshot->logins[i].origin, ephy_password_record_get_origin (record)) &&
+        !g_strcmp0 (snapshot->logins[i].username, ephy_password_record_get_username (record)))
+      identities++;
+  }
+  query = get_attributes_table (ephy_password_record_get_id (record), NULL, NULL, NULL, NULL, NULL, -1);
+  matches = secret_password_searchv_sync (EPHY_FORM_PASSWORD_SCHEMA, query, SECRET_SEARCH_ALL, cancel, &error);
+  n = g_list_length (matches);
+  if (!error && n == 1 && identities == 1) {
+    actual = secret_retrievable_get_attributes (SECRET_RETRIEVABLE (matches->data));
+    expected = pa_sync_remove_attributes (record);
+    if (actual) {
+      exact = TRUE;
+      g_hash_table_iter_init (&iter, actual);
+      while (g_hash_table_iter_next (&iter, &key, &value)) {
+        if (g_str_equal (key, "xdg:schema")) {
+          if (g_strcmp0 (value, EPHY_FORM_PASSWORD_SCHEMA->name))
+            exact = FALSE;
+        } else if (g_strcmp0 (value, g_hash_table_lookup (expected, key)))
+          exact = FALSE;
+      }
+      g_hash_table_iter_init (&iter, expected);
+      while (g_hash_table_iter_next (&iter, &key, &value)) {
+        if (!g_str_equal (key, "xdg:schema") && g_strcmp0 (value, g_hash_table_lookup (actual, key)))
+          exact = FALSE;
+      }
+    }
+  }
+  g_list_free_full (matches, g_object_unref);
+  if (error)
+    g_task_return_error (worker, g_steal_pointer (&error));
+  else if (!n)
+    g_task_return_new_error (worker, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "Remote removal target missing");
+  else if (!exact)
+    g_task_return_new_error (worker, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Remote removal target changed or ambiguous");
+  else
+    g_task_return_boolean (worker, TRUE);
+}
+
+static void
+pa_sync_remove_query_cb (GList **records, gpointer user_data)
+{
+  g_autoptr (GTask) task = user_data;
+  EphyPasswordManager *self = g_task_get_source_object (task);
+  EphyPasswordRecord *expected = g_task_get_task_data (task);
+  EphyPasswordRecord *actual;
+  g_autoptr (GHashTable) attributes = NULL;
+
+  if (g_list_length (*records) != 1)
+    goto changed;
+  actual = (*records)->data;
+  if (g_strcmp0 (ephy_password_record_get_id (actual), ephy_password_record_get_id (expected)) ||
+      g_strcmp0 (ephy_password_record_get_origin (actual), ephy_password_record_get_origin (expected)) ||
+      g_strcmp0 (ephy_password_record_get_target_origin (actual), ephy_password_record_get_target_origin (expected)) ||
+      g_strcmp0 (ephy_password_record_get_username (actual), ephy_password_record_get_username (expected)) ||
+      g_strcmp0 (ephy_password_record_get_username_field (actual), ephy_password_record_get_username_field (expected)) ||
+      g_strcmp0 (ephy_password_record_get_password_field (actual), ephy_password_record_get_password_field (expected)) ||
+      g_strcmp0 (ephy_password_record_get_password (actual), ephy_password_record_get_password (expected)) ||
+      ephy_synchronizable_get_server_time_modified (EPHY_SYNCHRONIZABLE (actual)) !=
+      ephy_synchronizable_get_server_time_modified (EPHY_SYNCHRONIZABLE (expected)))
+    goto changed;
+  attributes = pa_sync_remove_attributes (expected);
+  secret_password_clearv (EPHY_FORM_PASSWORD_SCHEMA, attributes, NULL,
+                          pa_forget_clear_cb, manage_record_async_data_new (self, actual, task));
+  return;
+
+changed:
+  pa_sync_remove_fail (task, g_error_new_literal (G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                                                "Remote removal target no longer matches reviewed credential"));
+}
+
+static void
+pa_sync_remove_checked (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (GTask) task = user_data;
+  g_autoptr (GError) error = NULL;
+  EphyPasswordRecord *record = g_task_get_task_data (task);
+
+  if (!g_task_propagate_boolean (G_TASK (result), &error)) {
+    pa_sync_remove_fail (task, g_steal_pointer (&error));
+    return;
+  }
+  ephy_password_manager_query (EPHY_PASSWORD_MANAGER (source), ephy_password_record_get_id (record),
+                               NULL, NULL, NULL, NULL, NULL, FALSE,
+                               pa_sync_remove_query_cb, g_object_ref (task));
+}
+
+void
+pa_password_manager_sync_remove_async (EphyPasswordManager *self, EphyPasswordRecord *reviewed,
+                                       GAsyncReadyCallback callback, gpointer user_data)
+{
+  g_autoptr (GTask) task = g_task_new (self, NULL, callback, user_data);
+  g_autoptr (GTask) worker = NULL;
+  g_autoptr (GError) error = NULL;
+  g_autofree char *origin = NULL;
+  g_autofree char *target = NULL;
+  const char *id;
+
+  g_task_set_source_tag (task, pa_password_manager_sync_remove_async);
+  if (!EPHY_IS_PASSWORD_RECORD (reviewed))
+    goto invalid;
+  id = ephy_password_record_get_id (reviewed);
+  origin = pa_manual_origin (ephy_password_record_get_origin (reviewed));
+  target = pa_manual_origin (ephy_password_record_get_target_origin (reviewed));
+  if (!pa_sync_add_text_valid (id, 128, TRUE) || !origin || !target ||
+      g_strcmp0 (origin, ephy_password_record_get_origin (reviewed)) ||
+      g_strcmp0 (target, ephy_password_record_get_target_origin (reviewed)) ||
+      !pa_sync_add_text_valid (ephy_password_record_get_username (reviewed), 1024, TRUE) ||
+      !pa_sync_add_text_valid (ephy_password_record_get_password (reviewed), 16384, TRUE) ||
+      !pa_sync_add_text_valid (ephy_password_record_get_username_field (reviewed), 1024, FALSE) ||
+      !pa_sync_add_text_valid (ephy_password_record_get_password_field (reviewed), 1024, FALSE) ||
+      ephy_synchronizable_get_server_time_modified (EPHY_SYNCHRONIZABLE (reviewed)) < 0)
+    goto invalid;
+  for (const char *p = id; *p; p++) {
+    if (!g_ascii_isalnum (*p) && *p != '-' && *p != '_' && *p != '{' && *p != '}')
+      goto invalid;
+  }
+  if (!pa_password_manager_reserve_creation (task, &error)) {
+    g_task_return_error (task, g_steal_pointer (&error));
+    return;
+  }
+  g_task_set_task_data (task, ephy_password_record_copy (reviewed), g_object_unref);
+  worker = g_task_new (self, NULL, pa_sync_remove_checked, g_object_ref (task));
+  g_task_set_task_data (worker, g_object_ref (g_task_get_task_data (task)), g_object_unref);
+  g_task_run_in_thread (worker, pa_sync_remove_worker);
+  return;
+
+invalid:
+  g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
+                           "Remote removal requires a valid reviewed local credential");
+}
+
+gboolean
+pa_password_manager_sync_remove_finish (EphyPasswordManager *self, GAsyncResult *result, GError **error)
+{
+  g_return_val_if_fail (g_task_is_valid (result, self), FALSE);
+  g_return_val_if_fail (g_async_result_is_tagged (result, pa_password_manager_sync_remove_async), FALSE);
+  return g_task_propagate_boolean (G_TASK (result), error);
 }
 
 /* PA P5c.12d: bulk removal is a sequence of acknowledged, ID-specific

@@ -69,6 +69,14 @@ void                 pa_password_manager_sync_add_async             (EphyPasswor
 gboolean             pa_password_manager_sync_add_finish            (EphyPasswordManager *self,
                                                                       GAsyncResult *result,
                                                                       GError **error);
+/* A remote tombstone is not sufficient: require the reviewed local record. */
+void                 pa_password_manager_sync_remove_async (EphyPasswordManager *self,
+                                                            EphyPasswordRecord *reviewed,
+                                                            GAsyncReadyCallback callback,
+                                                            gpointer user_data);
+gboolean             pa_password_manager_sync_remove_finish (EphyPasswordManager *self,
+                                                             GAsyncResult *result,
+                                                             GError **error);
 GList               *ephy_password_manager_get_usernames_for_origin (EphyPasswordManager *self,
                                                                      const char          *origin);
 void                 ephy_password_manager_save                     (EphyPasswordManager *self,
