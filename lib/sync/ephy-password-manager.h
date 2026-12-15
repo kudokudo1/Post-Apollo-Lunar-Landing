@@ -77,6 +77,18 @@ void                 pa_password_manager_sync_remove_async (EphyPasswordManager 
 gboolean             pa_password_manager_sync_remove_finish (EphyPasswordManager *self,
                                                              GAsyncResult *result,
                                                              GError **error);
+/* Restricted shared storage-key transition and explicit recovery. No live sync or UI wiring. */
+void                 pa_password_manager_rekey_async (EphyPasswordManager *self,
+                                                      EphyPasswordRecord *reviewed,
+                                                      EphyPasswordRecord *replacement,
+                                                      GAsyncReadyCallback callback,
+                                                      gpointer user_data);
+void                 pa_password_manager_rekey_recover_async (EphyPasswordManager *self,
+                                                              GAsyncReadyCallback callback,
+                                                              gpointer user_data);
+gboolean             pa_password_manager_rekey_finish (EphyPasswordManager *self,
+                                                        GAsyncResult *result,
+                                                        GError **error);
 GList               *ephy_password_manager_get_usernames_for_origin (EphyPasswordManager *self,
                                                                      const char          *origin);
 void                 ephy_password_manager_save                     (EphyPasswordManager *self,

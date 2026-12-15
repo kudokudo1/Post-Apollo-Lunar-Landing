@@ -96,7 +96,7 @@ static GTask *pa_create_owner;
 static int pa_create_fd = -1;
 
 static int
-pa_open_creation_lock (GError **error)
+pa_open_creation_lock (gboolean recovery, GError **error)
 {
   g_autoptr (GKeyFile) info = g_key_file_new ();
   g_autofree char *name = NULL;
@@ -146,13 +146,14 @@ pa_open_creation_lock (GError **error)
    * No automatic deletion or recovery is performed by ordinary writers. */
   if (fstatat (dirfd, ".pa-credential-rekey-v1.journal", &named_st,
                AT_SYMLINK_NOFOLLOW) == 0) {
-    close (fd);
-    close (dirfd);
-    g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_PENDING,
-                         "Credential recovery required before writing");
-    return -1;
-  }
-  if (errno != ENOENT)
+    if (!recovery) {
+      close (fd);
+      close (dirfd);
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_PENDING,
+                           "Credential recovery required before writing");
+      return -1;
+    }
+  } else if (errno != ENOENT)
     goto denied;
   close (dirfd);
   return fd;
@@ -167,8 +168,8 @@ denied:
   return -1;
 }
 
-gboolean
-pa_password_manager_reserve_creation (GTask *owner, GError **error)
+static gboolean
+pa_reserve_creation_internal (GTask *owner, gboolean recovery, GError **error)
 {
   gboolean ok;
   g_return_val_if_fail (G_IS_TASK (owner), FALSE);
@@ -179,12 +180,18 @@ pa_password_manager_reserve_creation (GTask *owner, GError **error)
                          "Another credential creation is pending");
     return FALSE;
   }
-  pa_create_fd = pa_open_creation_lock (error);
+  pa_create_fd = pa_open_creation_lock (recovery, error);
   ok = pa_create_fd >= 0;
   if (ok)
     pa_create_owner = owner;
   g_mutex_unlock (&pa_create_mutex);
   return ok;
+}
+
+gboolean
+pa_password_manager_reserve_creation (GTask *owner, GError **error)
+{
+  return pa_reserve_creation_internal (owner, FALSE, error);
 }
 
 static gboolean
@@ -1756,6 +1763,465 @@ pa_password_manager_sync_remove_finish (EphyPasswordManager *self, GAsyncResult 
 {
   g_return_val_if_fail (g_task_is_valid (result, self), FALSE);
   g_return_val_if_fail (g_async_result_is_tagged (result, pa_password_manager_sync_remove_async), FALSE);
+  return g_task_propagate_boolean (G_TASK (result), error);
+}
+
+/* Restricted shared key transition. The journal contains metadata only, never
+ * a password. PREPARED preserves the old key; COMMIT preserves the new key.
+ * Every storage operation runs under the existing interprocess reservation. */
+#define PA_REKEY_JOURNAL ".pa-credential-rekey-v1.journal"
+static const char *const pa_rekey_keys[] = {
+  ID_KEY, ORIGIN_KEY, TARGET_ORIGIN_KEY, USERNAME_KEY,
+  USERNAME_FIELD_KEY, PASSWORD_FIELD_KEY, SERVER_TIME_MODIFIED_KEY
+};
+typedef struct {
+  GHashTable *old_key;
+  GHashTable *new_key;
+  EphyPasswordRecord *reviewed;
+  EphyPasswordRecord *replacement;
+  gboolean recovery;
+  gboolean commit;
+  gboolean have_journal;
+} PaRekey;
+
+static void
+pa_rekey_free (PaRekey *data)
+{
+  g_clear_pointer (&data->old_key, g_hash_table_unref);
+  g_clear_pointer (&data->new_key, g_hash_table_unref);
+  g_clear_object (&data->reviewed);
+  g_clear_object (&data->replacement);
+  g_free (data);
+}
+
+static gboolean
+pa_rekey_invalid (GError **error)
+{
+  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                       "Credential transition state incomplete or ambiguous");
+  return FALSE;
+}
+
+static gboolean
+pa_rekey_equal (GHashTable *a, GHashTable *b)
+{
+  const char *schema;
+  if (!a || !b)
+    return FALSE;
+  schema = g_hash_table_lookup (a, "xdg:schema");
+  if ((schema && g_strcmp0 (schema, EPHY_FORM_PASSWORD_SCHEMA->name)) ||
+      g_hash_table_size (a) != G_N_ELEMENTS (pa_rekey_keys) + (schema != NULL))
+    return FALSE;
+  for (guint i = 0; i < G_N_ELEMENTS (pa_rekey_keys); i++) {
+    const char *v = g_hash_table_lookup (a, pa_rekey_keys[i]);
+    if (!v || g_strcmp0 (v, g_hash_table_lookup (b, pa_rekey_keys[i])))
+      return FALSE;
+  }
+  return TRUE;
+}
+
+static gboolean
+pa_rekey_key_valid (GHashTable *key, gint64 *stamp)
+{
+  const char *id, *timestamp;
+  char *end = NULL;
+  g_autofree char *origin = NULL;
+  g_autofree char *target = NULL;
+  g_autofree char *canonical_stamp = NULL;
+
+  if (!key || g_hash_table_size (key) != G_N_ELEMENTS (pa_rekey_keys))
+    return FALSE;
+  for (guint i = 0; i < G_N_ELEMENTS (pa_rekey_keys); i++) {
+    const char *v = g_hash_table_lookup (key, pa_rekey_keys[i]);
+    if (!v || !pa_sync_add_text_valid (v, 2048, i != 4 && i != 5))
+      return FALSE;
+  }
+  id = g_hash_table_lookup (key, ID_KEY);
+  if (strlen (id) > 128)
+    return FALSE;
+  for (const char *p = id; *p; p++)
+    if (!g_ascii_isalnum (*p) && *p != '-' && *p != '_' && *p != '{' && *p != '}')
+      return FALSE;
+  for (guint i = 3; i <= 5; i++)
+    if (strlen (g_hash_table_lookup (key, pa_rekey_keys[i])) > 1024)
+      return FALSE;
+  origin = pa_manual_origin (g_hash_table_lookup (key, ORIGIN_KEY));
+  target = pa_manual_origin (g_hash_table_lookup (key, TARGET_ORIGIN_KEY));
+  if (!origin || !target || g_strcmp0 (origin, g_hash_table_lookup (key, ORIGIN_KEY)) ||
+      g_strcmp0 (target, g_hash_table_lookup (key, TARGET_ORIGIN_KEY)))
+    return FALSE;
+  timestamp = g_hash_table_lookup (key, SERVER_TIME_MODIFIED_KEY);
+  errno = 0;
+  *stamp = g_ascii_strtoll (timestamp, &end, 10);
+  if (errno || end == timestamp || *end || *stamp < 0)
+    return FALSE;
+  canonical_stamp = g_strdup_printf ("%" PRId64, *stamp);
+  return !g_strcmp0 (timestamp, canonical_stamp);
+}
+
+static gboolean
+pa_rekey_pair_valid (PaRekey *data)
+{
+  gint64 old_stamp, new_stamp;
+  if (!pa_rekey_key_valid (data->old_key, &old_stamp) ||
+      !pa_rekey_key_valid (data->new_key, &new_stamp) || new_stamp < old_stamp ||
+      pa_rekey_equal (data->old_key, data->new_key))
+    return FALSE;
+  /* First slice: same ID, origins and form fields. Only username and/or
+   * server timestamp may change. Origin moves need a separate review. */
+  for (guint i = 0; i < G_N_ELEMENTS (pa_rekey_keys); i++) {
+    if (i == 3 || i == 6)
+      continue;
+    if (g_strcmp0 (g_hash_table_lookup (data->old_key, pa_rekey_keys[i]),
+                   g_hash_table_lookup (data->new_key, pa_rekey_keys[i])))
+      return FALSE;
+  }
+  return TRUE;
+}
+
+static char *
+pa_rekey_path (void)
+{
+  return g_build_filename (g_get_user_data_dir (), PA_REKEY_JOURNAL, NULL);
+}
+
+static gboolean
+pa_rekey_private (const struct stat *st)
+{
+  return S_ISREG (st->st_mode) && st->st_uid == geteuid () &&
+         (st->st_mode & 0777) == 0600 && st->st_nlink == 1 &&
+         st->st_size > 0 && st->st_size <= 32768;
+}
+
+static gboolean
+pa_rekey_write (PaRekey *data, gboolean commit, GError **error)
+{
+  g_autofree char *path = pa_rekey_path ();
+  const char *old_values[8] = {NULL}, *new_values[8] = {NULL};
+  g_autoptr (GVariant) v = NULL;
+  g_autofree char *text = NULL;
+  struct stat st;
+  int status = lstat (path, &st);
+
+  if ((commit && (status != 0 || !pa_rekey_private (&st))) ||
+      (!commit && (status == 0 || errno != ENOENT)))
+    return pa_rekey_invalid (error);
+  for (guint i = 0; i < G_N_ELEMENTS (pa_rekey_keys); i++) {
+    old_values[i] = g_hash_table_lookup (data->old_key, pa_rekey_keys[i]);
+    new_values[i] = g_hash_table_lookup (data->new_key, pa_rekey_keys[i]);
+  }
+  v = g_variant_ref_sink (g_variant_new ("(s^as^as)", commit ? "COMMIT" : "PREPARED", old_values, new_values));
+  text = g_variant_print (v, TRUE);
+  if (strlen (text) > 32768)
+    return pa_rekey_invalid (error);
+  if (!g_file_set_contents_full (path, text, -1,
+                                 G_FILE_SET_CONTENTS_CONSISTENT | G_FILE_SET_CONTENTS_DURABLE,
+                                 0600, error))
+    return FALSE;
+  if (lstat (path, &st) || !pa_rekey_private (&st))
+    return pa_rekey_invalid (error);
+  data->commit = commit;
+  data->have_journal = TRUE;
+  return TRUE;
+}
+
+static gboolean
+pa_rekey_read (PaRekey *data, GError **error)
+{
+  g_autofree char *path = pa_rekey_path ();
+  char text[32769];
+  struct stat st;
+  gsize used = 0;
+  int fd = open (path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK);
+  g_autoptr (GVariant) v = NULL;
+  g_auto (GStrv) old_values = NULL;
+  g_auto (GStrv) new_values = NULL;
+  const char *state;
+
+  if (fd < 0) {
+    if (errno == ENOENT)
+      return TRUE;
+    return pa_rekey_invalid (error);
+  }
+  if (fstat (fd, &st) || !pa_rekey_private (&st)) {
+    close (fd);
+    return pa_rekey_invalid (error);
+  }
+  while (used < sizeof (text)) {
+    ssize_t n = read (fd, text + used, sizeof (text) - used);
+    if (n < 0 && errno == EINTR)
+      continue;
+    if (n < 0) {
+      close (fd);
+      return pa_rekey_invalid (error);
+    }
+    if (!n)
+      break;
+    used += n;
+  }
+  close (fd);
+  if (used != (gsize)st.st_size || used >= sizeof (text) || memchr (text, '\0', used) ||
+      !g_utf8_validate (text, used, NULL))
+    return pa_rekey_invalid (error);
+  text[used] = '\0';
+  v = g_variant_parse (G_VARIANT_TYPE ("(sasas)"), text, text + used, NULL, NULL);
+  if (!v)
+    return pa_rekey_invalid (error);
+  {
+    g_autofree char *canonical = g_variant_print (v, TRUE);
+    if (strcmp (canonical, text))
+      return pa_rekey_invalid (error);
+  }
+  g_variant_get (v, "(&s^as^as)", &state, &old_values, &new_values);
+  if ((strcmp (state, "PREPARED") && strcmp (state, "COMMIT")) ||
+      g_strv_length (old_values) != G_N_ELEMENTS (pa_rekey_keys) ||
+      g_strv_length (new_values) != G_N_ELEMENTS (pa_rekey_keys))
+    return pa_rekey_invalid (error);
+  data->old_key = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
+  data->new_key = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
+  for (guint i = 0; i < G_N_ELEMENTS (pa_rekey_keys); i++) {
+    g_hash_table_insert (data->old_key, g_strdup (pa_rekey_keys[i]), g_strdup (old_values[i]));
+    g_hash_table_insert (data->new_key, g_strdup (pa_rekey_keys[i]), g_strdup (new_values[i]));
+  }
+  if (!pa_rekey_pair_valid (data))
+    return pa_rekey_invalid (error);
+  data->commit = !strcmp (state, "COMMIT");
+  data->have_journal = TRUE;
+  return TRUE;
+}
+
+/* Both schema-specific identity and unfiltered login metadata must agree.
+ * Unexpected duplicates, other schemas sharing the login, or unknown keys
+ * fail closed before any storage mutation. */
+static gboolean
+pa_rekey_scan (PaRekey *data, gboolean *old_present, gboolean *new_present, GError **error)
+{
+  g_autoptr (PaBwSnapshot) snapshot = NULL;
+  g_autoptr (GHashTable) query = NULL;
+  GList *rows;
+  guint old_count = 0, new_count = 0, old_logins = 0, new_logins = 0;
+  gboolean valid = TRUE;
+  const char *origin = g_hash_table_lookup (data->old_key, ORIGIN_KEY);
+  const char *old_user = g_hash_table_lookup (data->old_key, USERNAME_KEY);
+  const char *new_user = g_hash_table_lookup (data->new_key, USERNAME_KEY);
+
+  snapshot = pa_bw_snapshot_current (EPHY_FORM_PASSWORD_SCHEMA->name, NULL, error);
+  if (!snapshot)
+    return FALSE;
+  query = get_attributes_table (g_hash_table_lookup (data->old_key, ID_KEY), NULL, NULL, NULL, NULL, NULL, -1);
+  rows = secret_password_searchv_sync (EPHY_FORM_PASSWORD_SCHEMA, query, SECRET_SEARCH_ALL, NULL, error);
+  if (*error) {
+    g_list_free_full (rows, g_object_unref);
+    return FALSE;
+  }
+  for (GList *l = rows; l; l = l->next) {
+    g_autoptr (GHashTable) attrs = secret_retrievable_get_attributes (SECRET_RETRIEVABLE (l->data));
+    if (pa_rekey_equal (attrs, data->old_key))
+      old_count++;
+    else if (pa_rekey_equal (attrs, data->new_key))
+      new_count++;
+    else
+      valid = FALSE;
+  }
+  g_list_free_full (rows, g_object_unref);
+  for (gsize i = 0; i < snapshot->count; i++) {
+    if (g_strcmp0 (snapshot->logins[i].origin, origin))
+      continue;
+    if (!g_strcmp0 (snapshot->logins[i].username, old_user))
+      old_logins++;
+    if (!g_strcmp0 (snapshot->logins[i].username, new_user))
+      new_logins++;
+  }
+  if (!valid || old_count > 1 || new_count > 1 ||
+      (g_strcmp0 (old_user, new_user) ?
+       (old_logins != old_count || new_logins != new_count) :
+       (old_logins != old_count + new_count || new_logins != old_logins)))
+    return pa_rekey_invalid (error);
+  *old_present = old_count == 1;
+  *new_present = new_count == 1;
+  return TRUE;
+}
+
+static gboolean
+pa_rekey_secret (GHashTable *key, const char *expected, GError **error)
+{
+  char *password = secret_password_lookupv_sync (EPHY_FORM_PASSWORD_SCHEMA, key, NULL, error);
+  gboolean valid = password && *password && (!expected || !g_strcmp0 (password, expected));
+  if (password)
+    secret_password_free (password);
+  if (*error)
+    return FALSE;
+  return valid ? TRUE : pa_rekey_invalid (error);
+}
+
+static gboolean
+pa_rekey_finish_storage (PaRekey *data, GError **error)
+{
+  gboolean old_present, new_present;
+  GHashTable *keep = data->commit ? data->new_key : data->old_key;
+  GHashTable *drop = data->commit ? data->old_key : data->new_key;
+  struct stat st;
+  int dirfd;
+
+  if (!pa_rekey_scan (data, &old_present, &new_present, error))
+    return FALSE;
+  if (!(data->commit ? new_present : old_present))
+    return pa_rekey_invalid (error);
+  if (!pa_rekey_secret (keep, NULL, error))
+    return FALSE;
+  if (data->commit ? old_present : new_present) {
+    if (!secret_password_clearv_sync (EPHY_FORM_PASSWORD_SCHEMA, drop, NULL, error)) {
+      if (!*error)
+        pa_rekey_invalid (error);
+      return FALSE;
+    }
+  }
+  if (!pa_rekey_scan (data, &old_present, &new_present, error))
+    return FALSE;
+  if (old_present == data->commit || new_present != data->commit)
+    return pa_rekey_invalid (error);
+  if (!pa_rekey_secret (keep, NULL, error))
+    return FALSE;
+  dirfd = open (g_get_user_data_dir (), O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+  if (dirfd < 0)
+    return pa_rekey_invalid (error);
+  if (fstatat (dirfd, PA_REKEY_JOURNAL, &st, AT_SYMLINK_NOFOLLOW) || !pa_rekey_private (&st) ||
+      unlinkat (dirfd, PA_REKEY_JOURNAL, 0) || fsync (dirfd)) {
+    close (dirfd);
+    return pa_rekey_invalid (error);
+  }
+  close (dirfd);
+  return TRUE;
+}
+
+static void
+pa_rekey_worker (GTask *worker, gpointer source, gpointer user_data, GCancellable *cancel)
+{
+  PaRekey *data = user_data;
+  g_autoptr (GError) error = NULL;
+  gboolean old_present, new_present;
+  (void)source;
+  (void)cancel;
+
+  if (data->recovery) {
+    if (!pa_rekey_read (data, &error))
+      goto fail;
+    if (data->have_journal && !pa_rekey_finish_storage (data, &error))
+      goto fail;
+  } else {
+    if (!pa_rekey_scan (data, &old_present, &new_present, &error))
+      goto fail;
+    if (!old_present || new_present) {
+      pa_rekey_invalid (&error);
+      goto fail;
+    }
+    if (!pa_rekey_secret (data->old_key, ephy_password_record_get_password (data->reviewed), &error) ||
+        !pa_rekey_write (data, FALSE, &error))
+      goto fail;
+    if (!secret_password_storev_sync (EPHY_FORM_PASSWORD_SCHEMA, data->new_key, NULL,
+                                      "Post Apollo browser credential", ephy_password_record_get_password (data->replacement),
+                                      NULL, &error))
+      goto fail;
+    if (!pa_rekey_scan (data, &old_present, &new_present, &error))
+      goto fail;
+    if (!old_present || !new_present) {
+      pa_rekey_invalid (&error);
+      goto fail;
+    }
+    if (!pa_rekey_secret (data->old_key, ephy_password_record_get_password (data->reviewed), &error) ||
+        !pa_rekey_secret (data->new_key, ephy_password_record_get_password (data->replacement), &error) ||
+        !pa_rekey_write (data, TRUE, &error) || !pa_rekey_finish_storage (data, &error))
+      goto fail;
+  }
+  g_task_return_boolean (worker, TRUE);
+  return;
+fail:
+  /* Never clear an uncertain journal on error. Explicit recovery owns it. */
+  if (!error)
+    pa_rekey_invalid (&error);
+  g_task_return_error (worker, g_steal_pointer (&error));
+}
+
+static void
+pa_rekey_done (GObject *source, GAsyncResult *result, gpointer user_data)
+{
+  g_autoptr (GTask) task = user_data;
+  EphyPasswordManager *self = EPHY_PASSWORD_MANAGER (source);
+  PaRekey *data = g_task_get_task_data (task);
+  g_autoptr (GError) error = NULL;
+  gboolean ok = g_task_propagate_boolean (G_TASK (result), &error);
+  if (ok && data->have_journal) {
+    GHashTable *keep = data->commit ? data->new_key : data->old_key;
+    GHashTable *drop = data->commit ? data->old_key : data->new_key;
+    ephy_password_manager_cache_remove (self, g_hash_table_lookup (drop, ORIGIN_KEY), g_hash_table_lookup (drop, USERNAME_KEY));
+    ephy_password_manager_cache_add (self, g_hash_table_lookup (keep, ORIGIN_KEY), g_hash_table_lookup (keep, USERNAME_KEY));
+  }
+  pa_password_manager_release_creation (task);
+  if (ok)
+    g_task_return_boolean (task, TRUE);
+  else
+    g_task_return_error (task, g_steal_pointer (&error));
+}
+
+static void
+pa_rekey_start (GTask *task)
+{
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GTask) worker = NULL;
+  PaRekey *data = g_task_get_task_data (task);
+  if (!pa_reserve_creation_internal (task, data->recovery, &error)) {
+    g_task_return_error (task, g_steal_pointer (&error));
+    return;
+  }
+  worker = g_task_new (g_task_get_source_object (task), NULL, pa_rekey_done, g_object_ref (task));
+  g_task_set_task_data (worker, data, NULL);
+  g_task_run_in_thread (worker, pa_rekey_worker);
+}
+
+void
+pa_password_manager_rekey_async (EphyPasswordManager *self, EphyPasswordRecord *reviewed,
+                                  EphyPasswordRecord *replacement, GAsyncReadyCallback callback, gpointer user_data)
+{
+  g_autoptr (GTask) task = g_task_new (self, NULL, callback, user_data);
+  PaRekey *data = g_new0 (PaRekey, 1);
+  g_task_set_source_tag (task, pa_password_manager_rekey_async);
+  g_task_set_task_data (task, data, (GDestroyNotify)pa_rekey_free);
+  if (!EPHY_IS_PASSWORD_RECORD (reviewed) || !EPHY_IS_PASSWORD_RECORD (replacement) ||
+      !pa_sync_add_text_valid (ephy_password_record_get_password (reviewed), 16384, TRUE) ||
+      !pa_sync_add_text_valid (ephy_password_record_get_password (replacement), 16384, TRUE))
+    goto invalid;
+  data->reviewed = ephy_password_record_copy (reviewed);
+  data->replacement = ephy_password_record_copy (replacement);
+  data->old_key = pa_sync_remove_attributes (data->reviewed);
+  data->new_key = pa_sync_remove_attributes (data->replacement);
+  g_hash_table_remove (data->old_key, "xdg:schema");
+  g_hash_table_remove (data->new_key, "xdg:schema");
+  if (!pa_rekey_pair_valid (data))
+    goto invalid;
+  pa_rekey_start (task);
+  return;
+invalid:
+  g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
+                           "Credential transition requires two complete, distinct keys with the same identity");
+}
+
+void
+pa_password_manager_rekey_recover_async (EphyPasswordManager *self, GAsyncReadyCallback callback, gpointer user_data)
+{
+  g_autoptr (GTask) task = g_task_new (self, NULL, callback, user_data);
+  PaRekey *data = g_new0 (PaRekey, 1);
+  data->recovery = TRUE;
+  g_task_set_source_tag (task, pa_password_manager_rekey_recover_async);
+  g_task_set_task_data (task, data, (GDestroyNotify)pa_rekey_free);
+  pa_rekey_start (task);
+}
+
+gboolean
+pa_password_manager_rekey_finish (EphyPasswordManager *self, GAsyncResult *result, GError **error)
+{
+  g_return_val_if_fail (g_task_is_valid (result, self), FALSE);
+  g_return_val_if_fail (g_async_result_is_tagged (result, pa_password_manager_rekey_async) ||
+                        g_async_result_is_tagged (result, pa_password_manager_rekey_recover_async), FALSE);
   return g_task_propagate_boolean (G_TASK (result), error);
 }
 
