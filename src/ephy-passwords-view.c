@@ -209,6 +209,9 @@ pa_bulk_reload_cb (GList **records, gpointer user_data)
                       _("No records returned. Storage errors may also produce an empty result."));
   gtk_widget_set_visible (self->listing_status, count == 0);
   gtk_widget_set_sensitive (adw_dialog_get_child (ADW_DIALOG (self)), TRUE);
+  g_print ("PA-LOGINS: presentation=list data_visible=%d workspace_sensitive=%d\n",
+           gtk_widget_get_visible (GTK_WIDGET (self->data_view)),
+           gtk_widget_get_sensitive (adw_dialog_get_child (ADW_DIALOG (self))));
 }
 
 static void
@@ -442,12 +445,19 @@ pa_view_recovery_done (GObject *source, GAsyncResult *result, gpointer user_data
   g_autoptr (GError) error = NULL;
 
   if (!pa_password_manager_rekey_finish (EPHY_PASSWORD_MANAGER (source), result, &error)) {
+    /* Hide the normal empty-list page before stopping its loading spinner.
+     * A recovery refusal says nothing about whether the vault is empty. */
+    gtk_widget_set_visible (GTK_WIDGET (self->data_view), FALSE);
     ephy_data_view_set_is_loading (EPHY_DATA_VIEW (self->data_view), FALSE);
-    adw_toast_overlay_add_toast (ephy_data_view_get_toast_overlay (self->data_view),
-                                 adw_toast_new (_("Login recovery was not confirmed. Close and reopen Passwords to retry.")));
-    g_print ("PA-LOGINS: recovery=refused\n");
-    gtk_label_set_text (GTK_LABEL (self->listing_status), _("Recovery not confirmed. Close and reopen Passwords."));
+    gtk_label_set_text (GTK_LABEL (self->listing_status),
+                        _("Login recovery required.\n\nSaved logins have not been loaded. Access is temporarily blocked because recovery could not be confirmed. Close and reopen Passwords to retry. Do not delete the vault or recovery files."));
+    gtk_widget_set_vexpand (self->listing_status, TRUE);
     gtk_widget_set_visible (self->listing_status, TRUE);
+    g_print ("PA-LOGINS: recovery=refused\n");
+    g_print ("PA-LOGINS: presentation=recovery-blocked data_visible=%d status_visible=%d workspace_sensitive=%d\n",
+             gtk_widget_get_visible (GTK_WIDGET (self->data_view)),
+             gtk_widget_get_visible (self->listing_status),
+             gtk_widget_get_sensitive (adw_dialog_get_child (ADW_DIALOG (self))));
     /* Keep the workspace disabled; do not query or display uncertain records. */
     return;
   }
@@ -464,10 +474,12 @@ populate_model (EphyPasswordsView *self)
   g_clear_list (&self->records, g_object_unref);
   ephy_data_view_set_has_data (self->data_view, FALSE);
   gtk_widget_set_visible (self->listing_status, FALSE);
+  gtk_widget_set_vexpand (self->listing_status, FALSE);
   g_print ("PA-LOGINS: refresh requested\n");
 
   gtk_widget_set_sensitive (adw_dialog_get_child (ADW_DIALOG (self)), FALSE);
   ephy_data_view_set_is_loading (EPHY_DATA_VIEW (self->data_view), TRUE);
+  gtk_widget_set_visible (GTK_WIDGET (self->data_view), TRUE);
   /* Recover under the shared reservation before opening Logins or refreshing
    * after an edit. The backend may refuse; never clear a journal in the UI. */
   pa_password_manager_rekey_recover_async (self->manager, pa_view_recovery_done, g_object_ref (self));
@@ -863,6 +875,11 @@ pa_install_manual_login (EphyPasswordsView *self, GtkWidget *logins)
   gtk_box_append (GTK_BOX (wrapper), logins);
   self->listing_status = gtk_label_new (NULL);
   gtk_label_set_wrap (GTK_LABEL (self->listing_status), TRUE);
+  gtk_label_set_justify (GTK_LABEL (self->listing_status), GTK_JUSTIFY_CENTER);
+  gtk_widget_set_margin_start (self->listing_status, 24);
+  gtk_widget_set_margin_end (self->listing_status, 24);
+  gtk_widget_set_margin_top (self->listing_status, 12);
+  gtk_widget_set_margin_bottom (self->listing_status, 12);
   gtk_widget_set_visible (self->listing_status, FALSE);
   gtk_box_append (GTK_BOX (wrapper), self->listing_status);
   gtk_box_append (GTK_BOX (wrapper), gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
