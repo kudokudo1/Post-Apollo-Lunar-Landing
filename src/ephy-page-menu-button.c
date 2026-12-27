@@ -18,6 +18,7 @@
  *  along with Epiphany.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "post-apollo-menu-colors.h"
 #include "ephy-page-menu-button.h"
 
 #include <libportal/portal-helpers.h>
@@ -136,7 +137,12 @@ ephy_page_menu_button_init (EphyPageMenuButton *self)
     gtk_widget_add_css_class (self->menu_button, "toolbar-button");
   }
 
+  gtk_widget_add_css_class (self->menu_button, "pa-home");
   gtk_menu_button_set_popover (GTK_MENU_BUTTON (self->menu_button), self->page_menu_popover);
+
+  g_signal_connect (self->page_menu_popover, "map",
+                    G_CALLBACK (pa_menu_mapped), NULL);
+
 }
 
 EphyPageMenuButton *

@@ -660,6 +660,7 @@ ephy_tab_view_set_tab_bar (EphyTabView *self,
     adw_tab_bar_set_expand_tabs (tab_bar, FALSE);
 
     button = gtk_button_new_from_icon_name ("list-add-symbolic");
+    gtk_widget_add_css_class (button, "pa-add");
     /* Translators: tooltip for the new tab button */
     gtk_widget_set_tooltip_text (button, _("Open a new tab"));
     gtk_actionable_set_action_name (GTK_ACTIONABLE (button), "win.new-tab");

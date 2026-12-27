@@ -18,6 +18,7 @@
  *  along with Epiphany.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "post-apollo-menu-colors.h"
 #include "config.h"
 
 #include "ephy-site-menu-button.h"
@@ -191,6 +192,20 @@ ephy_site_menu_button_class_init (EphySiteMenuButtonClass *klass)
   gtk_widget_class_bind_template_callback (widget_class, on_clicked);
 }
 
+
+/* Post Apollo Site Menu open state */
+
+static void
+post_apollo_site_menu_visibility_changed (GtkWidget  *popover,
+                                          GParamSpec *pspec,
+                                          GtkWidget  *button)
+{
+  if (gtk_widget_get_visible (popover))
+    gtk_widget_add_css_class (button, "pa-menu-open");
+  else
+    gtk_widget_remove_css_class (button, "pa-menu-open");
+}
+
 static void
 ephy_site_menu_button_init (EphySiteMenuButton *self)
 {
@@ -199,6 +214,18 @@ ephy_site_menu_button_init (EphySiteMenuButton *self)
   EphyBookmarksManager *manager;
 
   gtk_widget_init_template (GTK_WIDGET (self));
+
+  g_signal_connect (self->popover_menu, "map",
+                    G_CALLBACK (pa_menu_mapped), NULL);
+
+
+  g_signal_connect_object (self->popover_menu,
+                           "notify::visible",
+                           G_CALLBACK (post_apollo_site_menu_visibility_changed),
+                           self, 0);
+
+  gtk_widget_add_css_class (GTK_WIDGET (self), "pa-navigation");
+  gtk_widget_add_css_class (GTK_WIDGET (self), "pa-site-menu");
 
   g_menu_append_section (self->menu_model, NULL, self->items_section);
 

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 16 16">
+    <defs>
+        <filter id="glow">
+            <feGaussianBlur stdDeviation="1.5"/>
+        </filter>
+    </defs>
+    <polygon points="8.0000,1.7980 9.6458,5.7348 13.8985,6.0835 10.6630,8.8652 11.6454,13.0175 8.0000,10.8000 4.3546,13.0175 5.3370,8.8652 2.1015,6.0835 6.3542,5.7348"
+        fill="#C74EC7"
+        opacity="0.52"
+        filter="url(#glow)"/>
+    <polygon points="8.0000,1.7980 9.6458,5.7348 13.8985,6.0835 10.6630,8.8652 11.6454,13.0175 8.0000,10.8000 4.3546,13.0175 5.3370,8.8652 2.1015,6.0835 6.3542,5.7348"
+        fill="#C74EC7"
+        stroke="#C74EC7"
+        stroke-width="1"
+        stroke-linejoin="round"/>
+</svg>

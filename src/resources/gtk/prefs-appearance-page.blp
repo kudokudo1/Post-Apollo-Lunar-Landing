@@ -2,6 +2,7 @@ using Gtk 4.0;
 using Adw 1;
 
 template $PrefsAppearancePage: Adw.PreferencesPage {
+  
   icon-name: "document-edit-symbolic";
   title: _("Appearance");
 
@@ -9,6 +10,7 @@ template $PrefsAppearancePage: Adw.PreferencesPage {
     title: _("Fonts");
 
     Adw.ExpanderRow use_gnome_fonts_row {
+      styles ["pa-pref-magenta"]
       show-enable-switch: true;
       title: _("Use Custom Fonts");
 
@@ -45,6 +47,7 @@ template $PrefsAppearancePage: Adw.PreferencesPage {
     title: _("Reader Mode");
 
     Adw.ComboRow reader_mode_font_style {
+      styles ["pa-pref-magenta"]
       title: _("Font Style");
       expression: expr $reader_font_style_get_name(item as <Adw.EnumListItem>.value) as <string>;
 
@@ -67,28 +70,26 @@ template $PrefsAppearancePage: Adw.PreferencesPage {
     title: _("Style");
 
     Adw.SwitchRow css_row {
+      styles ["pa-pref-magenta",]
       title: _("Use Custom Stylesheet");
 
       Button css_edit_button {
         valign: center;
         icon-name: "document-edit-symbolic";
 
-        styles [
-          "flat",
-        ]
+        styles ["pa-pref-yellow", "pa-pencil-border"]
       }
     }
 
     Adw.SwitchRow js_row {
+      styles ["pa-pref-magenta",]
       title: _("Use Custom JavaScript");
 
       Button js_edit_button {
         valign: center;
         icon-name: "document-edit-symbolic";
 
-        styles [
-          "flat",
-        ]
+        styles ["pa-pref-yellow", "pa-pencil-border"]
       }
     }
 

@@ -522,3 +522,43 @@ html[dir="rtl"] .overview-item {
     width: 128px;
     filter: brightness(0) invert(var(--icon-invert));
 }
+
+/* Post Apollo // NeonRetro overview */
+
+html:has(#overview) {
+    --bg-color: #1B0623;
+    --fg-color: #55CFCA;
+    --base-color: #280D32;
+    --text-color: #DCF3FA;
+    --borders: #55CFCA;
+    color-scheme: dark;
+}
+
+#overview {
+    background-color: #1B0623;
+}
+
+.overview-thumbnail {
+    border-radius: 0;
+    box-shadow: 0 0 0 1px #55CFCA;
+}
+
+.overview-thumbnail:hover,
+:focus .overview-thumbnail {
+    box-shadow: 0 0 0 1px #ED981A,
+                0 0 8px rgba(237, 152, 26, 0.35);
+}
+
+.overview-title {
+    color: #55CFCA;
+}
+
+.overview-item:hover .overview-title {
+    color: #ED981A;
+}
+
+.overview-close-button,
+.overview-pin-button {
+    border-radius: 0;
+}
+

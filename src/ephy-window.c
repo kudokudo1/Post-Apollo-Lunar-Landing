@@ -22,6 +22,7 @@
  */
 
 #include "config.h"
+#include "post-apollo-menu-colors.h"
 
 #include "ephy-window.h"
 
@@ -153,6 +154,8 @@ static guint64 window_uid = 1;
 struct _EphyWindow {
   AdwApplicationWindow parent_instance;
 
+  GtkWidget *post_apollo_bookmark_bar;
+
   GtkWidget *overview;
   EphyFullscreenBox *fullscreen_box;
   GtkWidget *header_bar;
@@ -251,6 +254,34 @@ impl_add_child (EphyEmbedContainer *container,
     ephy_window_update_entry_focus (window, ephy_embed_get_web_view (child));
 
   return ret;
+}
+
+
+static void
+pa_overview_menu_opened (GtkWidget *widget,
+                         gpointer user_data)
+{
+  (void) user_data;
+  pa_color_menu_tree (widget);
+}
+
+static void
+pa_connect_overview_menus (GtkWidget *widget)
+{
+  GtkWidget *child;
+
+  if (GTK_IS_POPOVER_MENU (widget)) {
+    g_signal_connect (widget, "map",
+                      G_CALLBACK (pa_overview_menu_opened),
+                      NULL);
+    pa_color_menu_tree (widget);
+    return;
+  }
+
+  for (child = gtk_widget_get_first_child (widget);
+       child;
+       child = gtk_widget_get_next_sibling (child))
+    pa_connect_overview_menus (child);
 }
 
 static void
@@ -537,18 +568,10 @@ ephy_window_set_adaptive_mode (EphyWindow       *window,
   sync_chromes_visibility (window);
 
   if (adaptive_mode == EPHY_ADAPTIVE_MODE_NARROW) {
-    g_object_ref (window->header_bar);
-    adw_bin_set_child (ADW_BIN (window->header_bin_top), NULL);
-    adw_bin_set_child (ADW_BIN (window->header_bin_bottom), window->header_bar);
-    g_object_unref (window->header_bar);
     gtk_widget_add_css_class (GTK_WIDGET (window), "narrow");
     gtk_revealer_set_reveal_child (GTK_REVEALER (window->action_bar_revealer), TRUE);
     gtk_widget_set_visible (window->action_bar_revealer, TRUE);
   } else {
-    g_object_ref (window->header_bar);
-    adw_bin_set_child (ADW_BIN (window->header_bin_bottom), NULL);
-    adw_bin_set_child (ADW_BIN (window->header_bin_top), window->header_bar);
-    g_object_unref (window->header_bar);
     gtk_widget_remove_css_class (GTK_WIDGET (window), "narrow");
     gtk_widget_set_visible (window->action_bar_revealer, FALSE);
   }
@@ -1131,11 +1154,37 @@ _ephy_window_set_default_actions_sensitive (EphyWindow *window,
                                         flags, set);
 }
 
+
+static void
+post_apollo_sync_current_bookmark (EphyWindow *window,
+                                   const char *address)
+{
+  GtkWidget *child;
+
+  if (!window->post_apollo_bookmark_bar)
+    return;
+
+  for (child = gtk_widget_get_first_child (
+           window->post_apollo_bookmark_bar);
+       child;
+       child = gtk_widget_get_next_sibling (child)) {
+
+    const char *url = g_object_get_data (
+        G_OBJECT (child), "post-apollo-bookmark-url");
+
+    if (url && address && g_strcmp0 (url, address) == 0)
+      gtk_widget_add_css_class (child, "pa-current-bookmark");
+    else
+      gtk_widget_remove_css_class (child, "pa-current-bookmark");
+  }
+}
+
 static void
 sync_tab_address (EphyWebView *view,
                   GParamSpec  *pspec,
                   EphyWindow  *window)
 {
+
   const char *address;
   const char *typed_address;
   char *location;
@@ -1196,6 +1245,8 @@ sync_tab_address (EphyWebView *view,
   }
 
   g_free (location);
+  post_apollo_sync_current_bookmark (window, ephy_web_view_get_address (view));
+
 }
 
 static void
@@ -4432,6 +4483,9 @@ shortcuts_action_cb (EphyWindow *window)
   }
 }
 
+static void post_apollo_create_bookmark_bar (EphyWindow *window);
+
+
 static void
 ephy_window_constructed (GObject *object)
 {
@@ -4444,7 +4498,6 @@ ephy_window_constructed (GObject *object)
   EphyEmbedShellMode mode;
   EphyWindowChrome chrome = EPHY_WINDOW_CHROME_DEFAULT;
   GApplication *app;
-  AdwBreakpoint *breakpoint;
   EphyDownloadsManager *downloads_manager;
   g_autoptr (GtkBuilder) builder = NULL;
   GtkEventController *scroll_controller;
@@ -4541,6 +4594,7 @@ ephy_window_constructed (GObject *object)
   adw_tab_overview_set_enable_new_tab (ADW_TAB_OVERVIEW (window->overview), TRUE);
   adw_tab_overview_set_secondary_menu (ADW_TAB_OVERVIEW (window->overview),
                                        G_MENU_MODEL (gtk_builder_get_object (builder, "overview-menu")));
+  pa_connect_overview_menus (GTK_WIDGET (window->overview));
   g_signal_connect_swapped (window->overview, "notify::open",
                             G_CALLBACK (notify_overview_open_cb), window);
   g_signal_connect_swapped (window->overview, "create-tab",
@@ -4579,10 +4633,11 @@ ephy_window_constructed (GObject *object)
   window->header_bin_top = adw_bin_new ();
   adw_bin_set_child (ADW_BIN (window->header_bin_top), window->header_bar);
   ephy_fullscreen_box_add_top_bar (window->fullscreen_box, GTK_WIDGET (window->header_bin_top));
+  post_apollo_create_bookmark_bar (window);
   window->header_bin_bottom = adw_bin_new ();
   ephy_fullscreen_box_add_bottom_bar (window->fullscreen_box, GTK_WIDGET (window->header_bin_bottom));
 
-  ephy_fullscreen_box_add_top_bar (window->fullscreen_box, GTK_WIDGET (window->tab_bar));
+  ephy_fullscreen_box_add_bottom_bar (window->fullscreen_box, GTK_WIDGET (window->tab_bar));
   ephy_fullscreen_box_add_bottom_bar (window->fullscreen_box, window->action_bar_revealer);
 
   adw_tab_overview_set_child (ADW_TAB_OVERVIEW (window->overview),
@@ -4688,12 +4743,7 @@ ephy_window_constructed (GObject *object)
 
   gtk_widget_set_size_request (GTK_WIDGET (window), 360, 200);
 
-  breakpoint = adw_breakpoint_new (adw_breakpoint_condition_parse ("max-width: 600px"));
-  adw_breakpoint_add_setters (breakpoint,
-                              G_OBJECT (window), "adaptive-mode", EPHY_ADAPTIVE_MODE_NARROW,
-                              NULL);
-
-  adw_application_window_add_breakpoint (ADW_APPLICATION_WINDOW (window), breakpoint);
+  /* Post Apollo: persistent desktop toolbar. */
 }
 
 static void
@@ -4744,6 +4794,278 @@ ephy_window_class_init (EphyWindowClass *klass)
   g_signal_connect (manager, "download-completed", G_CALLBACK (download_completed_cb), NULL);
   g_signal_connect (shell, "password-form-submitted", G_CALLBACK (save_password_cb), NULL);
 }
+
+
+/* Post Apollo bookmark bar */
+
+static void
+post_apollo_bookmark_clicked (GtkButton *button,
+                              EphyWindow *window)
+{
+  const char *url = g_object_get_data (G_OBJECT (button),
+                                       "post-apollo-bookmark-url");
+
+  if (url)
+    ephy_window_load_url (window, url);
+}
+
+static void
+post_apollo_refresh_bookmarks (EphyWindow *window)
+{
+  EphyBookmarksManager *manager;
+  GSequence *bookmarks;
+  GtkWidget *child;
+  EphyEmbed *embed;
+
+  if (!window->post_apollo_bookmark_bar)
+    return;
+
+  while ((child = gtk_widget_get_first_child (window->post_apollo_bookmark_bar)))
+    gtk_box_remove (GTK_BOX (window->post_apollo_bookmark_bar), child);
+
+  manager = ephy_shell_get_bookmarks_manager (ephy_shell_get_default ());
+  bookmarks = ephy_bookmarks_manager_get_bookmarks (manager);
+
+  if (!bookmarks || g_sequence_is_empty (bookmarks)) {
+    gtk_box_append (GTK_BOX (window->post_apollo_bookmark_bar),
+                    gtk_label_new ("No bookmarks"));
+    return;
+  }
+
+  for (GSequenceIter *iter = g_sequence_get_begin_iter (bookmarks);
+       !g_sequence_iter_is_end (iter);
+       iter = g_sequence_iter_next (iter)) {
+    EphyBookmark *bookmark = g_sequence_get (iter);
+    const char *title = ephy_bookmark_get_title (bookmark);
+    const char *url = ephy_bookmark_get_url (bookmark);
+    GtkWidget *button;
+
+    if (!url || !*url)
+      continue;
+
+    button = gtk_button_new_with_label (
+      title && *title ? title : url);
+
+    gtk_widget_set_tooltip_text (button, url);
+
+    g_object_set_data_full (G_OBJECT (button),
+                            "post-apollo-bookmark-url",
+                            g_strdup (url), g_free);
+
+    g_signal_connect_object (button, "clicked",
+                             G_CALLBACK (post_apollo_bookmark_clicked),
+                             window, 0);
+
+    gtk_box_append (GTK_BOX (window->post_apollo_bookmark_bar), button);
+  }
+
+  embed = ephy_window_get_active_embed (window);
+
+  if (embed)
+    post_apollo_sync_current_bookmark (
+        window,
+        ephy_web_view_get_address (
+            ephy_embed_get_web_view (embed)));
+}
+
+
+/* Post Apollo NeonScrollBar: GTK bookmark implementation. */
+
+
+static gboolean
+pa_bookmark_scroll_hide (gpointer data)
+{
+  GtkWidget *scale = GTK_WIDGET (data);
+
+  g_object_set_data (G_OBJECT (scale), "pa-hide-source", NULL);
+
+  gtk_widget_remove_css_class (scale, "pa-revealed");
+  gtk_widget_set_can_target (scale, FALSE);
+  gtk_widget_set_opacity (scale, 0.0);
+
+  return G_SOURCE_REMOVE;
+}
+
+static void
+pa_bookmark_scroll_reveal (GtkWidget *scale)
+{
+  guint previous;
+  guint next;
+
+  previous = GPOINTER_TO_UINT (
+      g_object_get_data (G_OBJECT (scale), "pa-hide-source"));
+
+  if (previous)
+    g_source_remove (previous);
+
+  gtk_widget_set_opacity (scale, 1.0);
+  gtk_widget_add_css_class (scale, "pa-revealed");
+  gtk_widget_set_can_target (scale, TRUE);
+
+  next = g_timeout_add_full (
+      G_PRIORITY_DEFAULT, 1000,
+      pa_bookmark_scroll_hide,
+      g_object_ref (scale), g_object_unref);
+
+  g_object_set_data (G_OBJECT (scale), "pa-hide-source",
+                     GUINT_TO_POINTER (next));
+}
+
+static void
+pa_bookmark_scroll_geometry (GtkAdjustment *adjustment,
+                             GtkWidget *scale)
+{
+  double extent = gtk_adjustment_get_upper (adjustment) -
+                  gtk_adjustment_get_lower (adjustment) -
+                  gtk_adjustment_get_page_size (adjustment);
+
+  gtk_widget_set_visible (scale, extent > 1);
+
+  if (extent <= 1) {
+    gtk_widget_remove_css_class (scale, "pa-revealed");
+    gtk_widget_set_can_target (scale, FALSE);
+  }
+}
+
+static void
+pa_bookmark_scroll_changed (GtkAdjustment *adjustment,
+                            GtkWidget *scale)
+{
+  pa_bookmark_scroll_geometry (adjustment, scale);
+
+  if (gtk_widget_get_visible (scale))
+    pa_bookmark_scroll_reveal (scale);
+}
+
+static void
+pa_bookmark_scroll_leave (GtkEventControllerMotion *controller,
+                          GtkWidget *scale)
+{
+  (void) controller;
+
+  if (gtk_widget_has_css_class (scale, "pa-revealed"))
+    pa_bookmark_scroll_reveal (scale);
+}
+
+static void
+pa_bookmark_scroll_state (GtkWidget *scale,
+                          GtkStateFlags previous,
+                          gpointer data)
+{
+  GtkStateFlags current = gtk_widget_get_state_flags (scale);
+  GtkStateFlags held = GTK_STATE_FLAG_PRELIGHT |
+                       GTK_STATE_FLAG_ACTIVE;
+
+  (void) data;
+
+  if ((previous & held) && !(current & held) &&
+      gtk_widget_has_css_class (scale, "pa-revealed"))
+    pa_bookmark_scroll_reveal (scale);
+}
+
+static void
+post_apollo_create_bookmark_bar (EphyWindow *window)
+{
+  EphyBookmarksManager *manager;
+  GtkWidget *scroll = gtk_scrolled_window_new ();
+  const char *signals[] = {
+    "bookmark-added",
+    "bookmark-removed",
+    "bookmark-title-changed",
+    "bookmark-url-changed"
+  };
+
+  window->post_apollo_bookmark_bar =
+    gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 4);
+
+  gtk_widget_add_css_class (scroll, "post-apollo-bookmark-bar");
+
+  /* Post Apollo: reactive bookmark scrollbar. */
+  gtk_scrolled_window_set_overlay_scrolling (
+      GTK_SCROLLED_WINDOW (scroll), TRUE);
+
+  gtk_scrolled_window_set_propagate_natural_width (
+      GTK_SCROLLED_WINDOW (scroll), FALSE);
+
+  gtk_scrolled_window_set_min_content_width (
+      GTK_SCROLLED_WINDOW (scroll), 0);
+
+  gtk_widget_set_hexpand (scroll, TRUE);
+
+
+
+
+  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroll),
+                                  GTK_POLICY_EXTERNAL,
+                                  GTK_POLICY_NEVER);
+
+  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll),
+                                 window->post_apollo_bookmark_bar);
+
+
+  {
+    GtkWidget *overlay = gtk_overlay_new ();
+    GtkAdjustment *adjustment;
+    GtkWidget *scale;
+    GtkEventController *motion;
+
+    adjustment = gtk_scrolled_window_get_hadjustment (
+        GTK_SCROLLED_WINDOW (scroll));
+
+    scale = gtk_scale_new (GTK_ORIENTATION_HORIZONTAL, adjustment);
+
+    gtk_scale_set_draw_value (GTK_SCALE (scale), FALSE);
+    gtk_scale_set_has_origin (GTK_SCALE (scale), FALSE);
+    gtk_range_set_slider_size_fixed (GTK_RANGE (scale), TRUE);
+
+    gtk_widget_add_css_class (scale, "pa-neon-bookmark-scroll");
+    gtk_widget_set_halign (scale, GTK_ALIGN_FILL);
+    gtk_widget_set_valign (scale, GTK_ALIGN_END);
+    gtk_widget_set_size_request (scale, -1, 24);
+    gtk_widget_set_can_target (scale, FALSE);
+    gtk_widget_set_opacity (scale, 0.0);
+    gtk_widget_set_visible (scale, FALSE);
+
+    gtk_overlay_set_child (GTK_OVERLAY (overlay), scroll);
+    gtk_overlay_add_overlay (GTK_OVERLAY (overlay), scale);
+    gtk_overlay_set_measure_overlay (
+        GTK_OVERLAY (overlay), scale, FALSE);
+
+    g_signal_connect_object (
+        adjustment, "value-changed",
+        G_CALLBACK (pa_bookmark_scroll_changed), scale, 0);
+
+    g_signal_connect_object (
+        adjustment, "changed",
+        G_CALLBACK (pa_bookmark_scroll_geometry), scale, 0);
+
+    g_signal_connect (
+        scale, "state-flags-changed",
+        G_CALLBACK (pa_bookmark_scroll_state), NULL);
+
+    pa_bookmark_scroll_geometry (adjustment, scale);
+
+    motion = gtk_event_controller_motion_new ();
+    g_signal_connect (motion, "leave",
+                      G_CALLBACK (pa_bookmark_scroll_leave), scale);
+    gtk_widget_add_controller (scale, motion);
+
+    ephy_fullscreen_box_add_top_bar (
+        window->fullscreen_box, overlay);
+  }
+
+
+  manager = ephy_shell_get_bookmarks_manager (ephy_shell_get_default ());
+
+
+  for (guint i = 0; i < G_N_ELEMENTS (signals); i++)
+    g_signal_connect_object (manager, signals[i],
+                             G_CALLBACK (post_apollo_refresh_bookmarks),
+                             window, G_CONNECT_SWAPPED);
+
+  post_apollo_refresh_bookmarks (window);
+}
+
 
 static void
 ephy_window_init (EphyWindow *window)

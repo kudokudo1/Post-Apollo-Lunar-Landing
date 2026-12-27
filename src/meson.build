@@ -1,3 +1,10 @@
+# Post Apollo browser palette: generated from the portable built-in seed.
+pa_theme_seed_header = configure_file(
+  input: '../appearance/themes/original-post-apollo.json',
+  output: 'pa-theme-seed.h',
+  command: [find_program('python3'), files('theme/generate-theme-seed.py'), '@INPUT@', '@OUTPUT@']
+)
+
 types_headers = [
   'bookmarks/ephy-bookmark-properties.h',
   'ephy-link.h',
@@ -47,6 +54,11 @@ libephymain_sources = [
   'ephy-security-dialog.c',
   'ephy-session.c',
   'ephy-shell.c',
+  'theme/pa-theme-palette.c',
+  'theme/pa-theme-store.c',
+  'theme/pa-theme-manager.c',
+  'theme/pa-theme-renderer.c',
+  'theme/pa-theme-browser-pilot.c',
   'ephy-site-menu-button.c',
   'ephy-suggestion-model.c',
   'ephy-tab-view.c',

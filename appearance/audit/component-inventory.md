@@ -1,0 +1,964 @@
+# Post Apollo Browser — Appearance inventory
+
+Read-only classification of existing CSS rules.
+
+Source: appearance/gtk/gtk.css
+SHA256: 90f6b0084b0c7cee8b5beb022005f23eab76a0d791f15a4c7885f7582a838c7f
+
+Rules may belong to multiple component families.
+Classification is not authorization to remove rules.
+
+## Surface
+
+Matching rule groups: 47
+
+- Line 1: `@import url("post-apollo-palette.css"); @define-color rice_bg #1B0623; @define-color rice_cyan #55CFCA; @define-color rice_orange #ED981A; @define-color rice_magenta #C74EC7; @define-color rice_white #DCF3FA; @define-color rice_red #D16041; @define-color rice_green #9ECE6A; window, .background`
+- Line 46: `@define-color window_bg_color #1B0623; @define-color window_fg_color #55CFCA; @define-color headerbar_bg_color #1B0623; @define-color headerbar_fg_color #55CFCA; @define-color view_bg_color #1B0623; @define-color view_fg_color #55CFCA; @define-color sidebar_bg_color #1B0623; @define-color card_bg_color #1B0623; @define-color popover_bg_color #1B0623; @define-color accent_bg_color #ED981A; @define-color accent_color #ED981A; window, headerbar, toolbar, toolbarview, tabbar, tabbox, popover > contents`
+- Line 79: `@define-color dialog_bg_color #1B0623; @define-color dialog_fg_color #55CFCA; @define-color secondary_sidebar_bg_color #1B0623; @define-color headerbar_backdrop_color #1B0623; window, window.background, window > contents, .view, .content, .navigation-sidebar, stack, scrolledwindow, viewport, statuspage, dialog`
+- Line 124: `@define-color window_bg_color #16051F; @define-color headerbar_bg_color #16051F; @define-color popover_bg_color #16051F; window, headerbar, toolbar, toolbarview, tabbar, tabbox, .post-apollo-bookmark-bar, popover > contents`
+- Line 159: `@define-color window_bg_color @pa_dark; @define-color window_fg_color @pa_white; @define-color headerbar_bg_color @pa_dark; @define-color headerbar_fg_color @pa_white; @define-color view_bg_color @pa_black; @define-color view_fg_color @pa_white; @define-color card_bg_color @pa_black; @define-color sidebar_bg_color @pa_dark; @define-color popover_bg_color @pa_dark; @define-color dialog_bg_color @pa_dark; @define-color accent_color @pa_yellow; @define-color accent_bg_color @pa_yellow; @define-color accent_fg_color @pa_dark; window, headerbar, toolbar, toolbarview, tabbar, tabbox, .post-apollo-bookmark-bar, popover > contents`
+- Line 485: `@define-color dialog_bg_color @pa_dark; @define-color dialog_fg_color @pa_white; @define-color popover_bg_color @pa_dark; @define-color popover_fg_color @pa_white; @define-color sidebar_bg_color @pa_dark; @define-color sidebar_fg_color @pa_white; @define-color card_bg_color @pa_black; @define-color card_fg_color @pa_white; window, dialog, popover, popover > contents, preferencespage, preferencesgroup, navigationview, sidebar, list, listview`
+- Line 582: `tooltip, tooltip.background`
+- Line 699: `windowcontrols button.close, tab button.close, tab button.close-button, tabbox button.close, button.tab-close-button, button.close-button`
+- Line 713: `windowcontrols button.close image, tab button.close image, tab button.close-button image, tabbox button.close image, button.tab-close-button image, button.close-button image`
+- Line 723: `windowcontrols button.close:hover, tab button.close:hover, tab button.close-button:hover, tabbox button.close:hover, button.tab-close-button:hover, button.close-button:hover`
+- Line 737: `windowcontrols button.close:hover image, tab button.close:hover image, tab button.close-button:hover image, tabbox button.close:hover image, button.tab-close-button:hover image, button.close-button:hover image`
+- Line 747: `windowcontrols button.close:focus-visible, tab button.close:focus-visible, tab button.close-button:focus-visible, tabbox button.close:focus-visible, button.tab-close-button:focus-visible, button.close-button:focus-visible`
+- Line 761: `windowcontrols button.close:focus-visible image, tab button.close:focus-visible image, tab button.close-button:focus-visible image, tabbox button.close:focus-visible image, button.tab-close-button:focus-visible image, button.close-button:focus-visible image`
+- Line 771: `windowcontrols button.close:active, tab button.close:active, tab button.close-button:active, tabbox button.close:active, button.tab-close-button:active, button.close-button:active`
+- Line 785: `windowcontrols button.close:active image, tab button.close:active image, tab button.close-button:active image, tabbox button.close:active image, button.tab-close-button:active image, button.close-button:active image`
+- Line 794: `windowcontrols button.close:disabled, tab button.close:disabled, tab button.close-button:disabled, tabbox button.close:disabled, button.tab-close-button:disabled, button.close-button:disabled`
+- Line 1873: `windowcontrols button.close, tab button.close, tab button.close-button, tabbox button.close, button.tab-close-button, button.close-button`
+- Line 1889: `windowcontrols button.close image, tab button.close image, tab button.close-button image, tabbox button.close image, button.tab-close-button image, button.close-button image, windowcontrols button.close label, tab button.close label, tab button.close-button label, tabbox button.close label, button.tab-close-button label, button.close-button label`
+- Line 1905: `windowcontrols button.close:hover, tab button.close:hover, tab button.close-button:hover, tabbox button.close:hover, button.tab-close-button:hover, button.close-button:hover`
+- Line 1921: `windowcontrols button.close:hover image, tab button.close:hover image, tab button.close-button:hover image, tabbox button.close:hover image, button.tab-close-button:hover image, button.close-button:hover image, windowcontrols button.close:hover label, tab button.close:hover label, tab button.close-button:hover label, tabbox button.close:hover label, button.tab-close-button:hover label, button.close-button:hover label`
+- Line 1937: `windowcontrols button.close:focus-visible, tab button.close:focus-visible, tab button.close-button:focus-visible, tabbox button.close:focus-visible, button.tab-close-button:focus-visible, button.close-button:focus-visible`
+- Line 1953: `windowcontrols button.close:focus-visible image, tab button.close:focus-visible image, tab button.close-button:focus-visible image, tabbox button.close:focus-visible image, button.tab-close-button:focus-visible image, button.close-button:focus-visible image, windowcontrols button.close:focus-visible label, tab button.close:focus-visible label, tab button.close-button:focus-visible label, tabbox button.close:focus-visible label, button.tab-close-button:focus-visible label, button.close-button:focus-visible label`
+- Line 1969: `windowcontrols button.close:active, tab button.close:active, tab button.close-button:active, tabbox button.close:active, button.tab-close-button:active, button.close-button:active`
+- Line 1985: `windowcontrols button.close:active image, tab button.close:active image, tab button.close-button:active image, tabbox button.close:active image, button.tab-close-button:active image, button.close-button:active image, windowcontrols button.close:active label, tab button.close:active label, tab button.close-button:active label, tabbox button.close:active label, button.tab-close-button:active label, button.close-button:active label`
+- Line 2000: `button:disabled, button.pa-navigation:disabled, .pa-navigation > button:disabled, button.pa-reload:disabled, .pa-reload > button:disabled, button.pa-new-tab:disabled, .pa-new-tab > button:disabled, button.pa-home:disabled, .pa-home > button:disabled, button.pa-overview:disabled, .pa-overview > button:disabled, button.pa-bookmarks:disabled, .pa-bookmarks > button:disabled, button.pa-downloads:disabled, .pa-downloads > button:disabled, button.pa-extensions:disabled, .pa-extensions > button:disabled, button.pa-menu:disabled, .pa-menu > button:disabled, windowcontrols button.close:disabled, tab button.close:disabled, tab button.close-button:disabled, tabbox button.close:disabled, button.tab-close-button:disabled, button.close-button:disabled`
+- Line 3254: `windowcontrols button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), tab button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), tab button.close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), tabbox button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), taboverview button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), taboverview button.close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3379: `toolbarview > .bottom-bar`
+- Line 3385: `toolbarview > .bottom-bar:backdrop`
+- Line 3394: `toolbarview > .top-bar`
+- Line 3400: `toolbarview > .top-bar:backdrop`
+- Line 3417: `scrolledwindow.post-apollo-bookmark-bar`
+- Line 3425: `scrolledwindow.post-apollo-bookmark-bar`
+- Line 3430: `toolbarview > .top-bar, toolbarview > .top-bar:backdrop`
+- Line 3459: `scrolledwindow.post-apollo-bookmark-bar, scrolledwindow.post-apollo-bookmark-bar:backdrop`
+- Line 3484: `toolbarview > .top-bar`
+- Line 3489: `toolbarview > .top-bar:backdrop`
+- Line 3497: `scrolledwindow.post-apollo-bookmark-bar button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3510: `scrolledwindow.post-apollo-bookmark-bar button:not(:hover):not(:active):not(.pa-current-bookmark) label`
+- Line 3518: `scrolledwindow.post-apollo-bookmark-bar`
+- Line 3526: `scrolledwindow.post-apollo-bookmark-bar:backdrop`
+- Line 3537: `scrolledwindow.post-apollo-bookmark-bar, scrolledwindow.post-apollo-bookmark-bar:backdrop`
+- Line 3547: `scrolledwindow.post-apollo-bookmark-bar viewport > box`
+- Line 3781: `scrolledwindow.post-apollo-bookmark-bar scrollbar.horizontal slider`
+- Line 3791: `scrolledwindow.post-apollo-bookmark-bar`
+- Line 3795: `scrolledwindow.post-apollo-bookmark-bar scrollbar.horizontal, scrolledwindow.post-apollo-bookmark-bar scrollbar.horizontal trough`
+- Line 3804: `scrolledwindow.post-apollo-bookmark-bar scrollbar.horizontal slider`
+- Line 3815: `scrolledwindow.post-apollo-bookmark-bar scrollbar.overlay-indicator`
+
+## Unclassified
+
+Matching rule groups: 47
+
+- Line 17: `label`
+- Line 274: `tab:selected`
+- Line 282: `switch slider`
+- Line 288: `switch:checked, check:checked`
+- Line 294: `switch:checked slider`
+- Line 318: `scale trough, progressbar trough`
+- Line 324: `scale slider, scale highlight`
+- Line 331: `progressbar progress`
+- Line 356: `.pa-navigation`
+- Line 361: `.pa-home`
+- Line 366: `.pa-new-tab`
+- Line 371: `.pa-overview`
+- Line 376: `.pa-bookmarks`
+- Line 381: `.pa-navigation:hover, .pa-home:hover, .pa-new-tab:hover, .pa-overview:hover, .pa-bookmarks:hover`
+- Line 394: `.pa-navigation`
+- Line 399: `.pa-home`
+- Line 404: `.pa-new-tab`
+- Line 409: `.pa-overview`
+- Line 414: `.pa-bookmarks`
+- Line 419: `.pa-navigation:hover, .pa-home:hover, .pa-new-tab:hover, .pa-overview:hover, .pa-bookmarks:hover`
+- Line 431: `.pa-reload`
+- Line 436: `.pa-new-tab`
+- Line 441: `.pa-reload:hover, .pa-new-tab:hover`
+- Line 448: `.pa-reload:disabled`
+- Line 453: `.pa-new-tab:disabled`
+- Line 519: `.card, .boxed-list`
+- Line 562: `.title, .heading`
+- Line 567: `.subtitle, .dim-label`
+- Line 574: `separator`
+- Line 597: `accelerator, .keycap`
+- Line 609: `.suggested-action`
+- Line 613: `.error`
+- Line 617: `.warning`
+- Line 621: `.success`
+- Line 636: `dialog:backdrop`
+- Line 647: `sidebar, .sidebar`
+- Line 655: `dialog.error, dialog.urgent`
+- Line 662: `accelerator, .keycap, shortcut, .shortcut`
+- Line 2060: `tab`
+- Line 2068: `tab:hover`
+- Line 2075: `tab:selected, tab:checked`
+- Line 2083: `tab:active`
+- Line 2090: `tab label`
+- Line 2097: `tab`
+- Line 2104: `tab:hover, tab:selected, tab:checked`
+- Line 2113: `tab label`
+- Line 2117: `tab:active`
+
+## ActionButton
+
+Matching rule groups: 382
+
+- Line 21: `button`
+- Line 28: `button:hover`
+- Line 33: `button:active, button:checked`
+- Line 69: `button, entry, tab, popover > contents`
+- Line 108: `.post-apollo-bookmark-bar button`
+- Line 116: `.post-apollo-bookmark-bar button:hover`
+- Line 139: `button, entry, tab`
+- Line 147: `button:hover, button:checked, tab:selected`
+- Line 189: `button, entry, tab, dropdown, spinbutton, switch, check`
+- Line 206: `.post-apollo-bookmark-bar button`
+- Line 211: `button.destructive-action`
+- Line 216: `button.suggested-action`
+- Line 221: `button:checked`
+- Line 229: `button:hover, .post-apollo-bookmark-bar button:hover, tab:hover`
+- Line 238: `button:active, .post-apollo-bookmark-bar button:active`
+- Line 245: `button:disabled`
+- Line 460: `button.pa-reload, entry button.pa-reload, headerbar button.pa-reload, button.pa-reload image`
+- Line 467: `button.pa-reload`
+- Line 471: `button.pa-reload:hover, button.pa-reload:hover image`
+- Line 476: `button.pa-reload:disabled, button.pa-reload:disabled image`
+- Line 699: `windowcontrols button.close, tab button.close, tab button.close-button, tabbox button.close, button.tab-close-button, button.close-button`
+- Line 713: `windowcontrols button.close image, tab button.close image, tab button.close-button image, tabbox button.close image, button.tab-close-button image, button.close-button image`
+- Line 723: `windowcontrols button.close:hover, tab button.close:hover, tab button.close-button:hover, tabbox button.close:hover, button.tab-close-button:hover, button.close-button:hover`
+- Line 737: `windowcontrols button.close:hover image, tab button.close:hover image, tab button.close-button:hover image, tabbox button.close:hover image, button.tab-close-button:hover image, button.close-button:hover image`
+- Line 747: `windowcontrols button.close:focus-visible, tab button.close:focus-visible, tab button.close-button:focus-visible, tabbox button.close:focus-visible, button.tab-close-button:focus-visible, button.close-button:focus-visible`
+- Line 761: `windowcontrols button.close:focus-visible image, tab button.close:focus-visible image, tab button.close-button:focus-visible image, tabbox button.close:focus-visible image, button.tab-close-button:focus-visible image, button.close-button:focus-visible image`
+- Line 771: `windowcontrols button.close:active, tab button.close:active, tab button.close-button:active, tabbox button.close:active, button.tab-close-button:active, button.close-button:active`
+- Line 785: `windowcontrols button.close:active image, tab button.close:active image, tab button.close-button:active image, tabbox button.close:active image, button.tab-close-button:active image, button.close-button:active image`
+- Line 794: `windowcontrols button.close:disabled, tab button.close:disabled, tab button.close-button:disabled, tabbox button.close:disabled, button.tab-close-button:disabled, button.close-button:disabled`
+- Line 805: `button`
+- Line 816: `button image, button label`
+- Line 822: `button:hover`
+- Line 833: `button:hover image, button:hover label`
+- Line 839: `button:checked`
+- Line 850: `button:checked image, button:checked label`
+- Line 856: `button:focus-visible`
+- Line 867: `button:focus-visible image, button:focus-visible label`
+- Line 873: `button:active`
+- Line 884: `button:active image, button:active label`
+- Line 890: `button.pa-navigation, .pa-navigation > button`
+- Line 902: `button.pa-navigation image, .pa-navigation > button image, button.pa-navigation label, .pa-navigation > button label`
+- Line 910: `button.pa-navigation:hover, .pa-navigation > button:hover`
+- Line 922: `button.pa-navigation:hover image, .pa-navigation > button:hover image, button.pa-navigation:hover label, .pa-navigation > button:hover label`
+- Line 930: `button.pa-navigation:checked, .pa-navigation > button:checked`
+- Line 942: `button.pa-navigation:checked image, .pa-navigation > button:checked image, button.pa-navigation:checked label, .pa-navigation > button:checked label`
+- Line 950: `button.pa-navigation:focus-visible, .pa-navigation > button:focus-visible`
+- Line 962: `button.pa-navigation:focus-visible image, .pa-navigation > button:focus-visible image, button.pa-navigation:focus-visible label, .pa-navigation > button:focus-visible label`
+- Line 970: `button.pa-navigation:active, .pa-navigation > button:active`
+- Line 982: `button.pa-navigation:active image, .pa-navigation > button:active image, button.pa-navigation:active label, .pa-navigation > button:active label`
+- Line 990: `button.pa-reload, .pa-reload > button`
+- Line 1002: `button.pa-reload image, .pa-reload > button image, button.pa-reload label, .pa-reload > button label`
+- Line 1010: `button.pa-reload:hover, .pa-reload > button:hover`
+- Line 1022: `button.pa-reload:hover image, .pa-reload > button:hover image, button.pa-reload:hover label, .pa-reload > button:hover label`
+- Line 1030: `button.pa-reload:checked, .pa-reload > button:checked`
+- Line 1042: `button.pa-reload:checked image, .pa-reload > button:checked image, button.pa-reload:checked label, .pa-reload > button:checked label`
+- Line 1050: `button.pa-reload:focus-visible, .pa-reload > button:focus-visible`
+- Line 1062: `button.pa-reload:focus-visible image, .pa-reload > button:focus-visible image, button.pa-reload:focus-visible label, .pa-reload > button:focus-visible label`
+- Line 1070: `button.pa-reload:active, .pa-reload > button:active`
+- Line 1082: `button.pa-reload:active image, .pa-reload > button:active image, button.pa-reload:active label, .pa-reload > button:active label`
+- Line 1090: `button.pa-new-tab, .pa-new-tab > button`
+- Line 1102: `button.pa-new-tab image, .pa-new-tab > button image, button.pa-new-tab label, .pa-new-tab > button label`
+- Line 1110: `button.pa-new-tab:hover, .pa-new-tab > button:hover`
+- Line 1122: `button.pa-new-tab:hover image, .pa-new-tab > button:hover image, button.pa-new-tab:hover label, .pa-new-tab > button:hover label`
+- Line 1130: `button.pa-new-tab:checked, .pa-new-tab > button:checked`
+- Line 1142: `button.pa-new-tab:checked image, .pa-new-tab > button:checked image, button.pa-new-tab:checked label, .pa-new-tab > button:checked label`
+- Line 1150: `button.pa-new-tab:focus-visible, .pa-new-tab > button:focus-visible`
+- Line 1162: `button.pa-new-tab:focus-visible image, .pa-new-tab > button:focus-visible image, button.pa-new-tab:focus-visible label, .pa-new-tab > button:focus-visible label`
+- Line 1170: `button.pa-new-tab:active, .pa-new-tab > button:active`
+- Line 1182: `button.pa-new-tab:active image, .pa-new-tab > button:active image, button.pa-new-tab:active label, .pa-new-tab > button:active label`
+- Line 1190: `button.pa-home, .pa-home > button`
+- Line 1202: `button.pa-home image, .pa-home > button image, button.pa-home label, .pa-home > button label`
+- Line 1210: `button.pa-home:hover, .pa-home > button:hover`
+- Line 1222: `button.pa-home:hover image, .pa-home > button:hover image, button.pa-home:hover label, .pa-home > button:hover label`
+- Line 1230: `button.pa-home:checked, .pa-home > button:checked`
+- Line 1242: `button.pa-home:checked image, .pa-home > button:checked image, button.pa-home:checked label, .pa-home > button:checked label`
+- Line 1250: `button.pa-home:focus-visible, .pa-home > button:focus-visible`
+- Line 1262: `button.pa-home:focus-visible image, .pa-home > button:focus-visible image, button.pa-home:focus-visible label, .pa-home > button:focus-visible label`
+- Line 1270: `button.pa-home:active, .pa-home > button:active`
+- Line 1282: `button.pa-home:active image, .pa-home > button:active image, button.pa-home:active label, .pa-home > button:active label`
+- Line 1290: `button.pa-overview, .pa-overview > button`
+- Line 1302: `button.pa-overview image, .pa-overview > button image, button.pa-overview label, .pa-overview > button label`
+- Line 1310: `button.pa-overview:hover, .pa-overview > button:hover`
+- Line 1322: `button.pa-overview:hover image, .pa-overview > button:hover image, button.pa-overview:hover label, .pa-overview > button:hover label`
+- Line 1330: `button.pa-overview:checked, .pa-overview > button:checked`
+- Line 1342: `button.pa-overview:checked image, .pa-overview > button:checked image, button.pa-overview:checked label, .pa-overview > button:checked label`
+- Line 1350: `button.pa-overview:focus-visible, .pa-overview > button:focus-visible`
+- Line 1362: `button.pa-overview:focus-visible image, .pa-overview > button:focus-visible image, button.pa-overview:focus-visible label, .pa-overview > button:focus-visible label`
+- Line 1370: `button.pa-overview:active, .pa-overview > button:active`
+- Line 1382: `button.pa-overview:active image, .pa-overview > button:active image, button.pa-overview:active label, .pa-overview > button:active label`
+- Line 1390: `button.pa-bookmarks, .pa-bookmarks > button, .post-apollo-bookmark-bar button`
+- Line 1403: `button.pa-bookmarks image, .pa-bookmarks > button image, .post-apollo-bookmark-bar button image, button.pa-bookmarks label, .pa-bookmarks > button label, .post-apollo-bookmark-bar button label`
+- Line 1413: `button.pa-bookmarks:hover, .pa-bookmarks > button:hover, .post-apollo-bookmark-bar button:hover`
+- Line 1426: `button.pa-bookmarks:hover image, .pa-bookmarks > button:hover image, .post-apollo-bookmark-bar button:hover image, button.pa-bookmarks:hover label, .pa-bookmarks > button:hover label, .post-apollo-bookmark-bar button:hover label`
+- Line 1436: `button.pa-bookmarks:checked, .pa-bookmarks > button:checked, .post-apollo-bookmark-bar button:checked`
+- Line 1449: `button.pa-bookmarks:checked image, .pa-bookmarks > button:checked image, .post-apollo-bookmark-bar button:checked image, button.pa-bookmarks:checked label, .pa-bookmarks > button:checked label, .post-apollo-bookmark-bar button:checked label`
+- Line 1459: `button.pa-bookmarks:focus-visible, .pa-bookmarks > button:focus-visible, .post-apollo-bookmark-bar button:focus-visible`
+- Line 1472: `button.pa-bookmarks:focus-visible image, .pa-bookmarks > button:focus-visible image, .post-apollo-bookmark-bar button:focus-visible image, button.pa-bookmarks:focus-visible label, .pa-bookmarks > button:focus-visible label, .post-apollo-bookmark-bar button:focus-visible label`
+- Line 1482: `button.pa-bookmarks:active, .pa-bookmarks > button:active, .post-apollo-bookmark-bar button:active`
+- Line 1495: `button.pa-bookmarks:active image, .pa-bookmarks > button:active image, .post-apollo-bookmark-bar button:active image, button.pa-bookmarks:active label, .pa-bookmarks > button:active label, .post-apollo-bookmark-bar button:active label`
+- Line 1505: `button.pa-downloads, .pa-downloads > button`
+- Line 1517: `button.pa-downloads image, .pa-downloads > button image, button.pa-downloads label, .pa-downloads > button label`
+- Line 1525: `button.pa-downloads:hover, .pa-downloads > button:hover`
+- Line 1537: `button.pa-downloads:hover image, .pa-downloads > button:hover image, button.pa-downloads:hover label, .pa-downloads > button:hover label`
+- Line 1545: `button.pa-downloads:checked, .pa-downloads > button:checked`
+- Line 1557: `button.pa-downloads:checked image, .pa-downloads > button:checked image, button.pa-downloads:checked label, .pa-downloads > button:checked label`
+- Line 1565: `button.pa-downloads:focus-visible, .pa-downloads > button:focus-visible`
+- Line 1577: `button.pa-downloads:focus-visible image, .pa-downloads > button:focus-visible image, button.pa-downloads:focus-visible label, .pa-downloads > button:focus-visible label`
+- Line 1585: `button.pa-downloads:active, .pa-downloads > button:active`
+- Line 1597: `button.pa-downloads:active image, .pa-downloads > button:active image, button.pa-downloads:active label, .pa-downloads > button:active label`
+- Line 1605: `button.pa-extensions, .pa-extensions > button`
+- Line 1617: `button.pa-extensions image, .pa-extensions > button image, button.pa-extensions label, .pa-extensions > button label`
+- Line 1625: `button.pa-extensions:hover, .pa-extensions > button:hover`
+- Line 1637: `button.pa-extensions:hover image, .pa-extensions > button:hover image, button.pa-extensions:hover label, .pa-extensions > button:hover label`
+- Line 1645: `button.pa-extensions:checked, .pa-extensions > button:checked`
+- Line 1657: `button.pa-extensions:checked image, .pa-extensions > button:checked image, button.pa-extensions:checked label, .pa-extensions > button:checked label`
+- Line 1665: `button.pa-extensions:focus-visible, .pa-extensions > button:focus-visible`
+- Line 1677: `button.pa-extensions:focus-visible image, .pa-extensions > button:focus-visible image, button.pa-extensions:focus-visible label, .pa-extensions > button:focus-visible label`
+- Line 1685: `button.pa-extensions:active, .pa-extensions > button:active`
+- Line 1697: `button.pa-extensions:active image, .pa-extensions > button:active image, button.pa-extensions:active label, .pa-extensions > button:active label`
+- Line 1705: `button.pa-menu, .pa-menu > button`
+- Line 1717: `button.pa-menu image, .pa-menu > button image, button.pa-menu label, .pa-menu > button label`
+- Line 1725: `button.pa-menu:hover, .pa-menu > button:hover`
+- Line 1737: `button.pa-menu:hover image, .pa-menu > button:hover image, button.pa-menu:hover label, .pa-menu > button:hover label`
+- Line 1745: `button.pa-menu:checked, .pa-menu > button:checked`
+- Line 1757: `button.pa-menu:checked image, .pa-menu > button:checked image, button.pa-menu:checked label, .pa-menu > button:checked label`
+- Line 1765: `button.pa-menu:focus-visible, .pa-menu > button:focus-visible`
+- Line 1777: `button.pa-menu:focus-visible image, .pa-menu > button:focus-visible image, button.pa-menu:focus-visible label, .pa-menu > button:focus-visible label`
+- Line 1785: `button.pa-menu:active, .pa-menu > button:active`
+- Line 1797: `button.pa-menu:active image, .pa-menu > button:active image, button.pa-menu:active label, .pa-menu > button:active label`
+- Line 1805: `button.destructive-action`
+- Line 1816: `button.destructive-action image, button.destructive-action label`
+- Line 1822: `button.destructive-action:hover`
+- Line 1833: `button.destructive-action:hover image, button.destructive-action:hover label`
+- Line 1839: `button.destructive-action:focus-visible`
+- Line 1850: `button.destructive-action:focus-visible image, button.destructive-action:focus-visible label`
+- Line 1856: `button.destructive-action:active`
+- Line 1867: `button.destructive-action:active image, button.destructive-action:active label`
+- Line 1873: `windowcontrols button.close, tab button.close, tab button.close-button, tabbox button.close, button.tab-close-button, button.close-button`
+- Line 1889: `windowcontrols button.close image, tab button.close image, tab button.close-button image, tabbox button.close image, button.tab-close-button image, button.close-button image, windowcontrols button.close label, tab button.close label, tab button.close-button label, tabbox button.close label, button.tab-close-button label, button.close-button label`
+- Line 1905: `windowcontrols button.close:hover, tab button.close:hover, tab button.close-button:hover, tabbox button.close:hover, button.tab-close-button:hover, button.close-button:hover`
+- Line 1921: `windowcontrols button.close:hover image, tab button.close:hover image, tab button.close-button:hover image, tabbox button.close:hover image, button.tab-close-button:hover image, button.close-button:hover image, windowcontrols button.close:hover label, tab button.close:hover label, tab button.close-button:hover label, tabbox button.close:hover label, button.tab-close-button:hover label, button.close-button:hover label`
+- Line 1937: `windowcontrols button.close:focus-visible, tab button.close:focus-visible, tab button.close-button:focus-visible, tabbox button.close:focus-visible, button.tab-close-button:focus-visible, button.close-button:focus-visible`
+- Line 1953: `windowcontrols button.close:focus-visible image, tab button.close:focus-visible image, tab button.close-button:focus-visible image, tabbox button.close:focus-visible image, button.tab-close-button:focus-visible image, button.close-button:focus-visible image, windowcontrols button.close:focus-visible label, tab button.close:focus-visible label, tab button.close-button:focus-visible label, tabbox button.close:focus-visible label, button.tab-close-button:focus-visible label, button.close-button:focus-visible label`
+- Line 1969: `windowcontrols button.close:active, tab button.close:active, tab button.close-button:active, tabbox button.close:active, button.tab-close-button:active, button.close-button:active`
+- Line 1985: `windowcontrols button.close:active image, tab button.close:active image, tab button.close-button:active image, tabbox button.close:active image, button.tab-close-button:active image, button.close-button:active image, windowcontrols button.close:active label, tab button.close:active label, tab button.close-button:active label, tabbox button.close:active label, button.tab-close-button:active label, button.close-button:active label`
+- Line 2000: `button:disabled, button.pa-navigation:disabled, .pa-navigation > button:disabled, button.pa-reload:disabled, .pa-reload > button:disabled, button.pa-new-tab:disabled, .pa-new-tab > button:disabled, button.pa-home:disabled, .pa-home > button:disabled, button.pa-overview:disabled, .pa-overview > button:disabled, button.pa-bookmarks:disabled, .pa-bookmarks > button:disabled, button.pa-downloads:disabled, .pa-downloads > button:disabled, button.pa-extensions:disabled, .pa-extensions > button:disabled, button.pa-menu:disabled, .pa-menu > button:disabled, windowcontrols button.close:disabled, tab button.close:disabled, tab button.close-button:disabled, tabbox button.close:disabled, button.tab-close-button:disabled, button.close-button:disabled`
+- Line 2033: `.post-apollo-bookmark-bar button, .post-apollo-bookmark-bar button label`
+- Line 2038: `.post-apollo-bookmark-bar button`
+- Line 2043: `.post-apollo-bookmark-bar button:hover, .post-apollo-bookmark-bar button:hover label`
+- Line 2048: `.post-apollo-bookmark-bar button:hover`
+- Line 2053: `.post-apollo-bookmark-bar button:active, .post-apollo-bookmark-bar button:active label`
+- Line 2125: `.post-apollo-bookmark-bar button.pa-current-bookmark, .post-apollo-bookmark-bar button.pa-current-bookmark label`
+- Line 2130: `.post-apollo-bookmark-bar button.pa-current-bookmark`
+- Line 2139: `.pa-menu > button, button.pa-menu, .page-menu-button-box button`
+- Line 2178: `tab:selected, tab:checked, tab:selected:hover, tab:checked:hover, menubutton.pa-home > button:checked, menubutton.pa-home > button:checked:hover, .post-apollo-bookmark-bar button.pa-current-bookmark`
+- Line 2192: `tab:selected label, tab:checked label, menubutton.pa-home > button:checked image, .post-apollo-bookmark-bar button.pa-current-bookmark label`
+- Line 2202: `button.pa-navigation.pa-menu-open, button.pa-navigation.pa-menu-open:hover`
+- Line 2211: `button.pa-navigation.pa-menu-open image, button.pa-navigation.pa-menu-open:hover image`
+- Line 2219: `button.pa-navigation.pa-menu-open, button.pa-navigation.pa-menu-open:hover`
+- Line 2228: `button.pa-navigation.pa-menu-open image, button.pa-navigation.pa-menu-open:hover image`
+- Line 2236: `taboverview headerbar menubutton > button`
+- Line 2244: `taboverview headerbar menubutton > button:hover`
+- Line 2251: `taboverview headerbar menubutton > button:checked, taboverview headerbar menubutton > button:checked:hover`
+- Line 2259: `taboverview headerbar menubutton > button:active`
+- Line 2265: `taboverview headerbar menubutton > button image`
+- Line 2271: `button.pa-add`
+- Line 2279: `button.pa-add image, button.pa-add label`
+- Line 2285: `button.pa-add:hover`
+- Line 2293: `button.pa-add:hover image, button.pa-add:hover label`
+- Line 2299: `button.pa-add:checked`
+- Line 2307: `button.pa-add:checked image, button.pa-add:checked label`
+- Line 2313: `button.pa-add:checked:hover`
+- Line 2321: `button.pa-add:checked:hover image, button.pa-add:checked:hover label`
+- Line 2327: `button.pa-add:active`
+- Line 2335: `button.pa-add:active image, button.pa-add:active label`
+- Line 2341: `button.pa-add:disabled`
+- Line 2347: `button.pa-new-tab`
+- Line 2355: `button.pa-new-tab image, button.pa-new-tab label`
+- Line 2361: `button.pa-new-tab:hover`
+- Line 2369: `button.pa-new-tab:hover image, button.pa-new-tab:hover label`
+- Line 2375: `button.pa-new-tab:checked`
+- Line 2383: `button.pa-new-tab:checked image, button.pa-new-tab:checked label`
+- Line 2389: `button.pa-new-tab:checked:hover`
+- Line 2397: `button.pa-new-tab:checked:hover image, button.pa-new-tab:checked:hover label`
+- Line 2403: `button.pa-new-tab:active`
+- Line 2411: `button.pa-new-tab:active image, button.pa-new-tab:active label`
+- Line 2417: `button.pa-new-tab:disabled`
+- Line 2423: `button.pa-minus`
+- Line 2431: `button.pa-minus image, button.pa-minus label`
+- Line 2437: `button.pa-minus:hover`
+- Line 2445: `button.pa-minus:hover image, button.pa-minus:hover label`
+- Line 2451: `button.pa-minus:checked`
+- Line 2459: `button.pa-minus:checked image, button.pa-minus:checked label`
+- Line 2465: `button.pa-minus:checked:hover`
+- Line 2473: `button.pa-minus:checked:hover image, button.pa-minus:checked:hover label`
+- Line 2479: `button.pa-minus:active`
+- Line 2487: `button.pa-minus:active image, button.pa-minus:active label`
+- Line 2493: `button.pa-minus:disabled`
+- Line 2500: `button.pa-add image, button.pa-new-tab image`
+- Line 2509: `button.pa-minus image`
+- Line 2517: `button.pa-add:hover image, button.pa-new-tab:hover image, button.pa-minus:hover image`
+- Line 2524: `button.pa-add:active image, button.pa-new-tab:active image, button.pa-minus:active image`
+- Line 2533: `.page-menu-zoom-box > button:first-child image`
+- Line 2538: `.page-menu-zoom-box > button:last-child image`
+- Line 2543: `.page-menu-zoom-box > button:hover image`
+- Line 2547: `.page-menu-zoom-box > button:active image`
+- Line 2561: `popover .page-menu-zoom-box > button:first-child:not(:hover):not(:active) image`
+- Line 2565: `popover .page-menu-zoom-box > button:last-child:not(:hover):not(:active) image`
+- Line 2569: `popover .page-menu-zoom-box > button:hover image`
+- Line 2573: `popover .page-menu-zoom-box > button:active image`
+- Line 2590: `popover .page-menu-zoom-box > button:first-child`
+- Line 2599: `popover .page-menu-zoom-box > button:last-child`
+- Line 2608: `popover .page-menu-zoom-box > button:hover`
+- Line 2615: `popover .page-menu-zoom-box > button:hover image`
+- Line 2622: `popover .page-menu-zoom-box > button:active`
+- Line 2629: `popover .page-menu-zoom-box > button:active image`
+- Line 2636: `popover .page-menu-zoom-box > button:disabled`
+- Line 2644: `popover .page-menu-zoom-box > button:first-child:hover, popover .page-menu-zoom-box > button:last-child:hover`
+- Line 2651: `popover .page-menu-zoom-box > button:first-child:hover image, popover .page-menu-zoom-box > button:last-child:hover image`
+- Line 2660: `popover .page-menu-zoom-box > button:first-child:active:hover, popover .page-menu-zoom-box > button:last-child:active:hover`
+- Line 2667: `popover .page-menu-zoom-box > button:first-child:active image, popover .page-menu-zoom-box > button:last-child:active image, popover .page-menu-zoom-box > button:first-child:active:hover image, popover .page-menu-zoom-box > button:last-child:active:hover image`
+- Line 2681: `popover .page-menu-zoom-box > button:nth-child(2) label`
+- Line 2685: `popover .page-menu-zoom-box > button:nth-child(2):hover label`
+- Line 2689: `popover .page-menu-zoom-box > button:nth-child(2):active label`
+- Line 2693: `popover .page-menu-zoom-box:active > button:nth-child(2) label`
+- Line 2769: `.location-entry button.pa-navigation`
+- Line 2776: `.location-entry button.pa-navigation > image`
+- Line 2780: `.location-entry button.pa-navigation:hover`
+- Line 2786: `.location-entry button.pa-navigation:hover > image`
+- Line 2790: `.location-entry button.pa-navigation:active`
+- Line 2796: `.location-entry button.pa-navigation:active > image`
+- Line 2800: `.location-entry button.pa-navigation.pa-menu-open, .location-entry button.pa-navigation.pa-menu-open:hover`
+- Line 2808: `.location-entry button.pa-navigation.pa-menu-open > image`
+- Line 2884: `button.pa-url-display, button.pa-url-display:hover, button.pa-url-display:focus`
+- Line 2893: `button.pa-url-display label`
+- Line 2941: `button.pa-pref-yellow`
+- Line 2948: `button.pa-pref-yellow > image`
+- Line 2952: `button.pa-pref-yellow:hover`
+- Line 2959: `button.pa-pref-yellow:hover > image`
+- Line 2963: `button.pa-pref-yellow:active, button.pa-pref-yellow:active:hover`
+- Line 2971: `button.pa-pref-yellow:active > image, button.pa-pref-yellow:active:hover > image`
+- Line 2984: `button.pa-pref-red:not(:hover):not(:active):not(:disabled)`
+- Line 2991: `button.pa-pref-red:not(:hover):not(:active) > image`
+- Line 3002: `button.pa-pref-blue:not(:hover):not(:active):not(:disabled)`
+- Line 3009: `button.pa-pref-blue:not(:hover):not(:active) > image`
+- Line 3020: `button.pa-pref-magenta:not(:hover):not(:active):not(:disabled)`
+- Line 3027: `button.pa-pref-magenta:not(:hover):not(:active) > image`
+- Line 3038: `button.pa-pref-yellow:not(:hover):not(:active):not(:disabled)`
+- Line 3045: `button.pa-pref-yellow:not(:hover):not(:active) > image`
+- Line 3053: `button.pa-url-display label, label.pa-idle-url`
+- Line 3067: `button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3083: `button.pa-navigation:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3099: `button.pa-new-tab:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-add:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-home:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-home > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3118: `button.pa-reload:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-minus:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-pref-yellow:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3136: `button.pa-bookmarks:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-bookmarks > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-bookmark-bar button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-pref-magenta:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .location-entry button.pa-navigation:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3156: `button.pa-downloads:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-downloads > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-pref-blue:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3174: `button.pa-overview:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-extensions:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-extensions > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3192: `button.destructive-action:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-pref-red:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3211: `button.pa-add:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-new-tab:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-new-tab > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), taboverview button.suggested-action:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), taboverview headerbar menubutton > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3226: `button.pa-overview:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-overview:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-overview > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-overview button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3240: `button.pa-bookmarks:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-bookmarks > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-bookmark-bar button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .location-entry button.pa-navigation:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3254: `windowcontrols button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), tab button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), tab button.close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), tabbox button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), taboverview button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), taboverview button.close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3272: `taboverview button.new-tab-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3283: `taboverview button.tab-close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3296: `button.new-tab-button.suggested-action:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3309: `button.new-tab-button:not(:hover):not(:active) label, button.new-tab-button:not(:hover):not(:active) image`
+- Line 3339: `.location-entry button.pa-navigation:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3350: `.location-entry button.pa-navigation:not(:hover):not(:active) > image`
+- Line 3358: `button.pa-site-menu.pa-navigation:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3371: `button.pa-site-menu.pa-navigation:not(:hover):not(:active) > image`
+- Line 3438: `.post-apollo-bookmark-bar button.pa-current-bookmark, .post-apollo-bookmark-bar button.pa-current-bookmark:hover`
+- Line 3451: `.post-apollo-bookmark-bar button.pa-current-bookmark label`
+- Line 3471: `.post-apollo-bookmark-bar button:not(:hover):not(:active):not(:disabled)`
+- Line 3497: `scrolledwindow.post-apollo-bookmark-bar button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3510: `scrolledwindow.post-apollo-bookmark-bar button:not(:hover):not(:active):not(.pa-current-bookmark) label`
+- Line 3897: `button.pa-nav-general`
+- Line 3906: `button.pa-nav-general label, button.pa-nav-general image`
+- Line 3911: `button.pa-nav-general:hover`
+- Line 3917: `button.pa-nav-general:checked`
+- Line 3923: `button.pa-nav-general:active`
+- Line 3930: `button.pa-nav-privacy`
+- Line 3939: `button.pa-nav-privacy label, button.pa-nav-privacy image`
+- Line 3944: `button.pa-nav-privacy:hover`
+- Line 3950: `button.pa-nav-privacy:checked`
+- Line 3956: `button.pa-nav-privacy:active`
+- Line 3963: `button.pa-nav-appearance`
+- Line 3972: `button.pa-nav-appearance label, button.pa-nav-appearance image`
+- Line 3977: `button.pa-nav-appearance:hover`
+- Line 3983: `button.pa-nav-appearance:checked`
+- Line 3989: `button.pa-nav-appearance:active`
+- Line 3997: `dialog.preferences viewswitcher button.pa-nav-general.toggle:not(:hover):not(:active):not(:checked)`
+- Line 4008: `dialog.preferences viewswitcher button.pa-nav-general.toggle:not(:hover):not(:active):not(:checked) label, dialog.preferences viewswitcher button.pa-nav-general.toggle:not(:hover):not(:active):not(:checked) image`
+- Line 4016: `dialog.preferences viewswitcher button.pa-nav-general.toggle:hover:not(:active):not(:checked)`
+- Line 4027: `dialog.preferences viewswitcher button.pa-nav-general.toggle:hover:not(:active):not(:checked) label, dialog.preferences viewswitcher button.pa-nav-general.toggle:hover:not(:active):not(:checked) image`
+- Line 4035: `dialog.preferences viewswitcher button.pa-nav-general.toggle:checked:not(:active)`
+- Line 4046: `dialog.preferences viewswitcher button.pa-nav-general.toggle:checked:not(:active) label, dialog.preferences viewswitcher button.pa-nav-general.toggle:checked:not(:active) image`
+- Line 4054: `dialog.preferences viewswitcher button.pa-nav-general.toggle:active`
+- Line 4065: `dialog.preferences viewswitcher button.pa-nav-general.toggle:active label, dialog.preferences viewswitcher button.pa-nav-general.toggle:active image`
+- Line 4073: `dialog.preferences viewswitcher button.pa-nav-privacy.toggle:not(:hover):not(:active):not(:checked)`
+- Line 4084: `dialog.preferences viewswitcher button.pa-nav-privacy.toggle:not(:hover):not(:active):not(:checked) label, dialog.preferences viewswitcher button.pa-nav-privacy.toggle:not(:hover):not(:active):not(:checked) image`
+- Line 4092: `dialog.preferences viewswitcher button.pa-nav-privacy.toggle:hover:not(:active):not(:checked)`
+- Line 4103: `dialog.preferences viewswitcher button.pa-nav-privacy.toggle:hover:not(:active):not(:checked) label, dialog.preferences viewswitcher button.pa-nav-privacy.toggle:hover:not(:active):not(:checked) image`
+- Line 4111: `dialog.preferences viewswitcher button.pa-nav-privacy.toggle:checked:not(:active)`
+- Line 4122: `dialog.preferences viewswitcher button.pa-nav-privacy.toggle:checked:not(:active) label, dialog.preferences viewswitcher button.pa-nav-privacy.toggle:checked:not(:active) image`
+- Line 4130: `dialog.preferences viewswitcher button.pa-nav-privacy.toggle:active`
+- Line 4141: `dialog.preferences viewswitcher button.pa-nav-privacy.toggle:active label, dialog.preferences viewswitcher button.pa-nav-privacy.toggle:active image`
+- Line 4149: `dialog.preferences viewswitcher button.pa-nav-appearance.toggle:not(:hover):not(:active):not(:checked)`
+- Line 4160: `dialog.preferences viewswitcher button.pa-nav-appearance.toggle:not(:hover):not(:active):not(:checked) label, dialog.preferences viewswitcher button.pa-nav-appearance.toggle:not(:hover):not(:active):not(:checked) image`
+- Line 4168: `dialog.preferences viewswitcher button.pa-nav-appearance.toggle:hover:not(:active):not(:checked)`
+- Line 4179: `dialog.preferences viewswitcher button.pa-nav-appearance.toggle:hover:not(:active):not(:checked) label, dialog.preferences viewswitcher button.pa-nav-appearance.toggle:hover:not(:active):not(:checked) image`
+- Line 4187: `dialog.preferences viewswitcher button.pa-nav-appearance.toggle:checked:not(:active)`
+- Line 4198: `dialog.preferences viewswitcher button.pa-nav-appearance.toggle:checked:not(:active) label, dialog.preferences viewswitcher button.pa-nav-appearance.toggle:checked:not(:active) image`
+- Line 4206: `dialog.preferences viewswitcher button.pa-nav-appearance.toggle:active`
+- Line 4217: `dialog.preferences viewswitcher button.pa-nav-appearance.toggle:active label, dialog.preferences viewswitcher button.pa-nav-appearance.toggle:active image`
+- Line 4258: `dialog.preferences button.pa-pencil-yellow:not(:hover):not(:active):not(:checked)`
+- Line 4269: `dialog.preferences button.pa-pencil-yellow:not(:hover):not(:active):not(:checked) image`
+- Line 4275: `dialog.preferences button.pa-pencil-yellow:hover:not(:active)`
+- Line 4286: `dialog.preferences button.pa-pencil-yellow:hover:not(:active) image`
+- Line 4292: `dialog.preferences button.pa-pencil-yellow:checked:not(:active):not(:hover)`
+- Line 4303: `dialog.preferences button.pa-pencil-yellow:checked:not(:active):not(:hover) image`
+- Line 4309: `dialog.preferences button.pa-pencil-yellow:active`
+- Line 4320: `dialog.preferences button.pa-pencil-yellow:active image`
+- Line 4378: `dialog.preferences button.pa-pencil-yellow:not(:hover):not(:active), dialog.preferences button.pa-arrow-yellow:not(:hover):not(:active)`
+- Line 4389: `dialog.preferences button.pa-pencil-yellow:not(:hover):not(:active) image, dialog.preferences button.pa-arrow-yellow:not(:hover):not(:active) image`
+- Line 4395: `dialog.preferences button.pa-arrow-yellow:hover:not(:active)`
+- Line 4401: `dialog.preferences button.pa-arrow-yellow:active`
+- Line 4424: `dialog.preferences button.pa-pref-yellow:not(:hover):not(:active):not(:checked), dialog.preferences button.pa-pencil-yellow:not(:hover):not(:active):not(:checked)`
+- Line 4446: `dialog.preferences button.pa-pencil-border:not(:hover):not(:active)`
+- Line 4456: `dialog.preferences button.pa-pencil-border:not(:hover):not(:active) image`
+- Line 4478: `dialog.preferences .pa-search-engines row.activatable.button label.title.pa-final-green, dialog.preferences .pa-search-engines row.activatable.button label.title.pa-text-green, dialog.preferences .pa-search-engines row.activatable.button label.title`
+- Line 4492: `dialog.preferences preferencespage button.pa-pencil-border:not(:hover):not(:active), dialog.preferences preferencespage button.pa-pencil-yellow:not(:hover):not(:active), dialog.preferences preferencespage button.pa-pref-yellow:not(:hover):not(:active)`
+- Line 4513: `dialog.preferences headerbar viewswitcher button.pa-nav-general.toggle:not(:hover):not(:active):not(:checked)`
+- Line 4528: `dialog.preferences headerbar viewswitcher button.pa-nav-privacy.toggle:not(:hover):not(:active):not(:checked)`
+- Line 4543: `dialog.preferences headerbar viewswitcher button.pa-nav-appearance.toggle:not(:hover):not(:active):not(:checked)`
+- Line 4562: `dialog.preferences button.pa-pencil-border.pa-pencil-border:not(:hover):not(:active):not(:checked)`
+- Line 4580: `dialog.preferences button.pa-pencil-border.pa-pencil-border:not(:hover):not(:active):not(:checked):focus-visible`
+- Line 4585: `dialog.preferences button.pa-pencil-border.pa-pencil-border:hover:not(:active):not(:checked)`
+- Line 4603: `dialog.preferences button.pa-pencil-border.pa-pencil-border:hover:not(:active):not(:checked):focus-visible`
+- Line 4608: `dialog.preferences button.pa-pencil-border.pa-pencil-border:checked:not(:active)`
+- Line 4626: `dialog.preferences button.pa-pencil-border.pa-pencil-border:checked:not(:active):focus-visible`
+- Line 4631: `dialog.preferences button.pa-pencil-border.pa-pencil-border:active`
+- Line 4649: `dialog.preferences button.pa-pencil-border.pa-pencil-border:active:focus-visible`
+- Line 4654: `dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:not(:hover):not(:active):not(:checked)`
+- Line 4672: `dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:not(:hover):not(:active):not(:checked):focus-visible`
+- Line 4677: `dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:hover:not(:active):not(:checked)`
+- Line 4695: `dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:hover:not(:active):not(:checked):focus-visible`
+- Line 4700: `dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:checked:not(:active)`
+- Line 4718: `dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:checked:not(:active):focus-visible`
+- Line 4723: `dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:active`
+- Line 4741: `dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:active:focus-visible`
+- Line 4746: `dialog.preferences button.pa-pref-yellow.pa-pref-yellow:not(:hover):not(:active):not(:checked)`
+- Line 4764: `dialog.preferences button.pa-pref-yellow.pa-pref-yellow:not(:hover):not(:active):not(:checked):focus-visible`
+- Line 4769: `dialog.preferences button.pa-pref-yellow.pa-pref-yellow:hover:not(:active):not(:checked)`
+- Line 4787: `dialog.preferences button.pa-pref-yellow.pa-pref-yellow:hover:not(:active):not(:checked):focus-visible`
+- Line 4792: `dialog.preferences button.pa-pref-yellow.pa-pref-yellow:checked:not(:active)`
+- Line 4810: `dialog.preferences button.pa-pref-yellow.pa-pref-yellow:checked:not(:active):focus-visible`
+- Line 4815: `dialog.preferences button.pa-pref-yellow.pa-pref-yellow:active`
+- Line 4833: `dialog.preferences button.pa-pref-yellow.pa-pref-yellow:active:focus-visible`
+- Line 4838: `dialog.preferences button.pa-nav-general.pa-nav-general:not(:hover):not(:active):not(:checked)`
+- Line 4856: `dialog.preferences button.pa-nav-general.pa-nav-general:not(:hover):not(:active):not(:checked):focus-visible`
+- Line 4861: `dialog.preferences button.pa-nav-general.pa-nav-general:hover:not(:active):not(:checked)`
+- Line 4879: `dialog.preferences button.pa-nav-general.pa-nav-general:hover:not(:active):not(:checked):focus-visible`
+- Line 4884: `dialog.preferences button.pa-nav-general.pa-nav-general:checked:not(:active)`
+- Line 4902: `dialog.preferences button.pa-nav-general.pa-nav-general:checked:not(:active):focus-visible`
+- Line 4907: `dialog.preferences button.pa-nav-general.pa-nav-general:active`
+- Line 4925: `dialog.preferences button.pa-nav-general.pa-nav-general:active:focus-visible`
+- Line 4930: `dialog.preferences button.pa-nav-privacy.pa-nav-privacy:not(:hover):not(:active):not(:checked)`
+- Line 4948: `dialog.preferences button.pa-nav-privacy.pa-nav-privacy:not(:hover):not(:active):not(:checked):focus-visible`
+- Line 4953: `dialog.preferences button.pa-nav-privacy.pa-nav-privacy:hover:not(:active):not(:checked)`
+- Line 4971: `dialog.preferences button.pa-nav-privacy.pa-nav-privacy:hover:not(:active):not(:checked):focus-visible`
+- Line 4976: `dialog.preferences button.pa-nav-privacy.pa-nav-privacy:checked:not(:active)`
+- Line 4994: `dialog.preferences button.pa-nav-privacy.pa-nav-privacy:checked:not(:active):focus-visible`
+- Line 4999: `dialog.preferences button.pa-nav-privacy.pa-nav-privacy:active`
+- Line 5017: `dialog.preferences button.pa-nav-privacy.pa-nav-privacy:active:focus-visible`
+- Line 5022: `dialog.preferences button.pa-nav-appearance.pa-nav-appearance:not(:hover):not(:active):not(:checked)`
+- Line 5040: `dialog.preferences button.pa-nav-appearance.pa-nav-appearance:not(:hover):not(:active):not(:checked):focus-visible`
+- Line 5045: `dialog.preferences button.pa-nav-appearance.pa-nav-appearance:hover:not(:active):not(:checked)`
+- Line 5063: `dialog.preferences button.pa-nav-appearance.pa-nav-appearance:hover:not(:active):not(:checked):focus-visible`
+- Line 5068: `dialog.preferences button.pa-nav-appearance.pa-nav-appearance:checked:not(:active)`
+- Line 5086: `dialog.preferences button.pa-nav-appearance.pa-nav-appearance:checked:not(:active):focus-visible`
+- Line 5091: `dialog.preferences button.pa-nav-appearance.pa-nav-appearance:active`
+- Line 5109: `dialog.preferences button.pa-nav-appearance.pa-nav-appearance:active:focus-visible`
+
+## TextInput
+
+Matching rule groups: 50
+
+- Line 39: `selection`
+- Line 69: `button, entry, tab, popover > contents`
+- Line 139: `button, entry, tab`
+- Line 189: `button, entry, tab, dropdown, spinbutton, switch, check`
+- Line 254: `entry, spinbutton`
+- Line 260: `entry:focus-within, spinbutton:focus-within`
+- Line 266: `selection, entry text selection`
+- Line 340: `@define-color theme_selected_bg_color @pa_yellow; @define-color theme_selected_fg_color @pa_orange; entry:focus-within text selection, entry text:focus selection, entry text selection, textview text selection, label selection`
+- Line 460: `button.pa-reload, entry button.pa-reload, headerbar button.pa-reload, button.pa-reload image`
+- Line 2149: `entry, entry text, textview, textview text, spinbutton text, .location-entry text`
+- Line 2162: `entry text placeholder`
+- Line 2168: `entry text selection, textview text selection, .location-entry text selection`
+- Line 2700: `.location-entry entry:not(:focus-within) text`
+- Line 2704: `.location-entry entry:focus-within text`
+- Line 2709: `.location-entry entry text selection`
+- Line 2717: `.location-entry entry:not(:focus-within) text`
+- Line 2721: `.location-entry entry:focus-within text`
+- Line 2726: `.location-entry entry text selection`
+- Line 2734: `.location-entry entry:not(:focus-within) text`
+- Line 2738: `.location-entry entry:focus-within text`
+- Line 2743: `.location-entry entry text selection`
+- Line 2751: `label.pa-idle-url, .location-entry label.pa-idle-url`
+- Line 2756: `.location-entry entry text`
+- Line 2761: `.location-entry entry text selection`
+- Line 2769: `.location-entry button.pa-navigation`
+- Line 2776: `.location-entry button.pa-navigation > image`
+- Line 2780: `.location-entry button.pa-navigation:hover`
+- Line 2786: `.location-entry button.pa-navigation:hover > image`
+- Line 2790: `.location-entry button.pa-navigation:active`
+- Line 2796: `.location-entry button.pa-navigation:active > image`
+- Line 2800: `.location-entry button.pa-navigation.pa-menu-open, .location-entry button.pa-navigation.pa-menu-open:hover`
+- Line 2808: `.location-entry button.pa-navigation.pa-menu-open > image`
+- Line 2814: `label.pa-idle-url, .location-entry label.pa-idle-url, .location-entry entry:not(:focus-within) text`
+- Line 2820: `.location-entry entry:focus-within text`
+- Line 2825: `.location-entry entry text selection`
+- Line 2833: `.location-entry`
+- Line 2837: `.location-entry:not(:focus-within)`
+- Line 2842: `.location-entry:focus-within`
+- Line 2849: `label.pa-idle-url, .location-entry label.pa-idle-url, .location-entry entry:not(:focus-within) text`
+- Line 2855: `.location-entry entry:focus-within text`
+- Line 2863: `.location-entry:not(:focus-within), .location-entry entry:not(:focus-within), entry.location-entry:not(:focus-within)`
+- Line 2872: `.location-entry:focus-within, .location-entry entry:focus-within, entry.location-entry:focus-within`
+- Line 3059: `.location-entry entry:focus-within text`
+- Line 3136: `button.pa-bookmarks:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-bookmarks > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-bookmark-bar button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-pref-magenta:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .location-entry button.pa-navigation:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3240: `button.pa-bookmarks:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-bookmarks > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-bookmark-bar button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .location-entry button.pa-navigation:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3319: `entry image.right`
+- Line 3324: `entry image.right:hover`
+- Line 3330: `entry image.right:active`
+- Line 3339: `.location-entry button.pa-navigation:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3350: `.location-entry button.pa-navigation:not(:hover):not(:active) > image`
+
+## Navigation
+
+Matching rule groups: 113
+
+- Line 46: `@define-color window_bg_color #1B0623; @define-color window_fg_color #55CFCA; @define-color headerbar_bg_color #1B0623; @define-color headerbar_fg_color #55CFCA; @define-color view_bg_color #1B0623; @define-color view_fg_color #55CFCA; @define-color sidebar_bg_color #1B0623; @define-color card_bg_color #1B0623; @define-color popover_bg_color #1B0623; @define-color accent_bg_color #ED981A; @define-color accent_color #ED981A; window, headerbar, toolbar, toolbarview, tabbar, tabbox, popover > contents`
+- Line 79: `@define-color dialog_bg_color #1B0623; @define-color dialog_fg_color #55CFCA; @define-color secondary_sidebar_bg_color #1B0623; @define-color headerbar_backdrop_color #1B0623; window, window.background, window > contents, .view, .content, .navigation-sidebar, stack, scrolledwindow, viewport, statuspage, dialog`
+- Line 102: `.post-apollo-bookmark-bar`
+- Line 108: `.post-apollo-bookmark-bar button`
+- Line 116: `.post-apollo-bookmark-bar button:hover`
+- Line 124: `@define-color window_bg_color #16051F; @define-color headerbar_bg_color #16051F; @define-color popover_bg_color #16051F; window, headerbar, toolbar, toolbarview, tabbar, tabbox, .post-apollo-bookmark-bar, popover > contents`
+- Line 159: `@define-color window_bg_color @pa_dark; @define-color window_fg_color @pa_white; @define-color headerbar_bg_color @pa_dark; @define-color headerbar_fg_color @pa_white; @define-color view_bg_color @pa_black; @define-color view_fg_color @pa_white; @define-color card_bg_color @pa_black; @define-color sidebar_bg_color @pa_dark; @define-color popover_bg_color @pa_dark; @define-color dialog_bg_color @pa_dark; @define-color accent_color @pa_yellow; @define-color accent_bg_color @pa_yellow; @define-color accent_fg_color @pa_dark; window, headerbar, toolbar, toolbarview, tabbar, tabbox, .post-apollo-bookmark-bar, popover > contents`
+- Line 206: `.post-apollo-bookmark-bar button`
+- Line 229: `button:hover, .post-apollo-bookmark-bar button:hover, tab:hover`
+- Line 238: `button:active, .post-apollo-bookmark-bar button:active`
+- Line 460: `button.pa-reload, entry button.pa-reload, headerbar button.pa-reload, button.pa-reload image`
+- Line 699: `windowcontrols button.close, tab button.close, tab button.close-button, tabbox button.close, button.tab-close-button, button.close-button`
+- Line 713: `windowcontrols button.close image, tab button.close image, tab button.close-button image, tabbox button.close image, button.tab-close-button image, button.close-button image`
+- Line 723: `windowcontrols button.close:hover, tab button.close:hover, tab button.close-button:hover, tabbox button.close:hover, button.tab-close-button:hover, button.close-button:hover`
+- Line 737: `windowcontrols button.close:hover image, tab button.close:hover image, tab button.close-button:hover image, tabbox button.close:hover image, button.tab-close-button:hover image, button.close-button:hover image`
+- Line 747: `windowcontrols button.close:focus-visible, tab button.close:focus-visible, tab button.close-button:focus-visible, tabbox button.close:focus-visible, button.tab-close-button:focus-visible, button.close-button:focus-visible`
+- Line 761: `windowcontrols button.close:focus-visible image, tab button.close:focus-visible image, tab button.close-button:focus-visible image, tabbox button.close:focus-visible image, button.tab-close-button:focus-visible image, button.close-button:focus-visible image`
+- Line 771: `windowcontrols button.close:active, tab button.close:active, tab button.close-button:active, tabbox button.close:active, button.tab-close-button:active, button.close-button:active`
+- Line 785: `windowcontrols button.close:active image, tab button.close:active image, tab button.close-button:active image, tabbox button.close:active image, button.tab-close-button:active image, button.close-button:active image`
+- Line 794: `windowcontrols button.close:disabled, tab button.close:disabled, tab button.close-button:disabled, tabbox button.close:disabled, button.tab-close-button:disabled, button.close-button:disabled`
+- Line 1390: `button.pa-bookmarks, .pa-bookmarks > button, .post-apollo-bookmark-bar button`
+- Line 1403: `button.pa-bookmarks image, .pa-bookmarks > button image, .post-apollo-bookmark-bar button image, button.pa-bookmarks label, .pa-bookmarks > button label, .post-apollo-bookmark-bar button label`
+- Line 1413: `button.pa-bookmarks:hover, .pa-bookmarks > button:hover, .post-apollo-bookmark-bar button:hover`
+- Line 1426: `button.pa-bookmarks:hover image, .pa-bookmarks > button:hover image, .post-apollo-bookmark-bar button:hover image, button.pa-bookmarks:hover label, .pa-bookmarks > button:hover label, .post-apollo-bookmark-bar button:hover label`
+- Line 1436: `button.pa-bookmarks:checked, .pa-bookmarks > button:checked, .post-apollo-bookmark-bar button:checked`
+- Line 1449: `button.pa-bookmarks:checked image, .pa-bookmarks > button:checked image, .post-apollo-bookmark-bar button:checked image, button.pa-bookmarks:checked label, .pa-bookmarks > button:checked label, .post-apollo-bookmark-bar button:checked label`
+- Line 1459: `button.pa-bookmarks:focus-visible, .pa-bookmarks > button:focus-visible, .post-apollo-bookmark-bar button:focus-visible`
+- Line 1472: `button.pa-bookmarks:focus-visible image, .pa-bookmarks > button:focus-visible image, .post-apollo-bookmark-bar button:focus-visible image, button.pa-bookmarks:focus-visible label, .pa-bookmarks > button:focus-visible label, .post-apollo-bookmark-bar button:focus-visible label`
+- Line 1482: `button.pa-bookmarks:active, .pa-bookmarks > button:active, .post-apollo-bookmark-bar button:active`
+- Line 1495: `button.pa-bookmarks:active image, .pa-bookmarks > button:active image, .post-apollo-bookmark-bar button:active image, button.pa-bookmarks:active label, .pa-bookmarks > button:active label, .post-apollo-bookmark-bar button:active label`
+- Line 1873: `windowcontrols button.close, tab button.close, tab button.close-button, tabbox button.close, button.tab-close-button, button.close-button`
+- Line 1889: `windowcontrols button.close image, tab button.close image, tab button.close-button image, tabbox button.close image, button.tab-close-button image, button.close-button image, windowcontrols button.close label, tab button.close label, tab button.close-button label, tabbox button.close label, button.tab-close-button label, button.close-button label`
+- Line 1905: `windowcontrols button.close:hover, tab button.close:hover, tab button.close-button:hover, tabbox button.close:hover, button.tab-close-button:hover, button.close-button:hover`
+- Line 1921: `windowcontrols button.close:hover image, tab button.close:hover image, tab button.close-button:hover image, tabbox button.close:hover image, button.tab-close-button:hover image, button.close-button:hover image, windowcontrols button.close:hover label, tab button.close:hover label, tab button.close-button:hover label, tabbox button.close:hover label, button.tab-close-button:hover label, button.close-button:hover label`
+- Line 1937: `windowcontrols button.close:focus-visible, tab button.close:focus-visible, tab button.close-button:focus-visible, tabbox button.close:focus-visible, button.tab-close-button:focus-visible, button.close-button:focus-visible`
+- Line 1953: `windowcontrols button.close:focus-visible image, tab button.close:focus-visible image, tab button.close-button:focus-visible image, tabbox button.close:focus-visible image, button.tab-close-button:focus-visible image, button.close-button:focus-visible image, windowcontrols button.close:focus-visible label, tab button.close:focus-visible label, tab button.close-button:focus-visible label, tabbox button.close:focus-visible label, button.tab-close-button:focus-visible label, button.close-button:focus-visible label`
+- Line 1969: `windowcontrols button.close:active, tab button.close:active, tab button.close-button:active, tabbox button.close:active, button.tab-close-button:active, button.close-button:active`
+- Line 1985: `windowcontrols button.close:active image, tab button.close:active image, tab button.close-button:active image, tabbox button.close:active image, button.tab-close-button:active image, button.close-button:active image, windowcontrols button.close:active label, tab button.close:active label, tab button.close-button:active label, tabbox button.close:active label, button.tab-close-button:active label, button.close-button:active label`
+- Line 2000: `button:disabled, button.pa-navigation:disabled, .pa-navigation > button:disabled, button.pa-reload:disabled, .pa-reload > button:disabled, button.pa-new-tab:disabled, .pa-new-tab > button:disabled, button.pa-home:disabled, .pa-home > button:disabled, button.pa-overview:disabled, .pa-overview > button:disabled, button.pa-bookmarks:disabled, .pa-bookmarks > button:disabled, button.pa-downloads:disabled, .pa-downloads > button:disabled, button.pa-extensions:disabled, .pa-extensions > button:disabled, button.pa-menu:disabled, .pa-menu > button:disabled, windowcontrols button.close:disabled, tab button.close:disabled, tab button.close-button:disabled, tabbox button.close:disabled, button.tab-close-button:disabled, button.close-button:disabled`
+- Line 2033: `.post-apollo-bookmark-bar button, .post-apollo-bookmark-bar button label`
+- Line 2038: `.post-apollo-bookmark-bar button`
+- Line 2043: `.post-apollo-bookmark-bar button:hover, .post-apollo-bookmark-bar button:hover label`
+- Line 2048: `.post-apollo-bookmark-bar button:hover`
+- Line 2053: `.post-apollo-bookmark-bar button:active, .post-apollo-bookmark-bar button:active label`
+- Line 2125: `.post-apollo-bookmark-bar button.pa-current-bookmark, .post-apollo-bookmark-bar button.pa-current-bookmark label`
+- Line 2130: `.post-apollo-bookmark-bar button.pa-current-bookmark`
+- Line 2149: `entry, entry text, textview, textview text, spinbutton text, .location-entry text`
+- Line 2168: `entry text selection, textview text selection, .location-entry text selection`
+- Line 2178: `tab:selected, tab:checked, tab:selected:hover, tab:checked:hover, menubutton.pa-home > button:checked, menubutton.pa-home > button:checked:hover, .post-apollo-bookmark-bar button.pa-current-bookmark`
+- Line 2192: `tab:selected label, tab:checked label, menubutton.pa-home > button:checked image, .post-apollo-bookmark-bar button.pa-current-bookmark label`
+- Line 2236: `taboverview headerbar menubutton > button`
+- Line 2244: `taboverview headerbar menubutton > button:hover`
+- Line 2251: `taboverview headerbar menubutton > button:checked, taboverview headerbar menubutton > button:checked:hover`
+- Line 2259: `taboverview headerbar menubutton > button:active`
+- Line 2265: `taboverview headerbar menubutton > button image`
+- Line 2700: `.location-entry entry:not(:focus-within) text`
+- Line 2704: `.location-entry entry:focus-within text`
+- Line 2709: `.location-entry entry text selection`
+- Line 2717: `.location-entry entry:not(:focus-within) text`
+- Line 2721: `.location-entry entry:focus-within text`
+- Line 2726: `.location-entry entry text selection`
+- Line 2734: `.location-entry entry:not(:focus-within) text`
+- Line 2738: `.location-entry entry:focus-within text`
+- Line 2743: `.location-entry entry text selection`
+- Line 2751: `label.pa-idle-url, .location-entry label.pa-idle-url`
+- Line 2756: `.location-entry entry text`
+- Line 2761: `.location-entry entry text selection`
+- Line 2769: `.location-entry button.pa-navigation`
+- Line 2776: `.location-entry button.pa-navigation > image`
+- Line 2780: `.location-entry button.pa-navigation:hover`
+- Line 2786: `.location-entry button.pa-navigation:hover > image`
+- Line 2790: `.location-entry button.pa-navigation:active`
+- Line 2796: `.location-entry button.pa-navigation:active > image`
+- Line 2800: `.location-entry button.pa-navigation.pa-menu-open, .location-entry button.pa-navigation.pa-menu-open:hover`
+- Line 2808: `.location-entry button.pa-navigation.pa-menu-open > image`
+- Line 2814: `label.pa-idle-url, .location-entry label.pa-idle-url, .location-entry entry:not(:focus-within) text`
+- Line 2820: `.location-entry entry:focus-within text`
+- Line 2825: `.location-entry entry text selection`
+- Line 2833: `.location-entry`
+- Line 2837: `.location-entry:not(:focus-within)`
+- Line 2842: `.location-entry:focus-within`
+- Line 2849: `label.pa-idle-url, .location-entry label.pa-idle-url, .location-entry entry:not(:focus-within) text`
+- Line 2855: `.location-entry entry:focus-within text`
+- Line 2863: `.location-entry:not(:focus-within), .location-entry entry:not(:focus-within), entry.location-entry:not(:focus-within)`
+- Line 2872: `.location-entry:focus-within, .location-entry entry:focus-within, entry.location-entry:focus-within`
+- Line 3059: `.location-entry entry:focus-within text`
+- Line 3136: `button.pa-bookmarks:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-bookmarks > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-bookmark-bar button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-pref-magenta:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .location-entry button.pa-navigation:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3211: `button.pa-add:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-new-tab:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-new-tab > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), taboverview button.suggested-action:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), taboverview headerbar menubutton > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3240: `button.pa-bookmarks:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-bookmarks > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-bookmark-bar button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .location-entry button.pa-navigation:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3254: `windowcontrols button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), tab button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), tab button.close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), tabbox button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), taboverview button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), taboverview button.close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3339: `.location-entry button.pa-navigation:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3350: `.location-entry button.pa-navigation:not(:hover):not(:active) > image`
+- Line 3409: `.pa-bookmark-bar`
+- Line 3417: `scrolledwindow.post-apollo-bookmark-bar`
+- Line 3425: `scrolledwindow.post-apollo-bookmark-bar`
+- Line 3438: `.post-apollo-bookmark-bar button.pa-current-bookmark, .post-apollo-bookmark-bar button.pa-current-bookmark:hover`
+- Line 3451: `.post-apollo-bookmark-bar button.pa-current-bookmark label`
+- Line 3459: `scrolledwindow.post-apollo-bookmark-bar, scrolledwindow.post-apollo-bookmark-bar:backdrop`
+- Line 3471: `.post-apollo-bookmark-bar button:not(:hover):not(:active):not(:disabled)`
+- Line 3497: `scrolledwindow.post-apollo-bookmark-bar button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3510: `scrolledwindow.post-apollo-bookmark-bar button:not(:hover):not(:active):not(.pa-current-bookmark) label`
+- Line 3518: `scrolledwindow.post-apollo-bookmark-bar`
+- Line 3526: `scrolledwindow.post-apollo-bookmark-bar:backdrop`
+- Line 3537: `scrolledwindow.post-apollo-bookmark-bar, scrolledwindow.post-apollo-bookmark-bar:backdrop`
+- Line 3547: `scrolledwindow.post-apollo-bookmark-bar viewport > box`
+- Line 3781: `scrolledwindow.post-apollo-bookmark-bar scrollbar.horizontal slider`
+- Line 3791: `scrolledwindow.post-apollo-bookmark-bar`
+- Line 3795: `scrolledwindow.post-apollo-bookmark-bar scrollbar.horizontal, scrolledwindow.post-apollo-bookmark-bar scrollbar.horizontal trough`
+- Line 3804: `scrolledwindow.post-apollo-bookmark-bar scrollbar.horizontal slider`
+- Line 3815: `scrolledwindow.post-apollo-bookmark-bar scrollbar.overlay-indicator`
+- Line 4513: `dialog.preferences headerbar viewswitcher button.pa-nav-general.toggle:not(:hover):not(:active):not(:checked)`
+- Line 4528: `dialog.preferences headerbar viewswitcher button.pa-nav-privacy.toggle:not(:hover):not(:active):not(:checked)`
+- Line 4543: `dialog.preferences headerbar viewswitcher button.pa-nav-appearance.toggle:not(:hover):not(:active):not(:checked)`
+
+## Menu
+
+Matching rule groups: 41
+
+- Line 46: `@define-color window_bg_color #1B0623; @define-color window_fg_color #55CFCA; @define-color headerbar_bg_color #1B0623; @define-color headerbar_fg_color #55CFCA; @define-color view_bg_color #1B0623; @define-color view_fg_color #55CFCA; @define-color sidebar_bg_color #1B0623; @define-color card_bg_color #1B0623; @define-color popover_bg_color #1B0623; @define-color accent_bg_color #ED981A; @define-color accent_color #ED981A; window, headerbar, toolbar, toolbarview, tabbar, tabbox, popover > contents`
+- Line 69: `button, entry, tab, popover > contents`
+- Line 124: `@define-color window_bg_color #16051F; @define-color headerbar_bg_color #16051F; @define-color popover_bg_color #16051F; window, headerbar, toolbar, toolbarview, tabbar, tabbox, .post-apollo-bookmark-bar, popover > contents`
+- Line 159: `@define-color window_bg_color @pa_dark; @define-color window_fg_color @pa_white; @define-color headerbar_bg_color @pa_dark; @define-color headerbar_fg_color @pa_white; @define-color view_bg_color @pa_black; @define-color view_fg_color @pa_white; @define-color card_bg_color @pa_black; @define-color sidebar_bg_color @pa_dark; @define-color popover_bg_color @pa_dark; @define-color dialog_bg_color @pa_dark; @define-color accent_color @pa_yellow; @define-color accent_bg_color @pa_yellow; @define-color accent_fg_color @pa_dark; window, headerbar, toolbar, toolbarview, tabbar, tabbox, .post-apollo-bookmark-bar, popover > contents`
+- Line 485: `@define-color dialog_bg_color @pa_dark; @define-color dialog_fg_color @pa_white; @define-color popover_bg_color @pa_dark; @define-color popover_fg_color @pa_white; @define-color sidebar_bg_color @pa_dark; @define-color sidebar_fg_color @pa_white; @define-color card_bg_color @pa_black; @define-color card_fg_color @pa_white; window, dialog, popover, popover > contents, preferencespage, preferencesgroup, navigationview, sidebar, list, listview`
+- Line 509: `dialog, popover > contents`
+- Line 529: `row, modelbutton`
+- Line 535: `popover modelbutton, popover row`
+- Line 541: `row:hover, modelbutton:hover, popover row:hover, popover modelbutton:hover`
+- Line 549: `row:selected, modelbutton:selected`
+- Line 555: `row:disabled, modelbutton:disabled`
+- Line 582: `tooltip, tooltip.background`
+- Line 591: `tooltip label`
+- Line 630: `popover > contents, dialog`
+- Line 640: `popover > arrow`
+- Line 672: `popover`
+- Line 678: `popover > contents`
+- Line 686: `popover`
+- Line 692: `popover > contents`
+- Line 2554: `popover, popover:hover, popover > contents, popover > contents:hover`
+- Line 2561: `popover .page-menu-zoom-box > button:first-child:not(:hover):not(:active) image`
+- Line 2565: `popover .page-menu-zoom-box > button:last-child:not(:hover):not(:active) image`
+- Line 2569: `popover .page-menu-zoom-box > button:hover image`
+- Line 2573: `popover .page-menu-zoom-box > button:active image`
+- Line 2577: `popover modelbutton:not(:hover):not(:active) label`
+- Line 2581: `popover modelbutton:hover label`
+- Line 2590: `popover .page-menu-zoom-box > button:first-child`
+- Line 2599: `popover .page-menu-zoom-box > button:last-child`
+- Line 2608: `popover .page-menu-zoom-box > button:hover`
+- Line 2615: `popover .page-menu-zoom-box > button:hover image`
+- Line 2622: `popover .page-menu-zoom-box > button:active`
+- Line 2629: `popover .page-menu-zoom-box > button:active image`
+- Line 2636: `popover .page-menu-zoom-box > button:disabled`
+- Line 2644: `popover .page-menu-zoom-box > button:first-child:hover, popover .page-menu-zoom-box > button:last-child:hover`
+- Line 2651: `popover .page-menu-zoom-box > button:first-child:hover image, popover .page-menu-zoom-box > button:last-child:hover image`
+- Line 2660: `popover .page-menu-zoom-box > button:first-child:active:hover, popover .page-menu-zoom-box > button:last-child:active:hover`
+- Line 2667: `popover .page-menu-zoom-box > button:first-child:active image, popover .page-menu-zoom-box > button:last-child:active image, popover .page-menu-zoom-box > button:first-child:active:hover image, popover .page-menu-zoom-box > button:last-child:active:hover image`
+- Line 2681: `popover .page-menu-zoom-box > button:nth-child(2) label`
+- Line 2685: `popover .page-menu-zoom-box > button:nth-child(2):hover label`
+- Line 2689: `popover .page-menu-zoom-box > button:nth-child(2):active label`
+- Line 2693: `popover .page-menu-zoom-box:active > button:nth-child(2) label`
+
+## CrossClose
+
+Matching rule groups: 31
+
+- Line 211: `button.destructive-action`
+- Line 605: `.destructive-action`
+- Line 699: `windowcontrols button.close, tab button.close, tab button.close-button, tabbox button.close, button.tab-close-button, button.close-button`
+- Line 713: `windowcontrols button.close image, tab button.close image, tab button.close-button image, tabbox button.close image, button.tab-close-button image, button.close-button image`
+- Line 723: `windowcontrols button.close:hover, tab button.close:hover, tab button.close-button:hover, tabbox button.close:hover, button.tab-close-button:hover, button.close-button:hover`
+- Line 737: `windowcontrols button.close:hover image, tab button.close:hover image, tab button.close-button:hover image, tabbox button.close:hover image, button.tab-close-button:hover image, button.close-button:hover image`
+- Line 747: `windowcontrols button.close:focus-visible, tab button.close:focus-visible, tab button.close-button:focus-visible, tabbox button.close:focus-visible, button.tab-close-button:focus-visible, button.close-button:focus-visible`
+- Line 761: `windowcontrols button.close:focus-visible image, tab button.close:focus-visible image, tab button.close-button:focus-visible image, tabbox button.close:focus-visible image, button.tab-close-button:focus-visible image, button.close-button:focus-visible image`
+- Line 771: `windowcontrols button.close:active, tab button.close:active, tab button.close-button:active, tabbox button.close:active, button.tab-close-button:active, button.close-button:active`
+- Line 785: `windowcontrols button.close:active image, tab button.close:active image, tab button.close-button:active image, tabbox button.close:active image, button.tab-close-button:active image, button.close-button:active image`
+- Line 794: `windowcontrols button.close:disabled, tab button.close:disabled, tab button.close-button:disabled, tabbox button.close:disabled, button.tab-close-button:disabled, button.close-button:disabled`
+- Line 1805: `button.destructive-action`
+- Line 1816: `button.destructive-action image, button.destructive-action label`
+- Line 1822: `button.destructive-action:hover`
+- Line 1833: `button.destructive-action:hover image, button.destructive-action:hover label`
+- Line 1839: `button.destructive-action:focus-visible`
+- Line 1850: `button.destructive-action:focus-visible image, button.destructive-action:focus-visible label`
+- Line 1856: `button.destructive-action:active`
+- Line 1867: `button.destructive-action:active image, button.destructive-action:active label`
+- Line 1873: `windowcontrols button.close, tab button.close, tab button.close-button, tabbox button.close, button.tab-close-button, button.close-button`
+- Line 1889: `windowcontrols button.close image, tab button.close image, tab button.close-button image, tabbox button.close image, button.tab-close-button image, button.close-button image, windowcontrols button.close label, tab button.close label, tab button.close-button label, tabbox button.close label, button.tab-close-button label, button.close-button label`
+- Line 1905: `windowcontrols button.close:hover, tab button.close:hover, tab button.close-button:hover, tabbox button.close:hover, button.tab-close-button:hover, button.close-button:hover`
+- Line 1921: `windowcontrols button.close:hover image, tab button.close:hover image, tab button.close-button:hover image, tabbox button.close:hover image, button.tab-close-button:hover image, button.close-button:hover image, windowcontrols button.close:hover label, tab button.close:hover label, tab button.close-button:hover label, tabbox button.close:hover label, button.tab-close-button:hover label, button.close-button:hover label`
+- Line 1937: `windowcontrols button.close:focus-visible, tab button.close:focus-visible, tab button.close-button:focus-visible, tabbox button.close:focus-visible, button.tab-close-button:focus-visible, button.close-button:focus-visible`
+- Line 1953: `windowcontrols button.close:focus-visible image, tab button.close:focus-visible image, tab button.close-button:focus-visible image, tabbox button.close:focus-visible image, button.tab-close-button:focus-visible image, button.close-button:focus-visible image, windowcontrols button.close:focus-visible label, tab button.close:focus-visible label, tab button.close-button:focus-visible label, tabbox button.close:focus-visible label, button.tab-close-button:focus-visible label, button.close-button:focus-visible label`
+- Line 1969: `windowcontrols button.close:active, tab button.close:active, tab button.close-button:active, tabbox button.close:active, button.tab-close-button:active, button.close-button:active`
+- Line 1985: `windowcontrols button.close:active image, tab button.close:active image, tab button.close-button:active image, tabbox button.close:active image, button.tab-close-button:active image, button.close-button:active image, windowcontrols button.close:active label, tab button.close:active label, tab button.close-button:active label, tabbox button.close:active label, button.tab-close-button:active label, button.close-button:active label`
+- Line 2000: `button:disabled, button.pa-navigation:disabled, .pa-navigation > button:disabled, button.pa-reload:disabled, .pa-reload > button:disabled, button.pa-new-tab:disabled, .pa-new-tab > button:disabled, button.pa-home:disabled, .pa-home > button:disabled, button.pa-overview:disabled, .pa-overview > button:disabled, button.pa-bookmarks:disabled, .pa-bookmarks > button:disabled, button.pa-downloads:disabled, .pa-downloads > button:disabled, button.pa-extensions:disabled, .pa-extensions > button:disabled, button.pa-menu:disabled, .pa-menu > button:disabled, windowcontrols button.close:disabled, tab button.close:disabled, tab button.close-button:disabled, tabbox button.close:disabled, button.tab-close-button:disabled, button.close-button:disabled`
+- Line 3192: `button.destructive-action:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-pref-red:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3254: `windowcontrols button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), tab button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), tab button.close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), tabbox button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), taboverview button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), taboverview button.close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3283: `taboverview button.tab-close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+
+## NeonScrollBar
+
+Matching rule groups: 44
+
+- Line 300: `scrollbar trough`
+- Line 304: `scrollbar slider`
+- Line 312: `scrollbar slider:hover`
+- Line 2900: `scrollbar trough`
+- Line 2905: `scrollbar slider`
+- Line 2912: `scrollbar slider:hover`
+- Line 2918: `scrollbar slider:active`
+- Line 3555: `scrollbar, scrollbar trough`
+- Line 3565: `scrollbar.horizontal, scrollbar.horizontal trough`
+- Line 3570: `scrollbar.vertical, scrollbar.vertical trough`
+- Line 3575: `scrollbar slider, scrollbar slider:hover, scrollbar slider:active`
+- Line 3594: `scrollbar`
+- Line 3598: `scrollbar.horizontal trough`
+- Line 3609: `scrollbar.vertical trough`
+- Line 3620: `scrollbar slider`
+- Line 3628: `scrollbar`
+- Line 3632: `scrollbar.horizontal trough`
+- Line 3643: `scrollbar.vertical trough`
+- Line 3654: `scrollbar slider`
+- Line 3662: `scrollbar`
+- Line 3666: `scrollbar.horizontal trough`
+- Line 3677: `scrollbar.vertical trough`
+- Line 3688: `scrollbar slider`
+- Line 3695: `scrollbar.horizontal, scrollbar.horizontal trough`
+- Line 3700: `scrollbar.vertical, scrollbar.vertical trough`
+- Line 3705: `scrollbar`
+- Line 3709: `scrollbar.horizontal trough`
+- Line 3719: `scrollbar.vertical trough`
+- Line 3729: `scrollbar slider, scrollbar slider:hover, scrollbar slider:active`
+- Line 3747: `scrollbar, scrollbar.horizontal trough`
+- Line 3752: `scrollbar.vertical, scrollbar.vertical trough`
+- Line 3757: `scrollbar slider`
+- Line 3773: `scrollbar slider:hover`
+- Line 3777: `scrollbar slider:active`
+- Line 3781: `scrolledwindow.post-apollo-bookmark-bar scrollbar.horizontal slider`
+- Line 3795: `scrolledwindow.post-apollo-bookmark-bar scrollbar.horizontal, scrolledwindow.post-apollo-bookmark-bar scrollbar.horizontal trough`
+- Line 3804: `scrolledwindow.post-apollo-bookmark-bar scrollbar.horizontal slider`
+- Line 3815: `scrolledwindow.post-apollo-bookmark-bar scrollbar.overlay-indicator`
+- Line 3822: `scale.pa-neon-bookmark-scroll`
+- Line 3833: `scale.pa-neon-bookmark-scroll.pa-revealed`
+- Line 3837: `scale.pa-neon-bookmark-scroll trough`
+- Line 3845: `scale.pa-neon-bookmark-scroll slider`
+- Line 3859: `scale.pa-neon-bookmark-scroll slider:hover`
+- Line 3863: `scale.pa-neon-bookmark-scroll slider:active`
+
+## Preferences
+
+Matching rule groups: 155
+
+- Line 485: `@define-color dialog_bg_color @pa_dark; @define-color dialog_fg_color @pa_white; @define-color popover_bg_color @pa_dark; @define-color popover_fg_color @pa_white; @define-color sidebar_bg_color @pa_dark; @define-color sidebar_fg_color @pa_white; @define-color card_bg_color @pa_black; @define-color card_fg_color @pa_white; window, dialog, popover, popover > contents, preferencespage, preferencesgroup, navigationview, sidebar, list, listview`
+- Line 2927: `.pa-pref-red label.title`
+- Line 2931: `.pa-pref-blue label.title`
+- Line 2935: `.pa-pref-magenta label.title`
+- Line 2941: `button.pa-pref-yellow`
+- Line 2948: `button.pa-pref-yellow > image`
+- Line 2952: `button.pa-pref-yellow:hover`
+- Line 2959: `button.pa-pref-yellow:hover > image`
+- Line 2963: `button.pa-pref-yellow:active, button.pa-pref-yellow:active:hover`
+- Line 2971: `button.pa-pref-yellow:active > image, button.pa-pref-yellow:active:hover > image`
+- Line 2979: `.pa-pref-red label.title`
+- Line 2984: `button.pa-pref-red:not(:hover):not(:active):not(:disabled)`
+- Line 2991: `button.pa-pref-red:not(:hover):not(:active) > image`
+- Line 2997: `.pa-pref-blue label.title`
+- Line 3002: `button.pa-pref-blue:not(:hover):not(:active):not(:disabled)`
+- Line 3009: `button.pa-pref-blue:not(:hover):not(:active) > image`
+- Line 3015: `.pa-pref-magenta label.title`
+- Line 3020: `button.pa-pref-magenta:not(:hover):not(:active):not(:disabled)`
+- Line 3027: `button.pa-pref-magenta:not(:hover):not(:active) > image`
+- Line 3033: `.pa-pref-yellow label.title`
+- Line 3038: `button.pa-pref-yellow:not(:hover):not(:active):not(:disabled)`
+- Line 3045: `button.pa-pref-yellow:not(:hover):not(:active) > image`
+- Line 3118: `button.pa-reload:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-minus:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-pref-yellow:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3136: `button.pa-bookmarks:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-bookmarks > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-bookmark-bar button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-pref-magenta:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .location-entry button.pa-navigation:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3156: `button.pa-downloads:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), .pa-downloads > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-pref-blue:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3192: `button.destructive-action:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display), button.pa-pref-red:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display)`
+- Line 3870: `.pa-pref-cyan label.title`
+- Line 3875: `.pa-pref-red label.title`
+- Line 3880: `.pa-pref-magenta label.title`
+- Line 3885: `.pa-pref-green label.title`
+- Line 3890: `.pa-pref-orange label.title`
+- Line 3897: `button.pa-nav-general`
+- Line 3906: `button.pa-nav-general label, button.pa-nav-general image`
+- Line 3911: `button.pa-nav-general:hover`
+- Line 3917: `button.pa-nav-general:checked`
+- Line 3923: `button.pa-nav-general:active`
+- Line 3930: `button.pa-nav-privacy`
+- Line 3939: `button.pa-nav-privacy label, button.pa-nav-privacy image`
+- Line 3944: `button.pa-nav-privacy:hover`
+- Line 3950: `button.pa-nav-privacy:checked`
+- Line 3956: `button.pa-nav-privacy:active`
+- Line 3963: `button.pa-nav-appearance`
+- Line 3972: `button.pa-nav-appearance label, button.pa-nav-appearance image`
+- Line 3977: `button.pa-nav-appearance:hover`
+- Line 3983: `button.pa-nav-appearance:checked`
+- Line 3989: `button.pa-nav-appearance:active`
+- Line 3997: `dialog.preferences viewswitcher button.pa-nav-general.toggle:not(:hover):not(:active):not(:checked)`
+- Line 4008: `dialog.preferences viewswitcher button.pa-nav-general.toggle:not(:hover):not(:active):not(:checked) label, dialog.preferences viewswitcher button.pa-nav-general.toggle:not(:hover):not(:active):not(:checked) image`
+- Line 4016: `dialog.preferences viewswitcher button.pa-nav-general.toggle:hover:not(:active):not(:checked)`
+- Line 4027: `dialog.preferences viewswitcher button.pa-nav-general.toggle:hover:not(:active):not(:checked) label, dialog.preferences viewswitcher button.pa-nav-general.toggle:hover:not(:active):not(:checked) image`
+- Line 4035: `dialog.preferences viewswitcher button.pa-nav-general.toggle:checked:not(:active)`
+- Line 4046: `dialog.preferences viewswitcher button.pa-nav-general.toggle:checked:not(:active) label, dialog.preferences viewswitcher button.pa-nav-general.toggle:checked:not(:active) image`
+- Line 4054: `dialog.preferences viewswitcher button.pa-nav-general.toggle:active`
+- Line 4065: `dialog.preferences viewswitcher button.pa-nav-general.toggle:active label, dialog.preferences viewswitcher button.pa-nav-general.toggle:active image`
+- Line 4073: `dialog.preferences viewswitcher button.pa-nav-privacy.toggle:not(:hover):not(:active):not(:checked)`
+- Line 4084: `dialog.preferences viewswitcher button.pa-nav-privacy.toggle:not(:hover):not(:active):not(:checked) label, dialog.preferences viewswitcher button.pa-nav-privacy.toggle:not(:hover):not(:active):not(:checked) image`
+- Line 4092: `dialog.preferences viewswitcher button.pa-nav-privacy.toggle:hover:not(:active):not(:checked)`
+- Line 4103: `dialog.preferences viewswitcher button.pa-nav-privacy.toggle:hover:not(:active):not(:checked) label, dialog.preferences viewswitcher button.pa-nav-privacy.toggle:hover:not(:active):not(:checked) image`
+- Line 4111: `dialog.preferences viewswitcher button.pa-nav-privacy.toggle:checked:not(:active)`
+- Line 4122: `dialog.preferences viewswitcher button.pa-nav-privacy.toggle:checked:not(:active) label, dialog.preferences viewswitcher button.pa-nav-privacy.toggle:checked:not(:active) image`
+- Line 4130: `dialog.preferences viewswitcher button.pa-nav-privacy.toggle:active`
+- Line 4141: `dialog.preferences viewswitcher button.pa-nav-privacy.toggle:active label, dialog.preferences viewswitcher button.pa-nav-privacy.toggle:active image`
+- Line 4149: `dialog.preferences viewswitcher button.pa-nav-appearance.toggle:not(:hover):not(:active):not(:checked)`
+- Line 4160: `dialog.preferences viewswitcher button.pa-nav-appearance.toggle:not(:hover):not(:active):not(:checked) label, dialog.preferences viewswitcher button.pa-nav-appearance.toggle:not(:hover):not(:active):not(:checked) image`
+- Line 4168: `dialog.preferences viewswitcher button.pa-nav-appearance.toggle:hover:not(:active):not(:checked)`
+- Line 4179: `dialog.preferences viewswitcher button.pa-nav-appearance.toggle:hover:not(:active):not(:checked) label, dialog.preferences viewswitcher button.pa-nav-appearance.toggle:hover:not(:active):not(:checked) image`
+- Line 4187: `dialog.preferences viewswitcher button.pa-nav-appearance.toggle:checked:not(:active)`
+- Line 4198: `dialog.preferences viewswitcher button.pa-nav-appearance.toggle:checked:not(:active) label, dialog.preferences viewswitcher button.pa-nav-appearance.toggle:checked:not(:active) image`
+- Line 4206: `dialog.preferences viewswitcher button.pa-nav-appearance.toggle:active`
+- Line 4217: `dialog.preferences viewswitcher button.pa-nav-appearance.toggle:active label, dialog.preferences viewswitcher button.pa-nav-appearance.toggle:active image`
+- Line 4228: `dialog.preferences label.pa-text-yellow`
+- Line 4234: `dialog.preferences label.pa-text-red`
+- Line 4240: `dialog.preferences label.pa-text-magenta`
+- Line 4246: `dialog.preferences label.pa-text-orange`
+- Line 4252: `dialog.preferences label.pa-text-cyan`
+- Line 4258: `dialog.preferences button.pa-pencil-yellow:not(:hover):not(:active):not(:checked)`
+- Line 4269: `dialog.preferences button.pa-pencil-yellow:not(:hover):not(:active):not(:checked) image`
+- Line 4275: `dialog.preferences button.pa-pencil-yellow:hover:not(:active)`
+- Line 4286: `dialog.preferences button.pa-pencil-yellow:hover:not(:active) image`
+- Line 4292: `dialog.preferences button.pa-pencil-yellow:checked:not(:active):not(:hover)`
+- Line 4303: `dialog.preferences button.pa-pencil-yellow:checked:not(:active):not(:hover) image`
+- Line 4309: `dialog.preferences button.pa-pencil-yellow:active`
+- Line 4320: `dialog.preferences button.pa-pencil-yellow:active image`
+- Line 4329: `dialog.preferences label.pa-text-magenta`
+- Line 4335: `dialog.preferences label.pa-text-green`
+- Line 4341: `dialog.preferences label.pa-text-yellow`
+- Line 4347: `dialog.preferences label.pa-text-orange`
+- Line 4353: `dialog.preferences label.pa-text-blue`
+- Line 4359: `dialog.preferences label.pa-text-cyan`
+- Line 4367: `dialog.preferences .pa-search-engines row label.title`
+- Line 4372: `dialog.preferences .pa-search-engines label.pa-text-green`
+- Line 4378: `dialog.preferences button.pa-pencil-yellow:not(:hover):not(:active), dialog.preferences button.pa-arrow-yellow:not(:hover):not(:active)`
+- Line 4389: `dialog.preferences button.pa-pencil-yellow:not(:hover):not(:active) image, dialog.preferences button.pa-arrow-yellow:not(:hover):not(:active) image`
+- Line 4395: `dialog.preferences button.pa-arrow-yellow:hover:not(:active)`
+- Line 4401: `dialog.preferences button.pa-arrow-yellow:active`
+- Line 4412: `dialog.preferences label.pa-final-green, dialog.preferences .pa-final-green-row label.title, dialog.preferences .pa-search-engines label.pa-final-green`
+- Line 4419: `dialog.preferences image.pa-final-arrow`
+- Line 4424: `dialog.preferences button.pa-pref-yellow:not(:hover):not(:active):not(:checked), dialog.preferences button.pa-pencil-yellow:not(:hover):not(:active):not(:checked)`
+- Line 4436: `dialog.preferences .pa-zoom-output image`
+- Line 4446: `dialog.preferences button.pa-pencil-border:not(:hover):not(:active)`
+- Line 4456: `dialog.preferences button.pa-pencil-border:not(:hover):not(:active) image`
+- Line 4461: `dialog.preferences .pa-search-engines .pa-add-engine-green label, dialog.preferences .pa-search-engines .pa-add-engine-green label.title, dialog.preferences .pa-add-engine-green, dialog.preferences .pa-add-engine-green label`
+- Line 4478: `dialog.preferences .pa-search-engines row.activatable.button label.title.pa-final-green, dialog.preferences .pa-search-engines row.activatable.button label.title.pa-text-green, dialog.preferences .pa-search-engines row.activatable.button label.title`
+- Line 4492: `dialog.preferences preferencespage button.pa-pencil-border:not(:hover):not(:active), dialog.preferences preferencespage button.pa-pencil-yellow:not(:hover):not(:active), dialog.preferences preferencespage button.pa-pref-yellow:not(:hover):not(:active)`
+- Line 4513: `dialog.preferences headerbar viewswitcher button.pa-nav-general.toggle:not(:hover):not(:active):not(:checked)`
+- Line 4528: `dialog.preferences headerbar viewswitcher button.pa-nav-privacy.toggle:not(:hover):not(:active):not(:checked)`
+- Line 4543: `dialog.preferences headerbar viewswitcher button.pa-nav-appearance.toggle:not(:hover):not(:active):not(:checked)`
+- Line 4562: `dialog.preferences button.pa-pencil-border.pa-pencil-border:not(:hover):not(:active):not(:checked)`
+- Line 4580: `dialog.preferences button.pa-pencil-border.pa-pencil-border:not(:hover):not(:active):not(:checked):focus-visible`
+- Line 4585: `dialog.preferences button.pa-pencil-border.pa-pencil-border:hover:not(:active):not(:checked)`
+- Line 4603: `dialog.preferences button.pa-pencil-border.pa-pencil-border:hover:not(:active):not(:checked):focus-visible`
+- Line 4608: `dialog.preferences button.pa-pencil-border.pa-pencil-border:checked:not(:active)`
+- Line 4626: `dialog.preferences button.pa-pencil-border.pa-pencil-border:checked:not(:active):focus-visible`
+- Line 4631: `dialog.preferences button.pa-pencil-border.pa-pencil-border:active`
+- Line 4649: `dialog.preferences button.pa-pencil-border.pa-pencil-border:active:focus-visible`
+- Line 4654: `dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:not(:hover):not(:active):not(:checked)`
+- Line 4672: `dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:not(:hover):not(:active):not(:checked):focus-visible`
+- Line 4677: `dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:hover:not(:active):not(:checked)`
+- Line 4695: `dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:hover:not(:active):not(:checked):focus-visible`
+- Line 4700: `dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:checked:not(:active)`
+- Line 4718: `dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:checked:not(:active):focus-visible`
+- Line 4723: `dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:active`
+- Line 4741: `dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:active:focus-visible`
+- Line 4746: `dialog.preferences button.pa-pref-yellow.pa-pref-yellow:not(:hover):not(:active):not(:checked)`
+- Line 4764: `dialog.preferences button.pa-pref-yellow.pa-pref-yellow:not(:hover):not(:active):not(:checked):focus-visible`
+- Line 4769: `dialog.preferences button.pa-pref-yellow.pa-pref-yellow:hover:not(:active):not(:checked)`
+- Line 4787: `dialog.preferences button.pa-pref-yellow.pa-pref-yellow:hover:not(:active):not(:checked):focus-visible`
+- Line 4792: `dialog.preferences button.pa-pref-yellow.pa-pref-yellow:checked:not(:active)`
+- Line 4810: `dialog.preferences button.pa-pref-yellow.pa-pref-yellow:checked:not(:active):focus-visible`
+- Line 4815: `dialog.preferences button.pa-pref-yellow.pa-pref-yellow:active`
+- Line 4833: `dialog.preferences button.pa-pref-yellow.pa-pref-yellow:active:focus-visible`
+- Line 4838: `dialog.preferences button.pa-nav-general.pa-nav-general:not(:hover):not(:active):not(:checked)`
+- Line 4856: `dialog.preferences button.pa-nav-general.pa-nav-general:not(:hover):not(:active):not(:checked):focus-visible`
+- Line 4861: `dialog.preferences button.pa-nav-general.pa-nav-general:hover:not(:active):not(:checked)`
+- Line 4879: `dialog.preferences button.pa-nav-general.pa-nav-general:hover:not(:active):not(:checked):focus-visible`
+- Line 4884: `dialog.preferences button.pa-nav-general.pa-nav-general:checked:not(:active)`
+- Line 4902: `dialog.preferences button.pa-nav-general.pa-nav-general:checked:not(:active):focus-visible`
+- Line 4907: `dialog.preferences button.pa-nav-general.pa-nav-general:active`
+- Line 4925: `dialog.preferences button.pa-nav-general.pa-nav-general:active:focus-visible`
+- Line 4930: `dialog.preferences button.pa-nav-privacy.pa-nav-privacy:not(:hover):not(:active):not(:checked)`
+- Line 4948: `dialog.preferences button.pa-nav-privacy.pa-nav-privacy:not(:hover):not(:active):not(:checked):focus-visible`
+- Line 4953: `dialog.preferences button.pa-nav-privacy.pa-nav-privacy:hover:not(:active):not(:checked)`
+- Line 4971: `dialog.preferences button.pa-nav-privacy.pa-nav-privacy:hover:not(:active):not(:checked):focus-visible`
+- Line 4976: `dialog.preferences button.pa-nav-privacy.pa-nav-privacy:checked:not(:active)`
+- Line 4994: `dialog.preferences button.pa-nav-privacy.pa-nav-privacy:checked:not(:active):focus-visible`
+- Line 4999: `dialog.preferences button.pa-nav-privacy.pa-nav-privacy:active`
+- Line 5017: `dialog.preferences button.pa-nav-privacy.pa-nav-privacy:active:focus-visible`
+- Line 5022: `dialog.preferences button.pa-nav-appearance.pa-nav-appearance:not(:hover):not(:active):not(:checked)`
+- Line 5040: `dialog.preferences button.pa-nav-appearance.pa-nav-appearance:not(:hover):not(:active):not(:checked):focus-visible`
+- Line 5045: `dialog.preferences button.pa-nav-appearance.pa-nav-appearance:hover:not(:active):not(:checked)`
+- Line 5063: `dialog.preferences button.pa-nav-appearance.pa-nav-appearance:hover:not(:active):not(:checked):focus-visible`
+- Line 5068: `dialog.preferences button.pa-nav-appearance.pa-nav-appearance:checked:not(:active)`
+- Line 5086: `dialog.preferences button.pa-nav-appearance.pa-nav-appearance:checked:not(:active):focus-visible`
+- Line 5091: `dialog.preferences button.pa-nav-appearance.pa-nav-appearance:active`
+- Line 5109: `dialog.preferences button.pa-nav-appearance.pa-nav-appearance:active:focus-visible`

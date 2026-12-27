@@ -23,7 +23,7 @@
 #include "config.h"
 
 #include "ephy-shell.h"
-
+#include "theme/pa-theme-browser-pilot.h"
 #include <glib/gi18n.h>
 #include <gtk/gtk.h>
 
@@ -575,6 +575,10 @@ ephy_shell_startup (GApplication *application)
 #endif
 
   G_APPLICATION_CLASS (ephy_shell_parent_class)->startup (application);
+
+  if (ephy_embed_shell_get_mode (EPHY_EMBED_SHELL (application)) == EPHY_EMBED_SHELL_MODE_BROWSER)
+    pa_theme_browser_pilot_start (G_APPLICATION (application));
+
 
 #if USE_GRANITE
   if (is_desktop_pantheon ()) {

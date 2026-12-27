@@ -2,6 +2,7 @@ using Gtk 4.0;
 using Adw 1;
 
 template $PrefsGeneralPage: Adw.PreferencesPage {
+  
   icon-name: "applications-system-symbolic";
   title: _("General");
   name: "general-page";
@@ -48,16 +49,19 @@ template $PrefsGeneralPage: Adw.PreferencesPage {
     title: _("Web Content");
 
     Adw.SwitchRow adblock_allow_row {
+      styles ["pa-pref-red",]
       title: _("Block _Advertisements");
       use-underline: true;
     }
 
     Adw.SwitchRow popups_allow_row {
+      styles ["pa-pref-red"]
       title: _("Block _Popup Windows");
       use-underline: true;
     }
 
     Adw.SwitchRow cookie_banner_allow_row {
+      styles ["pa-pref-red"]
       title: _("Block C_ookie Banners");
       use-underline: true;
     }
@@ -162,6 +166,7 @@ template $PrefsGeneralPage: Adw.PreferencesPage {
     }
 
     Adw.ComboRow incognito_search_engine {
+      styles ["pa-pref-red",]
       title: _("Incognito Search Engine");
     }
   }
@@ -174,6 +179,7 @@ template $PrefsGeneralPage: Adw.PreferencesPage {
     title: _("Session");
 
     Adw.SwitchRow start_in_incognito_mode_row {
+      styles ["pa-pref-red",]
       title: _("Start in _Incognito Mode");
       use-underline: true;
     }
@@ -193,6 +199,7 @@ template $PrefsGeneralPage: Adw.PreferencesPage {
     }
 
     Adw.SwitchRow enable_switch_to_new_tab {
+      styles ["pa-pref-green"]
       title: _("S_witch Immediately to New Tabs");
       use-underline: true;
     }
@@ -226,11 +233,13 @@ template $PrefsGeneralPage: Adw.PreferencesPage {
     title: _("Developer");
 
     Adw.SwitchRow show_developer_actions_row {
+      styles ["pa-pref-magenta"]
       title: _("Show D_eveloper Actions");
       use-underline: true;
     }
 
     Adw.SwitchRow always_show_full_url_row {
+      styles ["pa-pref-orange"]
       title: _("Always Show Full _URL");
       use-underline: true;
     }

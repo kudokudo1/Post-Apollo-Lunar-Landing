@@ -1,0 +1,5113 @@
+@import url("post-apollo-palette.css");
+
+@define-color rice_bg #1B0623;
+@define-color rice_cyan #55CFCA;
+@define-color rice_orange #ED981A;
+@define-color rice_magenta #C74EC7;
+@define-color rice_white #DCF3FA;
+@define-color rice_red #D16041;
+@define-color rice_green #9ECE6A;
+
+window,
+.background {
+    background-color: @rice_bg;
+    color: @rice_cyan;
+}
+
+label {
+    color: @rice_cyan;
+}
+
+button {
+    background: @rice_bg;
+    color: @rice_cyan;
+    border: 1px solid @rice_cyan;
+    border-radius: 0;
+}
+
+button:hover {
+    color: @rice_orange;
+    border-color: @rice_orange;
+}
+
+button:active,
+button:checked {
+    color: @rice_orange;
+    border-color: @rice_orange;
+}
+
+selection {
+    background-color: @rice_orange;
+    color: @rice_bg;
+}
+
+/* NeonRetro V2: native browser surfaces */
+
+@define-color window_bg_color #1B0623;
+@define-color window_fg_color #55CFCA;
+@define-color headerbar_bg_color #1B0623;
+@define-color headerbar_fg_color #55CFCA;
+@define-color view_bg_color #1B0623;
+@define-color view_fg_color #55CFCA;
+@define-color sidebar_bg_color #1B0623;
+@define-color card_bg_color #1B0623;
+@define-color popover_bg_color #1B0623;
+@define-color accent_bg_color #ED981A;
+@define-color accent_color #ED981A;
+
+window,
+headerbar,
+toolbar,
+toolbarview,
+tabbar,
+tabbox,
+popover > contents {
+    background-color: @rice_bg;
+    color: @rice_cyan;
+}
+
+button,
+entry,
+tab,
+popover > contents {
+    border-radius: 0;
+}
+
+
+/* NeonRetro V3: content surfaces */
+
+@define-color dialog_bg_color #1B0623;
+@define-color dialog_fg_color #55CFCA;
+@define-color secondary_sidebar_bg_color #1B0623;
+@define-color headerbar_backdrop_color #1B0623;
+
+window,
+window.background,
+window > contents,
+.view,
+.content,
+.navigation-sidebar,
+stack,
+scrolledwindow,
+viewport,
+statuspage,
+dialog {
+    background-color: @rice_bg;
+    color: @rice_cyan;
+}
+
+
+/* Post Apollo bookmark rail */
+
+.post-apollo-bookmark-bar {
+    background-color: @rice_bg;
+    border-bottom: 1px solid @rice_cyan;
+    padding: 4px 6px;
+}
+
+.post-apollo-bookmark-bar button {
+    min-height: 22px;
+    padding: 2px 10px;
+    border-radius: 0;
+    border: 1px solid @rice_cyan;
+    color: @rice_cyan;
+}
+
+.post-apollo-bookmark-bar button:hover {
+    color: @rice_orange;
+    border-color: @rice_orange;
+}
+
+
+/* Post Apollo canonical surface colors */
+
+@define-color window_bg_color #16051F;
+@define-color headerbar_bg_color #16051F;
+@define-color popover_bg_color #16051F;
+
+window,
+headerbar,
+toolbar,
+toolbarview,
+tabbar,
+tabbox,
+.post-apollo-bookmark-bar,
+popover > contents {
+    background-color: @pa_dark;
+}
+
+button,
+entry,
+tab {
+    background-color: @pa_black;
+    background-image: none;
+    border-radius: 0;
+}
+
+button:hover,
+button:checked,
+tab:selected {
+    background-color: @pa_black;
+    border-color: @rice_orange;
+    color: @rice_orange;
+}
+
+/* Post Apollo // A1-A3 */
+
+/* Surface hierarchy */
+
+@define-color window_bg_color @pa_dark;
+@define-color window_fg_color @pa_white;
+@define-color headerbar_bg_color @pa_dark;
+@define-color headerbar_fg_color @pa_white;
+@define-color view_bg_color @pa_black;
+@define-color view_fg_color @pa_white;
+@define-color card_bg_color @pa_black;
+@define-color sidebar_bg_color @pa_dark;
+@define-color popover_bg_color @pa_dark;
+@define-color dialog_bg_color @pa_dark;
+@define-color accent_color @pa_yellow;
+@define-color accent_bg_color @pa_yellow;
+@define-color accent_fg_color @pa_dark;
+
+/* Housing */
+
+window,
+headerbar,
+toolbar,
+toolbarview,
+tabbar,
+tabbox,
+.post-apollo-bookmark-bar,
+popover > contents {
+    background-color: @pa_dark;
+    border-radius: 0;
+}
+
+/* Neutral controls */
+
+button,
+entry,
+tab,
+dropdown,
+spinbutton,
+switch,
+check {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_white;
+    border-radius: 0;
+    border: 1px solid alpha(@pa_white, 0.30);
+    box-shadow: none;
+}
+
+/* Semantic control families */
+
+.post-apollo-bookmark-bar button {
+    color: @pa_magenta;
+    border-color: alpha(@pa_magenta, 0.65);
+}
+
+button.destructive-action {
+    color: @pa_red;
+    border-color: @pa_red;
+}
+
+button.suggested-action {
+    color: @pa_green;
+    border-color: @pa_green;
+}
+
+button:checked {
+    background-color: alpha(@pa_purple, 0.22);
+    color: @pa_purple;
+    border-color: @pa_purple;
+}
+
+/* Post Apollo highlight language */
+
+button:hover,
+.post-apollo-bookmark-bar button:hover,
+tab:hover {
+    background-color: alpha(@pa_yellow, 0.15);
+    color: @pa_orange;
+    border-color: @pa_yellow;
+    box-shadow: 0 0 4px alpha(@pa_yellow, 0.25);
+}
+
+button:active,
+.post-apollo-bookmark-bar button:active {
+    background-color: alpha(@pa_yellow, 0.30);
+    color: @pa_orange;
+    border-color: @pa_yellow;
+}
+
+button:disabled {
+    background-color: @pa_dark;
+    color: alpha(@pa_white, 0.30);
+    border-color: alpha(@pa_white, 0.12);
+    box-shadow: none;
+}
+
+/* Input fields */
+
+entry,
+spinbutton {
+    color: @pa_white;
+    border-color: alpha(@pa_cyan, 0.65);
+}
+
+entry:focus-within,
+spinbutton:focus-within {
+    border-color: @pa_yellow;
+    box-shadow: 0 0 4px alpha(@pa_yellow, 0.25);
+}
+
+selection,
+entry text selection {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+}
+
+/* Tabs */
+
+tab:selected {
+    background-color: @pa_black;
+    color: @pa_white;
+    border-color: @pa_cyan;
+}
+
+/* Switches and checkboxes */
+
+switch slider {
+    background-color: @pa_white;
+    background-image: none;
+    border-radius: 0;
+}
+
+switch:checked,
+check:checked {
+    color: @pa_green;
+    border-color: @pa_green;
+}
+
+switch:checked slider {
+    background-color: @pa_green;
+}
+
+/* Scrollbars */
+
+scrollbar trough {
+    background-color: @pa_dark;
+}
+
+scrollbar slider {
+    background-color: alpha(@pa_white, 0.45);
+    background-image: none;
+    border-radius: 0;
+    min-width: 6px;
+    min-height: 6px;
+}
+
+scrollbar slider:hover {
+    background-color: @pa_yellow;
+}
+
+/* Sliders and progress */
+
+scale trough,
+progressbar trough {
+    background-color: @pa_black;
+    border-radius: 0;
+}
+
+scale slider,
+scale highlight {
+    background-color: @pa_purple;
+    background-image: none;
+    border-radius: 0;
+}
+
+progressbar progress {
+    background-color: @pa_cyan;
+    background-image: none;
+    border-radius: 0;
+}
+
+
+/* A1-A3.2 // Selection foreground correction */
+
+@define-color theme_selected_bg_color @pa_yellow;
+@define-color theme_selected_fg_color @pa_orange;
+
+entry:focus-within text selection,
+entry text:focus selection,
+entry text selection,
+textview text selection,
+label selection {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+    text-shadow: none;
+}
+
+
+/* A3.3 // Semantic control identities */
+
+.pa-navigation {
+    color: @pa_cyan;
+    border-color: @pa_cyan;
+}
+
+.pa-home {
+    color: @pa_green;
+    border-color: @pa_green;
+}
+
+.pa-new-tab {
+    color: @pa_white;
+    border-color: @pa_white;
+}
+
+.pa-overview {
+    color: @pa_purple;
+    border-color: @pa_purple;
+}
+
+.pa-bookmarks {
+    color: @pa_magenta;
+    border-color: @pa_magenta;
+}
+
+.pa-navigation:hover,
+.pa-home:hover,
+.pa-new-tab:hover,
+.pa-overview:hover,
+.pa-bookmarks:hover {
+    color: @pa_orange;
+    border-color: @pa_yellow;
+    background-color: alpha(@pa_yellow, 0.15);
+}
+
+
+/* A3.3 // Semantic control identities */
+
+.pa-navigation {
+    color: @pa_cyan;
+    border-color: @pa_cyan;
+}
+
+.pa-home {
+    color: @pa_green;
+    border-color: @pa_green;
+}
+
+.pa-new-tab {
+    color: @pa_white;
+    border-color: @pa_white;
+}
+
+.pa-overview {
+    color: @pa_purple;
+    border-color: @pa_purple;
+}
+
+.pa-bookmarks {
+    color: @pa_magenta;
+    border-color: @pa_magenta;
+}
+
+.pa-navigation:hover,
+.pa-home:hover,
+.pa-new-tab:hover,
+.pa-overview:hover,
+.pa-bookmarks:hover {
+    color: @pa_orange;
+    border-color: @pa_yellow;
+    background-color: alpha(@pa_yellow, 0.15);
+}
+
+/* A3.3c // Reload and new tab */
+
+.pa-reload {
+    color: @pa_yellow;
+    border-color: @pa_yellow;
+}
+
+.pa-new-tab {
+    color: @pa_orange;
+    border-color: @pa_orange;
+}
+
+.pa-reload:hover,
+.pa-new-tab:hover {
+    color: @pa_orange;
+    border-color: @pa_yellow;
+    background-color: alpha(@pa_yellow, 0.15);
+}
+
+.pa-reload:disabled {
+    color: alpha(@pa_yellow, 0.30);
+    border-color: alpha(@pa_yellow, 0.20);
+}
+
+.pa-new-tab:disabled {
+    color: alpha(@pa_orange, 0.30);
+    border-color: alpha(@pa_orange, 0.20);
+}
+
+/* A3.3c // Reload specificity correction */
+
+button.pa-reload,
+entry button.pa-reload,
+headerbar button.pa-reload,
+button.pa-reload image {
+    color: @pa_yellow;
+}
+
+button.pa-reload {
+    border-color: @pa_yellow;
+}
+
+button.pa-reload:hover,
+button.pa-reload:hover image {
+    color: @pa_orange;
+}
+
+button.pa-reload:disabled,
+button.pa-reload:disabled image {
+    color: alpha(@pa_yellow, 0.30);
+}
+
+/* Post Apollo // A4.1 */
+
+/* Secondary surfaces */
+
+@define-color dialog_bg_color @pa_dark;
+@define-color dialog_fg_color @pa_white;
+@define-color popover_bg_color @pa_dark;
+@define-color popover_fg_color @pa_white;
+@define-color sidebar_bg_color @pa_dark;
+@define-color sidebar_fg_color @pa_white;
+@define-color card_bg_color @pa_black;
+@define-color card_fg_color @pa_white;
+
+/* Windows and containers */
+
+window,
+dialog,
+popover,
+popover > contents,
+preferencespage,
+preferencesgroup,
+navigationview,
+sidebar,
+list,
+listview {
+    border-radius: 0;
+}
+
+dialog,
+popover > contents {
+    background-color: @pa_dark;
+    color: @pa_white;
+    border: 1px solid alpha(@pa_white, 0.40);
+    box-shadow: 0 4px 12px alpha(@pa_black, 0.60);
+}
+
+/* Cards and preference groups */
+
+.card,
+.boxed-list {
+    background-color: @pa_black;
+    color: @pa_white;
+    border-radius: 0;
+    border: 1px solid alpha(@pa_white, 0.22);
+}
+
+/* List rows and menu items */
+
+row,
+modelbutton {
+    border-radius: 0;
+    color: @pa_white;
+}
+
+popover modelbutton,
+popover row {
+    background-color: @pa_black;
+    color: @pa_white;
+}
+
+row:hover,
+modelbutton:hover,
+popover row:hover,
+popover modelbutton:hover {
+    background-color: alpha(@pa_yellow, 0.15);
+    color: @pa_orange;
+}
+
+row:selected,
+modelbutton:selected {
+    background-color: alpha(@pa_yellow, 0.22);
+    color: @pa_orange;
+}
+
+row:disabled,
+modelbutton:disabled {
+    color: alpha(@pa_white, 0.35);
+}
+
+/* Structural typography */
+
+.title,
+.heading {
+    color: @pa_white;
+}
+
+.subtitle,
+.dim-label {
+    color: alpha(@pa_white, 0.65);
+}
+
+/* Separators */
+
+separator {
+    background-color: alpha(@pa_white, 0.20);
+    min-height: 1px;
+    min-width: 1px;
+}
+
+/* Tooltips */
+
+tooltip,
+tooltip.background {
+    background-color: @pa_black;
+    color: @pa_white;
+    border: 1px solid @pa_yellow;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+tooltip label {
+    color: @pa_white;
+}
+
+/* Keyboard shortcut indicators */
+
+accelerator,
+.keycap {
+    color: @pa_purple;
+    border-radius: 0;
+}
+
+/* Semantic actions */
+
+.destructive-action {
+    color: @pa_red;
+}
+
+.suggested-action {
+    color: @pa_green;
+}
+
+.error {
+    color: @pa_red;
+}
+
+.warning {
+    color: @pa_yellow;
+}
+
+.success {
+    color: @pa_green;
+}
+
+
+/* Post Apollo // A4.2 Sway decoration */
+
+/* Floating surfaces */
+
+popover > contents,
+dialog {
+    border: 4px solid @pa_orange;
+    border-radius: 0;
+}
+
+dialog:backdrop {
+    border-color: @pa_white;
+}
+
+popover > arrow {
+    background-color: @pa_black;
+    border-color: @pa_orange;
+}
+
+/* Docked surfaces */
+
+sidebar,
+.sidebar {
+    border: 2px solid @pa_white;
+    border-radius: 0;
+}
+
+/* Explicit urgent surfaces */
+
+dialog.error,
+dialog.urgent {
+    border-color: @pa_red;
+}
+
+/* Keyboard shortcuts */
+
+accelerator,
+.keycap,
+shortcut,
+.shortcut {
+    color: @pa_orange;
+}
+
+
+/* A4.2c // Independent popup housing */
+
+popover {
+    background-color: @pa_dark;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+}
+
+popover > contents {
+    border: 4px solid @pa_orange;
+    box-shadow: none;
+}
+
+
+/* A4.2d // Restore popup frame gap */
+
+popover {
+    padding: 8px;
+    background-color: @pa_dark;
+    border: 1px solid @pa_magenta;
+}
+
+popover > contents {
+    border: 4px solid @pa_orange;
+    box-shadow: none;
+}
+
+/* A4.3c // Canonical CrossCloseButton */
+
+windowcontrols button.close,
+tab button.close,
+tab button.close-button,
+tabbox button.close,
+button.tab-close-button,
+button.close-button {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_white;
+    border: 1px solid @pa_red;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_red, 0.48);
+}
+
+windowcontrols button.close image,
+tab button.close image,
+tab button.close-button image,
+tabbox button.close image,
+button.tab-close-button image,
+button.close-button image {
+    color: @pa_white;
+}
+
+
+windowcontrols button.close:hover,
+tab button.close:hover,
+tab button.close-button:hover,
+tabbox button.close:hover,
+button.tab-close-button:hover,
+button.close-button:hover {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_red;
+    border: 1px solid @pa_red;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_red, 0.7);
+}
+
+windowcontrols button.close:hover image,
+tab button.close:hover image,
+tab button.close-button:hover image,
+tabbox button.close:hover image,
+button.tab-close-button:hover image,
+button.close-button:hover image {
+    color: @pa_red;
+}
+
+
+windowcontrols button.close:focus-visible,
+tab button.close:focus-visible,
+tab button.close-button:focus-visible,
+tabbox button.close:focus-visible,
+button.tab-close-button:focus-visible,
+button.close-button:focus-visible {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_red;
+    border: 1px solid @pa_red;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_red, 0.7);
+}
+
+windowcontrols button.close:focus-visible image,
+tab button.close:focus-visible image,
+tab button.close-button:focus-visible image,
+tabbox button.close:focus-visible image,
+button.tab-close-button:focus-visible image,
+button.close-button:focus-visible image {
+    color: @pa_red;
+}
+
+
+windowcontrols button.close:active,
+tab button.close:active,
+tab button.close-button:active,
+tabbox button.close:active,
+button.tab-close-button:active,
+button.close-button:active {
+    background-color: @pa_red;
+    background-image: none;
+    color: @pa_black;
+    border: 1px solid @pa_black;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_red, 0.6);
+}
+
+windowcontrols button.close:active image,
+tab button.close:active image,
+tab button.close-button:active image,
+tabbox button.close:active image,
+button.tab-close-button:active image,
+button.close-button:active image {
+    color: @pa_black;
+}
+
+windowcontrols button.close:disabled,
+tab button.close:disabled,
+tab button.close-button:disabled,
+tabbox button.close:disabled,
+button.tab-close-button:disabled,
+button.close-button:disabled {
+    opacity: 0.34;
+}
+
+/* Post Apollo // A4.4 */
+
+button {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_white;
+    border: 1px solid @pa_white;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_white, 0.22);
+    text-shadow: 0 0 7px alpha(@pa_white, 0.35);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_white, 0.35);
+}
+
+button image,
+button label {
+    color: @pa_white;
+}
+
+
+button:hover {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button:hover image,
+button:hover label {
+    color: @pa_orange;
+}
+
+
+button:checked {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+}
+
+button:checked image,
+button:checked label {
+    color: @pa_magenta;
+}
+
+
+button:focus-visible {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 2px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button:focus-visible image,
+button:focus-visible label {
+    color: @pa_orange;
+}
+
+
+button:active {
+    background-color: @pa_magenta;
+    background-image: none;
+    color: @pa_black;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.6);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+}
+
+button:active image,
+button:active label {
+    color: @pa_black;
+}
+
+
+button.pa-navigation,
+.pa-navigation > button {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_cyan;
+    border: 1px solid @pa_cyan;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_cyan, 0.22);
+    text-shadow: 0 0 7px alpha(@pa_cyan, 0.35);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_cyan, 0.35);
+}
+
+button.pa-navigation image,
+.pa-navigation > button image,
+button.pa-navigation label,
+.pa-navigation > button label {
+    color: @pa_cyan;
+}
+
+
+button.pa-navigation:hover,
+.pa-navigation > button:hover {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-navigation:hover image,
+.pa-navigation > button:hover image,
+button.pa-navigation:hover label,
+.pa-navigation > button:hover label {
+    color: @pa_orange;
+}
+
+
+button.pa-navigation:checked,
+.pa-navigation > button:checked {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+}
+
+button.pa-navigation:checked image,
+.pa-navigation > button:checked image,
+button.pa-navigation:checked label,
+.pa-navigation > button:checked label {
+    color: @pa_magenta;
+}
+
+
+button.pa-navigation:focus-visible,
+.pa-navigation > button:focus-visible {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 2px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-navigation:focus-visible image,
+.pa-navigation > button:focus-visible image,
+button.pa-navigation:focus-visible label,
+.pa-navigation > button:focus-visible label {
+    color: @pa_orange;
+}
+
+
+button.pa-navigation:active,
+.pa-navigation > button:active {
+    background-color: @pa_magenta;
+    background-image: none;
+    color: @pa_black;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.6);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+}
+
+button.pa-navigation:active image,
+.pa-navigation > button:active image,
+button.pa-navigation:active label,
+.pa-navigation > button:active label {
+    color: @pa_black;
+}
+
+
+button.pa-reload,
+.pa-reload > button {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_yellow;
+    border: 1px solid @pa_yellow;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_yellow, 0.22);
+    text-shadow: 0 0 7px alpha(@pa_yellow, 0.35);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_yellow, 0.35);
+}
+
+button.pa-reload image,
+.pa-reload > button image,
+button.pa-reload label,
+.pa-reload > button label {
+    color: @pa_yellow;
+}
+
+
+button.pa-reload:hover,
+.pa-reload > button:hover {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-reload:hover image,
+.pa-reload > button:hover image,
+button.pa-reload:hover label,
+.pa-reload > button:hover label {
+    color: @pa_orange;
+}
+
+
+button.pa-reload:checked,
+.pa-reload > button:checked {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+}
+
+button.pa-reload:checked image,
+.pa-reload > button:checked image,
+button.pa-reload:checked label,
+.pa-reload > button:checked label {
+    color: @pa_magenta;
+}
+
+
+button.pa-reload:focus-visible,
+.pa-reload > button:focus-visible {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 2px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-reload:focus-visible image,
+.pa-reload > button:focus-visible image,
+button.pa-reload:focus-visible label,
+.pa-reload > button:focus-visible label {
+    color: @pa_orange;
+}
+
+
+button.pa-reload:active,
+.pa-reload > button:active {
+    background-color: @pa_magenta;
+    background-image: none;
+    color: @pa_black;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.6);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+}
+
+button.pa-reload:active image,
+.pa-reload > button:active image,
+button.pa-reload:active label,
+.pa-reload > button:active label {
+    color: @pa_black;
+}
+
+
+button.pa-new-tab,
+.pa-new-tab > button {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_orange;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.22);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.35);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.35);
+}
+
+button.pa-new-tab image,
+.pa-new-tab > button image,
+button.pa-new-tab label,
+.pa-new-tab > button label {
+    color: @pa_orange;
+}
+
+
+button.pa-new-tab:hover,
+.pa-new-tab > button:hover {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-new-tab:hover image,
+.pa-new-tab > button:hover image,
+button.pa-new-tab:hover label,
+.pa-new-tab > button:hover label {
+    color: @pa_orange;
+}
+
+
+button.pa-new-tab:checked,
+.pa-new-tab > button:checked {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+}
+
+button.pa-new-tab:checked image,
+.pa-new-tab > button:checked image,
+button.pa-new-tab:checked label,
+.pa-new-tab > button:checked label {
+    color: @pa_magenta;
+}
+
+
+button.pa-new-tab:focus-visible,
+.pa-new-tab > button:focus-visible {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 2px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-new-tab:focus-visible image,
+.pa-new-tab > button:focus-visible image,
+button.pa-new-tab:focus-visible label,
+.pa-new-tab > button:focus-visible label {
+    color: @pa_orange;
+}
+
+
+button.pa-new-tab:active,
+.pa-new-tab > button:active {
+    background-color: @pa_magenta;
+    background-image: none;
+    color: @pa_black;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.6);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+}
+
+button.pa-new-tab:active image,
+.pa-new-tab > button:active image,
+button.pa-new-tab:active label,
+.pa-new-tab > button:active label {
+    color: @pa_black;
+}
+
+
+button.pa-home,
+.pa-home > button {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_green;
+    border: 1px solid @pa_green;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_green, 0.22);
+    text-shadow: 0 0 7px alpha(@pa_green, 0.35);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_green, 0.35);
+}
+
+button.pa-home image,
+.pa-home > button image,
+button.pa-home label,
+.pa-home > button label {
+    color: @pa_green;
+}
+
+
+button.pa-home:hover,
+.pa-home > button:hover {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-home:hover image,
+.pa-home > button:hover image,
+button.pa-home:hover label,
+.pa-home > button:hover label {
+    color: @pa_orange;
+}
+
+
+button.pa-home:checked,
+.pa-home > button:checked {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+}
+
+button.pa-home:checked image,
+.pa-home > button:checked image,
+button.pa-home:checked label,
+.pa-home > button:checked label {
+    color: @pa_magenta;
+}
+
+
+button.pa-home:focus-visible,
+.pa-home > button:focus-visible {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 2px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-home:focus-visible image,
+.pa-home > button:focus-visible image,
+button.pa-home:focus-visible label,
+.pa-home > button:focus-visible label {
+    color: @pa_orange;
+}
+
+
+button.pa-home:active,
+.pa-home > button:active {
+    background-color: @pa_magenta;
+    background-image: none;
+    color: @pa_black;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.6);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+}
+
+button.pa-home:active image,
+.pa-home > button:active image,
+button.pa-home:active label,
+.pa-home > button:active label {
+    color: @pa_black;
+}
+
+
+button.pa-overview,
+.pa-overview > button {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_purple;
+    border: 1px solid @pa_purple;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_purple, 0.22);
+    text-shadow: 0 0 7px alpha(@pa_purple, 0.35);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_purple, 0.35);
+}
+
+button.pa-overview image,
+.pa-overview > button image,
+button.pa-overview label,
+.pa-overview > button label {
+    color: @pa_purple;
+}
+
+
+button.pa-overview:hover,
+.pa-overview > button:hover {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-overview:hover image,
+.pa-overview > button:hover image,
+button.pa-overview:hover label,
+.pa-overview > button:hover label {
+    color: @pa_orange;
+}
+
+
+button.pa-overview:checked,
+.pa-overview > button:checked {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+}
+
+button.pa-overview:checked image,
+.pa-overview > button:checked image,
+button.pa-overview:checked label,
+.pa-overview > button:checked label {
+    color: @pa_magenta;
+}
+
+
+button.pa-overview:focus-visible,
+.pa-overview > button:focus-visible {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 2px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-overview:focus-visible image,
+.pa-overview > button:focus-visible image,
+button.pa-overview:focus-visible label,
+.pa-overview > button:focus-visible label {
+    color: @pa_orange;
+}
+
+
+button.pa-overview:active,
+.pa-overview > button:active {
+    background-color: @pa_magenta;
+    background-image: none;
+    color: @pa_black;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.6);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+}
+
+button.pa-overview:active image,
+.pa-overview > button:active image,
+button.pa-overview:active label,
+.pa-overview > button:active label {
+    color: @pa_black;
+}
+
+
+button.pa-bookmarks,
+.pa-bookmarks > button,
+.post-apollo-bookmark-bar button {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.22);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 0.35);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 0.35);
+}
+
+button.pa-bookmarks image,
+.pa-bookmarks > button image,
+.post-apollo-bookmark-bar button image,
+button.pa-bookmarks label,
+.pa-bookmarks > button label,
+.post-apollo-bookmark-bar button label {
+    color: @pa_magenta;
+}
+
+
+button.pa-bookmarks:hover,
+.pa-bookmarks > button:hover,
+.post-apollo-bookmark-bar button:hover {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-bookmarks:hover image,
+.pa-bookmarks > button:hover image,
+.post-apollo-bookmark-bar button:hover image,
+button.pa-bookmarks:hover label,
+.pa-bookmarks > button:hover label,
+.post-apollo-bookmark-bar button:hover label {
+    color: @pa_orange;
+}
+
+
+button.pa-bookmarks:checked,
+.pa-bookmarks > button:checked,
+.post-apollo-bookmark-bar button:checked {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+}
+
+button.pa-bookmarks:checked image,
+.pa-bookmarks > button:checked image,
+.post-apollo-bookmark-bar button:checked image,
+button.pa-bookmarks:checked label,
+.pa-bookmarks > button:checked label,
+.post-apollo-bookmark-bar button:checked label {
+    color: @pa_magenta;
+}
+
+
+button.pa-bookmarks:focus-visible,
+.pa-bookmarks > button:focus-visible,
+.post-apollo-bookmark-bar button:focus-visible {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 2px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-bookmarks:focus-visible image,
+.pa-bookmarks > button:focus-visible image,
+.post-apollo-bookmark-bar button:focus-visible image,
+button.pa-bookmarks:focus-visible label,
+.pa-bookmarks > button:focus-visible label,
+.post-apollo-bookmark-bar button:focus-visible label {
+    color: @pa_orange;
+}
+
+
+button.pa-bookmarks:active,
+.pa-bookmarks > button:active,
+.post-apollo-bookmark-bar button:active {
+    background-color: @pa_magenta;
+    background-image: none;
+    color: @pa_black;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.6);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+}
+
+button.pa-bookmarks:active image,
+.pa-bookmarks > button:active image,
+.post-apollo-bookmark-bar button:active image,
+button.pa-bookmarks:active label,
+.pa-bookmarks > button:active label,
+.post-apollo-bookmark-bar button:active label {
+    color: @pa_black;
+}
+
+
+button.pa-downloads,
+.pa-downloads > button {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_blue;
+    border: 1px solid @pa_blue;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_blue, 0.22);
+    text-shadow: 0 0 7px alpha(@pa_blue, 0.35);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_blue, 0.35);
+}
+
+button.pa-downloads image,
+.pa-downloads > button image,
+button.pa-downloads label,
+.pa-downloads > button label {
+    color: @pa_blue;
+}
+
+
+button.pa-downloads:hover,
+.pa-downloads > button:hover {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-downloads:hover image,
+.pa-downloads > button:hover image,
+button.pa-downloads:hover label,
+.pa-downloads > button:hover label {
+    color: @pa_orange;
+}
+
+
+button.pa-downloads:checked,
+.pa-downloads > button:checked {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+}
+
+button.pa-downloads:checked image,
+.pa-downloads > button:checked image,
+button.pa-downloads:checked label,
+.pa-downloads > button:checked label {
+    color: @pa_magenta;
+}
+
+
+button.pa-downloads:focus-visible,
+.pa-downloads > button:focus-visible {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 2px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-downloads:focus-visible image,
+.pa-downloads > button:focus-visible image,
+button.pa-downloads:focus-visible label,
+.pa-downloads > button:focus-visible label {
+    color: @pa_orange;
+}
+
+
+button.pa-downloads:active,
+.pa-downloads > button:active {
+    background-color: @pa_magenta;
+    background-image: none;
+    color: @pa_black;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.6);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+}
+
+button.pa-downloads:active image,
+.pa-downloads > button:active image,
+button.pa-downloads:active label,
+.pa-downloads > button:active label {
+    color: @pa_black;
+}
+
+
+button.pa-extensions,
+.pa-extensions > button {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_purple;
+    border: 1px solid @pa_purple;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_purple, 0.22);
+    text-shadow: 0 0 7px alpha(@pa_purple, 0.35);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_purple, 0.35);
+}
+
+button.pa-extensions image,
+.pa-extensions > button image,
+button.pa-extensions label,
+.pa-extensions > button label {
+    color: @pa_purple;
+}
+
+
+button.pa-extensions:hover,
+.pa-extensions > button:hover {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-extensions:hover image,
+.pa-extensions > button:hover image,
+button.pa-extensions:hover label,
+.pa-extensions > button:hover label {
+    color: @pa_orange;
+}
+
+
+button.pa-extensions:checked,
+.pa-extensions > button:checked {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+}
+
+button.pa-extensions:checked image,
+.pa-extensions > button:checked image,
+button.pa-extensions:checked label,
+.pa-extensions > button:checked label {
+    color: @pa_magenta;
+}
+
+
+button.pa-extensions:focus-visible,
+.pa-extensions > button:focus-visible {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 2px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-extensions:focus-visible image,
+.pa-extensions > button:focus-visible image,
+button.pa-extensions:focus-visible label,
+.pa-extensions > button:focus-visible label {
+    color: @pa_orange;
+}
+
+
+button.pa-extensions:active,
+.pa-extensions > button:active {
+    background-color: @pa_magenta;
+    background-image: none;
+    color: @pa_black;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.6);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+}
+
+button.pa-extensions:active image,
+.pa-extensions > button:active image,
+button.pa-extensions:active label,
+.pa-extensions > button:active label {
+    color: @pa_black;
+}
+
+
+button.pa-menu,
+.pa-menu > button {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_white;
+    border: 1px solid @pa_white;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_white, 0.22);
+    text-shadow: 0 0 7px alpha(@pa_white, 0.35);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_white, 0.35);
+}
+
+button.pa-menu image,
+.pa-menu > button image,
+button.pa-menu label,
+.pa-menu > button label {
+    color: @pa_white;
+}
+
+
+button.pa-menu:hover,
+.pa-menu > button:hover {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-menu:hover image,
+.pa-menu > button:hover image,
+button.pa-menu:hover label,
+.pa-menu > button:hover label {
+    color: @pa_orange;
+}
+
+
+button.pa-menu:checked,
+.pa-menu > button:checked {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+}
+
+button.pa-menu:checked image,
+.pa-menu > button:checked image,
+button.pa-menu:checked label,
+.pa-menu > button:checked label {
+    color: @pa_magenta;
+}
+
+
+button.pa-menu:focus-visible,
+.pa-menu > button:focus-visible {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_orange;
+    border: 2px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-menu:focus-visible image,
+.pa-menu > button:focus-visible image,
+button.pa-menu:focus-visible label,
+.pa-menu > button:focus-visible label {
+    color: @pa_orange;
+}
+
+
+button.pa-menu:active,
+.pa-menu > button:active {
+    background-color: @pa_magenta;
+    background-image: none;
+    color: @pa_black;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.6);
+    text-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+}
+
+button.pa-menu:active image,
+.pa-menu > button:active image,
+button.pa-menu:active label,
+.pa-menu > button:active label {
+    color: @pa_black;
+}
+
+
+button.destructive-action {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_white;
+    border: 1px solid @pa_red;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_red, 0.48), 0 0 10px alpha(@pa_red, 0.22);
+    text-shadow: 0 0 7px alpha(@pa_red, 0.35);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_red, 0.35);
+}
+
+button.destructive-action image,
+button.destructive-action label {
+    color: @pa_white;
+}
+
+
+button.destructive-action:hover {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_white;
+    border: 1px solid @pa_red;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_red, 0.7), 0 0 10px alpha(@pa_red, 0.32);
+    text-shadow: 0 0 7px alpha(@pa_red, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_red, 0.65);
+}
+
+button.destructive-action:hover image,
+button.destructive-action:hover label {
+    color: @pa_white;
+}
+
+
+button.destructive-action:focus-visible {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_white;
+    border: 2px solid @pa_red;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_red, 0.7), 0 0 10px alpha(@pa_red, 0.32);
+    text-shadow: 0 0 7px alpha(@pa_red, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_red, 0.65);
+}
+
+button.destructive-action:focus-visible image,
+button.destructive-action:focus-visible label {
+    color: @pa_white;
+}
+
+
+button.destructive-action:active {
+    background-color: @pa_red;
+    background-image: none;
+    color: @pa_black;
+    border: 1px solid @pa_black;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_red, 0.6), 0 0 10px alpha(@pa_red, 0.1);
+    text-shadow: 0 0 7px alpha(@pa_red, 0.85);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_red, 0.85);
+}
+
+button.destructive-action:active image,
+button.destructive-action:active label {
+    color: @pa_black;
+}
+
+
+windowcontrols button.close,
+tab button.close,
+tab button.close-button,
+tabbox button.close,
+button.tab-close-button,
+button.close-button {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_white;
+    border: 1px solid @pa_red;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_red, 0.48), 0 0 10px alpha(@pa_red, 0.22);
+    text-shadow: 0 0 7px alpha(@pa_red, 0.35);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_red, 0.35);
+}
+
+windowcontrols button.close image,
+tab button.close image,
+tab button.close-button image,
+tabbox button.close image,
+button.tab-close-button image,
+button.close-button image,
+windowcontrols button.close label,
+tab button.close label,
+tab button.close-button label,
+tabbox button.close label,
+button.tab-close-button label,
+button.close-button label {
+    color: @pa_white;
+}
+
+
+windowcontrols button.close:hover,
+tab button.close:hover,
+tab button.close-button:hover,
+tabbox button.close:hover,
+button.tab-close-button:hover,
+button.close-button:hover {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_red;
+    border: 1px solid @pa_red;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_red, 0.7), 0 0 10px alpha(@pa_red, 0.32);
+    text-shadow: 0 0 7px alpha(@pa_red, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_red, 0.65);
+}
+
+windowcontrols button.close:hover image,
+tab button.close:hover image,
+tab button.close-button:hover image,
+tabbox button.close:hover image,
+button.tab-close-button:hover image,
+button.close-button:hover image,
+windowcontrols button.close:hover label,
+tab button.close:hover label,
+tab button.close-button:hover label,
+tabbox button.close:hover label,
+button.tab-close-button:hover label,
+button.close-button:hover label {
+    color: @pa_red;
+}
+
+
+windowcontrols button.close:focus-visible,
+tab button.close:focus-visible,
+tab button.close-button:focus-visible,
+tabbox button.close:focus-visible,
+button.tab-close-button:focus-visible,
+button.close-button:focus-visible {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_red;
+    border: 2px solid @pa_red;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_red, 0.7), 0 0 10px alpha(@pa_red, 0.32);
+    text-shadow: 0 0 7px alpha(@pa_red, 0.65);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_red, 0.65);
+}
+
+windowcontrols button.close:focus-visible image,
+tab button.close:focus-visible image,
+tab button.close-button:focus-visible image,
+tabbox button.close:focus-visible image,
+button.tab-close-button:focus-visible image,
+button.close-button:focus-visible image,
+windowcontrols button.close:focus-visible label,
+tab button.close:focus-visible label,
+tab button.close-button:focus-visible label,
+tabbox button.close:focus-visible label,
+button.tab-close-button:focus-visible label,
+button.close-button:focus-visible label {
+    color: @pa_red;
+}
+
+
+windowcontrols button.close:active,
+tab button.close:active,
+tab button.close-button:active,
+tabbox button.close:active,
+button.tab-close-button:active,
+button.close-button:active {
+    background-color: @pa_red;
+    background-image: none;
+    color: @pa_black;
+    border: 1px solid @pa_black;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_red, 0.6), 0 0 10px alpha(@pa_red, 0.1);
+    text-shadow: 0 0 7px alpha(@pa_red, 0.85);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_red, 0.85);
+}
+
+windowcontrols button.close:active image,
+tab button.close:active image,
+tab button.close-button:active image,
+tabbox button.close:active image,
+button.tab-close-button:active image,
+button.close-button:active image,
+windowcontrols button.close:active label,
+tab button.close:active label,
+tab button.close-button:active label,
+tabbox button.close:active label,
+button.tab-close-button:active label,
+button.close-button:active label {
+    color: @pa_black;
+}
+
+button:disabled,
+button.pa-navigation:disabled,
+.pa-navigation > button:disabled,
+button.pa-reload:disabled,
+.pa-reload > button:disabled,
+button.pa-new-tab:disabled,
+.pa-new-tab > button:disabled,
+button.pa-home:disabled,
+.pa-home > button:disabled,
+button.pa-overview:disabled,
+.pa-overview > button:disabled,
+button.pa-bookmarks:disabled,
+.pa-bookmarks > button:disabled,
+button.pa-downloads:disabled,
+.pa-downloads > button:disabled,
+button.pa-extensions:disabled,
+.pa-extensions > button:disabled,
+button.pa-menu:disabled,
+.pa-menu > button:disabled,
+windowcontrols button.close:disabled,
+tab button.close:disabled,
+tab button.close-button:disabled,
+tabbox button.close:disabled,
+button.tab-close-button:disabled,
+button.close-button:disabled {
+    opacity: 0.34;
+    box-shadow: none;
+    text-shadow: none;
+    -gtk-icon-shadow: none;
+}
+
+/* A4.4b // Bookmark identity */
+
+.post-apollo-bookmark-bar button,
+.post-apollo-bookmark-bar button label {
+    color: @pa_purple;
+}
+
+.post-apollo-bookmark-bar button {
+    border-color: @pa_magenta;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.22);
+}
+
+.post-apollo-bookmark-bar button:hover,
+.post-apollo-bookmark-bar button:hover label {
+    color: @pa_orange;
+}
+
+.post-apollo-bookmark-bar button:hover {
+    border-color: @pa_orange;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+}
+
+.post-apollo-bookmark-bar button:active,
+.post-apollo-bookmark-bar button:active label {
+    color: @pa_black;
+}
+
+/* Native tab state language */
+
+tab {
+    background-color: @pa_black;
+    color: @pa_white;
+    border: 1px solid @pa_white;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_white, 0.22);
+}
+
+tab:hover {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+    border-color: @pa_orange;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+}
+
+tab:selected,
+tab:checked {
+    background-color: @pa_black;
+    color: @pa_magenta;
+    border-color: @pa_magenta;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+}
+
+tab:active {
+    background-color: @pa_magenta;
+    color: @pa_black;
+    border-color: @pa_magenta;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.60);
+}
+
+tab label {
+    color: inherit;
+}
+
+
+/* A4.4c // Persistent page selection */
+
+tab {
+    background-color: @pa_black;
+    color: @pa_magenta;
+    border-color: @pa_magenta;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.22);
+}
+
+tab:hover,
+tab:selected,
+tab:checked {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+    border-color: @pa_orange;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+}
+
+tab label {
+    color: inherit;
+}
+
+tab:active {
+    background-color: @pa_magenta;
+    color: @pa_black;
+    border-color: @pa_magenta;
+}
+
+/* Active bookmark appearance */
+
+.post-apollo-bookmark-bar button.pa-current-bookmark,
+.post-apollo-bookmark-bar button.pa-current-bookmark label {
+    color: @pa_orange;
+}
+
+.post-apollo-bookmark-bar button.pa-current-bookmark {
+    background-color: @pa_yellow;
+    border-color: @pa_orange;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+}
+
+
+/* A4.4d // Utility and input identity */
+
+.pa-menu > button,
+button.pa-menu,
+.page-menu-button-box button {
+    color: @pa_cyan;
+    border-color: @pa_cyan;
+    box-shadow: 0 0 3px alpha(@pa_cyan, 0.22);
+}
+
+/* User-entered text */
+
+entry,
+entry text,
+textview,
+textview text,
+spinbutton text,
+.location-entry text {
+    color: @pa_magenta;
+    caret-color: @pa_orange;
+    -gtk-secondary-caret-color: @pa_orange;
+}
+
+/* Placeholder text */
+
+entry text placeholder {
+    color: alpha(@pa_white, 0.45);
+}
+
+/* Preserve selection language */
+
+entry text selection,
+textview text selection,
+.location-entry text selection {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+}
+
+
+/* A4.4e // Post Apollo persistent selection */
+
+tab:selected,
+tab:checked,
+tab:selected:hover,
+tab:checked:hover,
+menubutton.pa-home > button:checked,
+menubutton.pa-home > button:checked:hover,
+.post-apollo-bookmark-bar button.pa-current-bookmark {
+    background-color: @pa_yellow;
+    background-image: none;
+    color: @pa_magenta;
+    border-color: @pa_magenta;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+}
+
+tab:selected label,
+tab:checked label,
+menubutton.pa-home > button:checked image,
+.post-apollo-bookmark-bar button.pa-current-bookmark label {
+    color: @pa_magenta;
+}
+
+
+/* A4.4f // Site Menu persistent selection */
+
+button.pa-navigation.pa-menu-open,
+button.pa-navigation.pa-menu-open:hover {
+    background-color: @pa_yellow;
+    color: @pa_magenta;
+    border-color: @pa_magenta;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+}
+
+button.pa-navigation.pa-menu-open image,
+button.pa-navigation.pa-menu-open:hover image {
+    color: @pa_magenta;
+}
+
+
+/* A4.4f // Site Menu persistent selection */
+
+button.pa-navigation.pa-menu-open,
+button.pa-navigation.pa-menu-open:hover {
+    background-color: @pa_yellow;
+    color: @pa_magenta;
+    border-color: @pa_magenta;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 1.0);
+}
+
+button.pa-navigation.pa-menu-open image,
+button.pa-navigation.pa-menu-open:hover image {
+    color: @pa_magenta;
+}
+
+
+/* Tab Overview // Green utility menu */
+
+taboverview headerbar menubutton > button {
+    background-color: @pa_black;
+    color: @pa_green;
+    border: 1px solid @pa_green;
+    box-shadow: 0 0 3px alpha(@pa_green, 0.22);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_green, 0.35);
+}
+
+taboverview headerbar menubutton > button:hover {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+    border-color: @pa_orange;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+}
+
+taboverview headerbar menubutton > button:checked,
+taboverview headerbar menubutton > button:checked:hover {
+    background-color: @pa_yellow;
+    color: @pa_magenta;
+    border-color: @pa_magenta;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+}
+
+taboverview headerbar menubutton > button:active {
+    background-color: @pa_magenta;
+    color: @pa_black;
+    border-color: @pa_magenta;
+}
+
+taboverview headerbar menubutton > button image {
+    color: inherit;
+}
+
+/* Post Apollo // A4.5 Semantic symbols */
+
+button.pa-add {
+    background-color: @pa_black;
+    color: @pa_green;
+    border: 1px solid @pa_green;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_green, 0.22);
+}
+
+button.pa-add image,
+button.pa-add label {
+    color: @pa_green;
+}
+
+
+button.pa-add:hover {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+}
+
+button.pa-add:hover image,
+button.pa-add:hover label {
+    color: @pa_orange;
+}
+
+
+button.pa-add:checked {
+    background-color: @pa_yellow;
+    color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+}
+
+button.pa-add:checked image,
+button.pa-add:checked label {
+    color: @pa_magenta;
+}
+
+
+button.pa-add:checked:hover {
+    background-color: @pa_yellow;
+    color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+}
+
+button.pa-add:checked:hover image,
+button.pa-add:checked:hover label {
+    color: @pa_magenta;
+}
+
+
+button.pa-add:active {
+    background-color: @pa_magenta;
+    color: @pa_black;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.6);
+}
+
+button.pa-add:active image,
+button.pa-add:active label {
+    color: @pa_black;
+}
+
+
+button.pa-add:disabled {
+    opacity: 0.34;
+    box-shadow: none;
+}
+
+
+button.pa-new-tab {
+    background-color: @pa_black;
+    color: @pa_green;
+    border: 1px solid @pa_green;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_green, 0.22);
+}
+
+button.pa-new-tab image,
+button.pa-new-tab label {
+    color: @pa_green;
+}
+
+
+button.pa-new-tab:hover {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+}
+
+button.pa-new-tab:hover image,
+button.pa-new-tab:hover label {
+    color: @pa_orange;
+}
+
+
+button.pa-new-tab:checked {
+    background-color: @pa_yellow;
+    color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+}
+
+button.pa-new-tab:checked image,
+button.pa-new-tab:checked label {
+    color: @pa_magenta;
+}
+
+
+button.pa-new-tab:checked:hover {
+    background-color: @pa_yellow;
+    color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+}
+
+button.pa-new-tab:checked:hover image,
+button.pa-new-tab:checked:hover label {
+    color: @pa_magenta;
+}
+
+
+button.pa-new-tab:active {
+    background-color: @pa_magenta;
+    color: @pa_black;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.6);
+}
+
+button.pa-new-tab:active image,
+button.pa-new-tab:active label {
+    color: @pa_black;
+}
+
+
+button.pa-new-tab:disabled {
+    opacity: 0.34;
+    box-shadow: none;
+}
+
+
+button.pa-minus {
+    background-color: @pa_black;
+    color: @pa_yellow;
+    border: 1px solid @pa_yellow;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_yellow, 0.22);
+}
+
+button.pa-minus image,
+button.pa-minus label {
+    color: @pa_yellow;
+}
+
+
+button.pa-minus:hover {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+}
+
+button.pa-minus:hover image,
+button.pa-minus:hover label {
+    color: @pa_orange;
+}
+
+
+button.pa-minus:checked {
+    background-color: @pa_yellow;
+    color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+}
+
+button.pa-minus:checked image,
+button.pa-minus:checked label {
+    color: @pa_magenta;
+}
+
+
+button.pa-minus:checked:hover {
+    background-color: @pa_yellow;
+    color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+}
+
+button.pa-minus:checked:hover image,
+button.pa-minus:checked:hover label {
+    color: @pa_magenta;
+}
+
+
+button.pa-minus:active {
+    background-color: @pa_magenta;
+    color: @pa_black;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.6);
+}
+
+button.pa-minus:active image,
+button.pa-minus:active label {
+    color: @pa_black;
+}
+
+
+button.pa-minus:disabled {
+    opacity: 0.34;
+    box-shadow: none;
+}
+
+/* A4.5a // Semantic artwork correction */
+
+button.pa-add image,
+button.pa-new-tab image {
+    color: @pa_green;
+    -gtk-icon-palette: success @pa_green,
+                      warning @pa_green,
+                      error @pa_green;
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_green, 0.35);
+}
+
+button.pa-minus image {
+    color: @pa_yellow;
+    -gtk-icon-palette: success @pa_yellow,
+                      warning @pa_yellow,
+                      error @pa_yellow;
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_yellow, 0.35);
+}
+
+button.pa-add:hover image,
+button.pa-new-tab:hover image,
+button.pa-minus:hover image {
+    color: @pa_orange;
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+button.pa-add:active image,
+button.pa-new-tab:active image,
+button.pa-minus:active image {
+    color: @pa_black;
+}
+
+
+/* Site Menu // Zoom artwork identity */
+
+.page-menu-zoom-box > button:first-child image {
+    color: @pa_yellow;
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_yellow, 0.35);
+}
+
+.page-menu-zoom-box > button:last-child image {
+    color: @pa_green;
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_green, 0.35);
+}
+
+.page-menu-zoom-box > button:hover image {
+    color: @pa_orange;
+}
+
+.page-menu-zoom-box > button:active image {
+    color: @pa_black;
+}
+
+
+/* A4.5a // Isolate popup interaction */
+
+popover,
+popover:hover,
+popover > contents,
+popover > contents:hover {
+    color: @pa_cyan;
+}
+
+popover .page-menu-zoom-box > button:first-child:not(:hover):not(:active) image {
+    color: @pa_yellow;
+}
+
+popover .page-menu-zoom-box > button:last-child:not(:hover):not(:active) image {
+    color: @pa_green;
+}
+
+popover .page-menu-zoom-box > button:hover image {
+    color: @pa_orange;
+}
+
+popover .page-menu-zoom-box > button:active image {
+    color: @pa_black;
+}
+
+popover modelbutton:not(:hover):not(:active) label {
+    color: @pa_cyan;
+}
+
+popover modelbutton:hover label {
+    color: @pa_orange;
+}
+
+
+/* A4.5a // Canonical zoom interaction states */
+
+/* Minus: idle */
+
+popover .page-menu-zoom-box > button:first-child {
+    background-color: @pa_black;
+    color: @pa_yellow;
+    border: 1px solid @pa_yellow;
+    box-shadow: 0 0 3px alpha(@pa_yellow, 0.22);
+}
+
+/* Plus: idle */
+
+popover .page-menu-zoom-box > button:last-child {
+    background-color: @pa_black;
+    color: @pa_green;
+    border: 1px solid @pa_green;
+    box-shadow: 0 0 3px alpha(@pa_green, 0.22);
+}
+
+/* Hover */
+
+popover .page-menu-zoom-box > button:hover {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+    border-color: @pa_orange;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+}
+
+popover .page-menu-zoom-box > button:hover image {
+    color: @pa_orange;
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+/* Pressed */
+
+popover .page-menu-zoom-box > button:active {
+    background-color: @pa_magenta;
+    color: @pa_black;
+    border-color: @pa_magenta;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.60);
+}
+
+popover .page-menu-zoom-box > button:active image {
+    color: @pa_black;
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 0.85);
+}
+
+/* Unavailable */
+
+popover .page-menu-zoom-box > button:disabled {
+    opacity: 0.34;
+    box-shadow: none;
+}
+
+
+/* A4.5a // Zoom icon state precedence */
+
+popover .page-menu-zoom-box > button:first-child:hover,
+popover .page-menu-zoom-box > button:last-child:hover {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+    border-color: @pa_orange;
+}
+
+popover .page-menu-zoom-box > button:first-child:hover image,
+popover .page-menu-zoom-box > button:last-child:hover image {
+    color: @pa_orange;
+    -gtk-icon-palette: success @pa_orange,
+                      warning @pa_orange,
+                      error @pa_orange;
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+popover .page-menu-zoom-box > button:first-child:active:hover,
+popover .page-menu-zoom-box > button:last-child:active:hover {
+    background-color: @pa_magenta;
+    color: @pa_black;
+    border-color: @pa_magenta;
+}
+
+popover .page-menu-zoom-box > button:first-child:active image,
+popover .page-menu-zoom-box > button:last-child:active image,
+popover .page-menu-zoom-box > button:first-child:active:hover image,
+popover .page-menu-zoom-box > button:last-child:active:hover image {
+    color: @pa_black;
+    -gtk-icon-palette: success @pa_black,
+                      warning @pa_black,
+                      error @pa_black;
+    -gtk-icon-shadow: none;
+}
+
+
+/* Zoom percentage interaction feedback */
+
+popover .page-menu-zoom-box > button:nth-child(2) label {
+    color: @pa_white;
+}
+
+popover .page-menu-zoom-box > button:nth-child(2):hover label {
+    color: @pa_orange;
+}
+
+popover .page-menu-zoom-box > button:nth-child(2):active label {
+    color: @pa_magenta;
+}
+
+popover .page-menu-zoom-box:active > button:nth-child(2) label {
+    color: @pa_magenta;
+}
+
+
+/* A4.5c // Address identity */
+
+.location-entry entry:not(:focus-within) text {
+    color: @pa_orange;
+}
+
+.location-entry entry:focus-within text {
+    color: @pa_magenta;
+    caret-color: @pa_orange;
+}
+
+.location-entry entry text selection {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+}
+
+
+/* A4.5c // Address identity */
+
+.location-entry entry:not(:focus-within) text {
+    color: @pa_orange;
+}
+
+.location-entry entry:focus-within text {
+    color: @pa_magenta;
+    caret-color: @pa_orange;
+}
+
+.location-entry entry text selection {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+}
+
+
+/* A4.5c // Address identity */
+
+.location-entry entry:not(:focus-within) text {
+    color: @pa_orange;
+}
+
+.location-entry entry:focus-within text {
+    color: @pa_magenta;
+    caret-color: @pa_orange;
+}
+
+.location-entry entry text selection {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+}
+
+
+/* A4.5d // Idle URL identity */
+
+label.pa-idle-url,
+.location-entry label.pa-idle-url {
+    color: @pa_orange;
+}
+
+.location-entry entry text {
+    color: @pa_magenta;
+    caret-color: @pa_orange;
+}
+
+.location-entry entry text selection {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+}
+
+
+/* A4.5e // Site Menu and address identity */
+
+.location-entry button.pa-navigation {
+    color: @pa_magenta;
+    border-color: @pa_magenta;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.22);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 0.35);
+}
+
+.location-entry button.pa-navigation > image {
+    color: @pa_magenta;
+}
+
+.location-entry button.pa-navigation:hover {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+    border-color: @pa_orange;
+}
+
+.location-entry button.pa-navigation:hover > image {
+    color: @pa_orange;
+}
+
+.location-entry button.pa-navigation:active {
+    background-color: @pa_magenta;
+    color: @pa_black;
+    border-color: @pa_magenta;
+}
+
+.location-entry button.pa-navigation:active > image {
+    color: @pa_black;
+}
+
+.location-entry button.pa-navigation.pa-menu-open,
+.location-entry button.pa-navigation.pa-menu-open:hover {
+    background-color: @pa_yellow;
+    color: @pa_magenta;
+    border-color: @pa_magenta;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.56);
+}
+
+.location-entry button.pa-navigation.pa-menu-open > image {
+    color: @pa_magenta;
+}
+
+/* Address display */
+
+label.pa-idle-url,
+.location-entry label.pa-idle-url,
+.location-entry entry:not(:focus-within) text {
+    color: @pa_cyan;
+}
+
+.location-entry entry:focus-within text {
+    color: @pa_magenta;
+    caret-color: @pa_orange;
+}
+
+.location-entry entry text selection {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+}
+
+
+/* Address bar // Physical frame */
+
+.location-entry {
+    border-color: @pa_cyan;
+}
+
+.location-entry:not(:focus-within) {
+    border: 1px solid @pa_cyan;
+    box-shadow: 0 0 3px alpha(@pa_cyan, 0.22);
+}
+
+.location-entry:focus-within {
+    border-color: @pa_orange;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+}
+
+/* Address text */
+
+label.pa-idle-url,
+.location-entry label.pa-idle-url,
+.location-entry entry:not(:focus-within) text {
+    color: @pa_orange;
+}
+
+.location-entry entry:focus-within text {
+    color: @pa_magenta;
+    caret-color: @pa_orange;
+}
+
+
+/* Address bar // Idle frame correction */
+
+.location-entry:not(:focus-within),
+.location-entry entry:not(:focus-within),
+entry.location-entry:not(:focus-within) {
+    border-color: @pa_cyan;
+    outline-color: @pa_cyan;
+    box-shadow: inset 0 0 0 1px @pa_cyan,
+                0 0 3px alpha(@pa_cyan, 0.22);
+}
+
+.location-entry:focus-within,
+.location-entry entry:focus-within,
+entry.location-entry:focus-within {
+    border-color: @pa_orange;
+    outline-color: @pa_orange;
+    box-shadow: inset 0 0 0 1px @pa_orange,
+                0 0 3px alpha(@pa_orange, 0.56);
+}
+
+
+/* Dedicated idle address bar frame */
+
+button.pa-url-display,
+button.pa-url-display:hover,
+button.pa-url-display:focus {
+    background-color: @pa_black;
+    border: 1px solid @pa_cyan;
+    box-shadow: 0 0 3px alpha(@pa_cyan, 0.22);
+    color: @pa_orange;
+}
+
+button.pa-url-display label {
+    color: @pa_orange;
+}
+
+
+/* Post Apollo // Scrollbars */
+
+scrollbar trough {
+    background-color: @pa_black;
+    border-radius: 0;
+}
+
+scrollbar slider {
+    background-color: @pa_magenta;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.22);
+}
+
+scrollbar slider:hover {
+    background-color: @pa_yellow;
+    border-color: @pa_orange;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+}
+
+scrollbar slider:active {
+    background-color: @pa_magenta;
+    border-color: @pa_magenta;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.60);
+}
+
+
+/* A4.6 // Preferences semantic lettering */
+
+.pa-pref-red label.title {
+    color: @pa_red;
+}
+
+.pa-pref-blue label.title {
+    color: @pa_blue;
+}
+
+.pa-pref-magenta label.title {
+    color: @pa_magenta;
+}
+
+/* Pencil / edit controls */
+
+button.pa-pref-yellow {
+    background-color: @pa_black;
+    color: @pa_yellow;
+    border: 1px solid @pa_yellow;
+    box-shadow: 0 0 3px alpha(@pa_yellow, 0.22);
+}
+
+button.pa-pref-yellow > image {
+    color: @pa_yellow;
+}
+
+button.pa-pref-yellow:hover {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+    border-color: @pa_orange;
+    box-shadow: 0 0 3px alpha(@pa_orange, 0.56);
+}
+
+button.pa-pref-yellow:hover > image {
+    color: @pa_orange;
+}
+
+button.pa-pref-yellow:active,
+button.pa-pref-yellow:active:hover {
+    background-color: @pa_magenta;
+    color: @pa_black;
+    border-color: @pa_magenta;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.60);
+}
+
+button.pa-pref-yellow:active > image,
+button.pa-pref-yellow:active:hover > image {
+    color: @pa_black;
+    -gtk-icon-shadow: none;
+}
+
+/* A4.6b // Semantic glow consistency */
+
+.pa-pref-red label.title {
+    color: @pa_red;
+    text-shadow: 0 0 7px alpha(@pa_red, 0.35);
+}
+
+button.pa-pref-red:not(:hover):not(:active):not(:disabled) {
+    color: @pa_red;
+    border-color: @pa_red;
+    box-shadow: 0 0 3px alpha(@pa_red, 0.22);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_red, 0.35);
+}
+
+button.pa-pref-red:not(:hover):not(:active) > image {
+    color: @pa_red;
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_red, 0.35);
+}
+
+
+.pa-pref-blue label.title {
+    color: @pa_blue;
+    text-shadow: 0 0 7px alpha(@pa_blue, 0.35);
+}
+
+button.pa-pref-blue:not(:hover):not(:active):not(:disabled) {
+    color: @pa_blue;
+    border-color: @pa_blue;
+    box-shadow: 0 0 3px alpha(@pa_blue, 0.22);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_blue, 0.35);
+}
+
+button.pa-pref-blue:not(:hover):not(:active) > image {
+    color: @pa_blue;
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_blue, 0.35);
+}
+
+
+.pa-pref-magenta label.title {
+    color: @pa_magenta;
+    text-shadow: 0 0 7px alpha(@pa_magenta, 0.35);
+}
+
+button.pa-pref-magenta:not(:hover):not(:active):not(:disabled) {
+    color: @pa_magenta;
+    border-color: @pa_magenta;
+    box-shadow: 0 0 3px alpha(@pa_magenta, 0.22);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 0.35);
+}
+
+button.pa-pref-magenta:not(:hover):not(:active) > image {
+    color: @pa_magenta;
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 0.35);
+}
+
+
+.pa-pref-yellow label.title {
+    color: @pa_yellow;
+    text-shadow: 0 0 7px alpha(@pa_yellow, 0.35);
+}
+
+button.pa-pref-yellow:not(:hover):not(:active):not(:disabled) {
+    color: @pa_yellow;
+    border-color: @pa_yellow;
+    box-shadow: 0 0 3px alpha(@pa_yellow, 0.22);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_yellow, 0.35);
+}
+
+button.pa-pref-yellow:not(:hover):not(:active) > image {
+    color: @pa_yellow;
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_yellow, 0.35);
+}
+
+
+/* Address text glow */
+
+button.pa-url-display label,
+label.pa-idle-url {
+    color: @pa_orange;
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.35);
+}
+
+.location-entry entry:focus-within text {
+    color: @pa_magenta;
+    text-shadow: 0 0 7px alpha(@pa_magenta, 0.35);
+    caret-color: @pa_orange;
+}
+
+/* A4.6d // Perimeter illumination */
+
+button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    background-color: @pa_black;
+    background-image: none;
+
+    
+    border-color: mix(@pa_white, @pa_white, 0.55);
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_white, 0.95),
+        inset 0 0 5px alpha(@pa_white, 0.35),
+        0 0 3px alpha(@pa_white, 0.85),
+        0 0 7px alpha(@pa_white, 0.45);
+
+}
+
+
+button.pa-navigation:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    background-color: @pa_black;
+    background-image: none;
+
+    
+    border-color: mix(@pa_white, @pa_cyan, 0.55);
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_cyan, 0.95),
+        inset 0 0 5px alpha(@pa_cyan, 0.35),
+        0 0 3px alpha(@pa_cyan, 0.85),
+        0 0 7px alpha(@pa_cyan, 0.45);
+
+}
+
+
+button.pa-new-tab:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+button.pa-add:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+button.pa-home:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+.pa-home > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    background-color: @pa_black;
+    background-image: none;
+
+    
+    border-color: mix(@pa_white, @pa_green, 0.55);
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_green, 0.95),
+        inset 0 0 5px alpha(@pa_green, 0.35),
+        0 0 3px alpha(@pa_green, 0.85),
+        0 0 7px alpha(@pa_green, 0.45);
+
+}
+
+
+button.pa-reload:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+button.pa-minus:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+button.pa-pref-yellow:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    background-color: @pa_black;
+    background-image: none;
+
+    
+    border-color: mix(@pa_white, @pa_yellow, 0.55);
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_yellow, 0.95),
+        inset 0 0 5px alpha(@pa_yellow, 0.35),
+        0 0 3px alpha(@pa_yellow, 0.85),
+        0 0 7px alpha(@pa_yellow, 0.45);
+
+}
+
+
+button.pa-bookmarks:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+.pa-bookmarks > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+.pa-bookmark-bar button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+button.pa-pref-magenta:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+.location-entry button.pa-navigation:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    background-color: @pa_black;
+    background-image: none;
+
+    
+    border-color: mix(@pa_white, @pa_magenta, 0.85);
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_magenta, 0.95),
+        inset 0 0 5px alpha(@pa_magenta, 0.35),
+        0 0 3px alpha(@pa_magenta, 0.85),
+        0 0 7px alpha(@pa_magenta, 0.65);
+
+}
+
+
+button.pa-downloads:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+.pa-downloads > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+button.pa-pref-blue:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    background-color: @pa_black;
+    background-image: none;
+
+    
+    border-color: mix(@pa_white, @pa_blue, 0.55);
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_blue, 0.95),
+        inset 0 0 5px alpha(@pa_blue, 0.35),
+        0 0 3px alpha(@pa_blue, 0.85),
+        0 0 7px alpha(@pa_blue, 0.45);
+
+}
+
+
+button.pa-overview:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+button.pa-extensions:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+.pa-extensions > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    background-color: @pa_black;
+    background-image: none;
+
+    
+    border-color: mix(@pa_white, @pa_purple, 0.55);
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_purple, 0.95),
+        inset 0 0 5px alpha(@pa_purple, 0.35),
+        0 0 3px alpha(@pa_purple, 0.85),
+        0 0 7px alpha(@pa_purple, 0.45);
+
+}
+
+
+button.destructive-action:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+button.pa-pref-red:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    background-color: @pa_black;
+    background-image: none;
+
+    
+    border-color: mix(@pa_white, @pa_red, 0.55);
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_red, 0.95),
+        inset 0 0 5px alpha(@pa_red, 0.35),
+        0 0 3px alpha(@pa_red, 0.85),
+        0 0 7px alpha(@pa_red, 0.45);
+
+}
+
+/* A4.6e // Semantic perimeter coverage */
+
+button.pa-add:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+button.pa-new-tab:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+.pa-new-tab > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+taboverview button.suggested-action:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+taboverview headerbar menubutton > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    border-color: mix(@pa_white, @pa_green, 0.55);
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_green, 0.95),
+        inset 0 0 5px alpha(@pa_green, 0.35),
+        0 0 3px alpha(@pa_green, 0.85),
+        0 0 7px alpha(@pa_green, 0.45);
+}
+
+
+button.pa-overview:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+.pa-overview:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+.pa-overview > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+.pa-overview button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    border-color: mix(@pa_white, @pa_purple, 0.55);
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_purple, 0.95),
+        inset 0 0 5px alpha(@pa_purple, 0.35),
+        0 0 3px alpha(@pa_purple, 0.85),
+        0 0 7px alpha(@pa_purple, 0.45);
+}
+
+
+button.pa-bookmarks:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+.pa-bookmarks > button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+.pa-bookmark-bar button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+.location-entry button.pa-navigation:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    border-color: mix(@pa_white, @pa_magenta, 0.55);
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_magenta, 0.95),
+        inset 0 0 5px alpha(@pa_magenta, 0.35),
+        0 0 3px alpha(@pa_magenta, 0.85),
+        0 0 7px alpha(@pa_magenta, 0.45);
+}
+
+
+windowcontrols button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+tab button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+tab button.close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+tabbox button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+taboverview button.close:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+taboverview button.close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display),
+button.close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    border-color: mix(@pa_white, @pa_red, 0.55);
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_red, 0.95),
+        inset 0 0 5px alpha(@pa_red, 0.35),
+        0 0 3px alpha(@pa_red, 0.85),
+        0 0 7px alpha(@pa_red, 0.45);
+}
+
+/* A4.6f // Verified overview button identities */
+
+taboverview button.new-tab-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    border-color: mix(@pa_white, @pa_green, 0.55);
+    color: @pa_green;
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_green, 0.95),
+        inset 0 0 5px alpha(@pa_green, 0.35),
+        0 0 3px alpha(@pa_green, 0.85),
+        0 0 7px alpha(@pa_green, 0.45);
+}
+
+taboverview button.tab-close-button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    border-color: mix(@pa_white, @pa_red, 0.55);
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_red, 0.95),
+        inset 0 0 5px alpha(@pa_red, 0.35),
+        0 0 3px alpha(@pa_red, 0.85),
+        0 0 7px alpha(@pa_red, 0.45);
+}
+
+
+/* A4.6g // Overview New Tab */
+
+button.new-tab-button.suggested-action:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_green;
+    border-color: mix(@pa_white, @pa_green, 0.55);
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_green, 0.95),
+        inset 0 0 5px alpha(@pa_green, 0.35),
+        0 0 3px alpha(@pa_green, 0.85),
+        0 0 7px alpha(@pa_green, 0.45);
+}
+
+button.new-tab-button:not(:hover):not(:active) label,
+button.new-tab-button:not(:hover):not(:active) image {
+    color: @pa_green;
+    text-shadow: 0 0 7px alpha(@pa_green, 0.35);
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_green, 0.35);
+}
+
+
+/* Clear entry // Red action identity */
+
+entry image.right {
+    color: @pa_red;
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_red, 0.65);
+}
+
+entry image.right:hover {
+    color: @pa_red;
+    background-color: @pa_yellow;
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_red, 0.85);
+}
+
+entry image.right:active {
+    color: @pa_black;
+    background-color: @pa_red;
+    -gtk-icon-shadow: none;
+}
+
+
+/* Site Menu // Magenta identity */
+
+.location-entry button.pa-navigation:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    color: @pa_magenta;
+    border-color: mix(@pa_white, @pa_magenta, 0.55);
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_magenta, 0.95),
+        inset 0 0 5px alpha(@pa_magenta, 0.35),
+        0 0 3px alpha(@pa_magenta, 0.85),
+        0 0 7px alpha(@pa_magenta, 0.45);
+}
+
+.location-entry button.pa-navigation:not(:hover):not(:active) > image {
+    color: @pa_magenta;
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 0.65);
+}
+
+
+/* Site Menu // Independent semantic illumination */
+
+button.pa-site-menu.pa-navigation:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_magenta;
+    border-color: mix(@pa_white, @pa_magenta, 0.55);
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_magenta, 0.95),
+        inset 0 0 5px alpha(@pa_magenta, 0.35),
+        0 0 3px alpha(@pa_magenta, 0.85),
+        0 0 7px alpha(@pa_magenta, 0.45);
+}
+
+button.pa-site-menu.pa-navigation:not(:hover):not(:active) > image {
+    color: @pa_magenta;
+    -gtk-icon-shadow: 0 0 7px alpha(@pa_magenta, 0.65);
+}
+
+
+/* Lower bar // Window focus divider */
+
+toolbarview > .bottom-bar {
+    border-top: 1px solid @pa_orange;
+    box-shadow:
+        0 -2px 5px alpha(@pa_orange, 0.45);
+}
+
+toolbarview > .bottom-bar:backdrop {
+    border-top-color: @pa_cyan;
+    box-shadow:
+        0 -2px 5px alpha(@pa_cyan, 0.45);
+}
+
+
+/* Upper bar // Window focus divider */
+
+toolbarview > .top-bar {
+    border-bottom: 1px solid @pa_orange;
+    box-shadow:
+        0 2px 5px alpha(@pa_orange, 0.45);
+}
+
+toolbarview > .top-bar:backdrop {
+    border-bottom-color: @pa_cyan;
+    box-shadow:
+        0 2px 5px alpha(@pa_cyan, 0.45);
+}
+
+
+/* Bookmark rail // Upper divider */
+
+.pa-bookmark-bar {
+    border-top: 1px solid @pa_cyan;
+    box-shadow: inset 0 2px 4px alpha(@pa_cyan, 0.35);
+}
+
+
+/* Bookmark rail // Upper divider */
+
+scrolledwindow.post-apollo-bookmark-bar {
+    border-top: 1px solid @pa_cyan;
+    box-shadow: inset 0 2px 4px alpha(@pa_cyan, 0.35);
+}
+
+
+/* Bookmark rail // Purple dividers */
+
+scrolledwindow.post-apollo-bookmark-bar {
+    border-top: 1px solid @pa_purple;
+    box-shadow: inset 0 2px 4px alpha(@pa_purple, 0.45);
+}
+
+toolbarview > .top-bar,
+toolbarview > .top-bar:backdrop {
+    border-bottom: 1px solid @pa_purple;
+    box-shadow: 0 2px 5px alpha(@pa_purple, 0.45);
+}
+
+/* Current bookmark // Persistent selected state */
+
+.post-apollo-bookmark-bar button.pa-current-bookmark,
+.post-apollo-bookmark-bar button.pa-current-bookmark:hover {
+    background-color: @pa_yellow;
+    background-image: none;
+    border: 1px solid @pa_magenta;
+    color: @pa_magenta;
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_magenta, 0.95),
+        0 0 3px alpha(@pa_magenta, 0.85),
+        0 0 7px alpha(@pa_magenta, 0.45);
+}
+
+.post-apollo-bookmark-bar button.pa-current-bookmark label {
+    color: @pa_magenta;
+    text-shadow: 0 0 7px alpha(@pa_magenta, 0.65);
+}
+
+
+/* Bookmark rail // Both physical dividers */
+
+scrolledwindow.post-apollo-bookmark-bar,
+scrolledwindow.post-apollo-bookmark-bar:backdrop {
+    border-top: 1px solid @pa_purple;
+    border-bottom: 1px solid @pa_purple;
+
+    box-shadow:
+        inset 0 2px 4px alpha(@pa_purple, 0.45),
+        inset 0 -2px 4px alpha(@pa_purple, 0.45);
+}
+
+/* Bookmark borders // Semantic perimeter */
+
+.post-apollo-bookmark-bar button:not(:hover):not(:active):not(:disabled) {
+    border-color: @pa_magenta;
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_magenta, 0.95),
+        inset 0 0 5px alpha(@pa_magenta, 0.35),
+        0 0 3px alpha(@pa_magenta, 0.85),
+        0 0 7px alpha(@pa_magenta, 0.45);
+}
+
+
+/* Restore upper window-focus boundary */
+
+toolbarview > .top-bar {
+    border-bottom: 1px solid @pa_orange;
+    box-shadow: 0 2px 5px alpha(@pa_orange, 0.45);
+}
+
+toolbarview > .top-bar:backdrop {
+    border-bottom: 1px solid @pa_cyan;
+    box-shadow: 0 2px 5px alpha(@pa_cyan, 0.45);
+}
+
+
+/* Bookmark rail // Independent semantic identity */
+
+scrolledwindow.post-apollo-bookmark-bar button:not(:hover):not(:active):not(:checked):not(:disabled):not(.pa-menu-open):not(.pa-current-bookmark):not(.pa-url-display) {
+    background-color: @pa_black;
+    background-image: none;
+    border: 1px solid @pa_magenta;
+    color: @pa_orange;
+
+    box-shadow:
+        inset 0 0 2px alpha(@pa_magenta, 0.95),
+        inset 0 0 5px alpha(@pa_magenta, 0.35),
+        0 0 3px alpha(@pa_magenta, 0.85),
+        0 0 7px alpha(@pa_magenta, 0.45);
+}
+
+scrolledwindow.post-apollo-bookmark-bar button:not(:hover):not(:active):not(.pa-current-bookmark) label {
+    color: @pa_orange;
+    text-shadow: 0 0 7px alpha(@pa_orange, 0.65);
+}
+
+
+/* Bookmark rail // Reactive upper divider */
+
+scrolledwindow.post-apollo-bookmark-bar {
+    border-top: 1px solid @pa_orange;
+    border-bottom: none;
+
+    box-shadow:
+        inset 0 2px 4px alpha(@pa_orange, 0.45);
+}
+
+scrolledwindow.post-apollo-bookmark-bar:backdrop {
+    border-top: 1px solid @pa_cyan;
+    border-bottom: none;
+
+    box-shadow:
+        inset 0 2px 4px alpha(@pa_cyan, 0.45);
+}
+
+
+/* Bookmark rail // Vertical balance */
+
+scrolledwindow.post-apollo-bookmark-bar,
+scrolledwindow.post-apollo-bookmark-bar:backdrop {
+    border-bottom: 1px solid transparent;
+    padding-top: 3px;
+    padding-bottom: 3px;
+}
+
+
+/* Bookmark rail // Optical centering */
+
+scrolledwindow.post-apollo-bookmark-bar viewport > box {
+    margin-top: 4px;
+    margin-bottom: 0;
+}
+
+
+/* Post Apollo // Star scrollbars */
+
+scrollbar,
+scrollbar trough {
+    background-color: @pa_black;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+}
+
+scrollbar.horizontal,
+scrollbar.horizontal trough {
+    min-height: 12px;
+}
+
+scrollbar.vertical,
+scrollbar.vertical trough {
+    min-width: 12px;
+}
+
+scrollbar slider,
+scrollbar slider:hover,
+scrollbar slider:active {
+    background-color: transparent;
+    background-image: url("icons/scroll-star.svg");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 12px 12px;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    min-height: 12px;
+    min-width: 12px;
+}
+
+
+/* Scrollbars // Cyan trace */
+
+scrollbar {
+    background-color: alpha(@pa_black, 0.75);
+}
+
+scrollbar.horizontal trough {
+    background-color: transparent;
+    background-image: linear-gradient(
+        to bottom,
+        transparent 45%,
+        @pa_cyan 45%,
+        @pa_cyan 55%,
+        transparent 55%
+    );
+}
+
+scrollbar.vertical trough {
+    background-color: transparent;
+    background-image: linear-gradient(
+        to right,
+        transparent 45%,
+        @pa_cyan 45%,
+        @pa_cyan 55%,
+        transparent 55%
+    );
+}
+
+scrollbar slider {
+    background-color: transparent;
+    background-position: center;
+}
+
+
+/* Scrollbars // Cyan trace */
+
+scrollbar {
+    background-color: alpha(@pa_black, 0.75);
+}
+
+scrollbar.horizontal trough {
+    background-color: transparent;
+    background-image: linear-gradient(
+        to bottom,
+        transparent 45%,
+        @pa_cyan 45%,
+        @pa_cyan 55%,
+        transparent 55%
+    );
+}
+
+scrollbar.vertical trough {
+    background-color: transparent;
+    background-image: linear-gradient(
+        to right,
+        transparent 45%,
+        @pa_cyan 45%,
+        @pa_cyan 55%,
+        transparent 55%
+    );
+}
+
+scrollbar slider {
+    background-color: transparent;
+    background-position: center;
+}
+
+
+/* Scrollbars // Cyan trace */
+
+scrollbar {
+    background-color: alpha(@pa_black, 0.75);
+}
+
+scrollbar.horizontal trough {
+    background-color: transparent;
+    background-image: linear-gradient(
+        to bottom,
+        transparent 45%,
+        @pa_cyan 45%,
+        @pa_cyan 55%,
+        transparent 55%
+    );
+}
+
+scrollbar.vertical trough {
+    background-color: transparent;
+    background-image: linear-gradient(
+        to right,
+        transparent 45%,
+        @pa_cyan 45%,
+        @pa_cyan 55%,
+        transparent 55%
+    );
+}
+
+scrollbar slider {
+    background-color: transparent;
+    background-position: center;
+}
+
+/* BEGIN PA NEON SCROLLBAR */
+
+scrollbar.horizontal,
+scrollbar.horizontal trough {
+    min-height: 16px;
+}
+
+scrollbar.vertical,
+scrollbar.vertical trough {
+    min-width: 16px;
+}
+
+scrollbar {
+    background-color: alpha(@pa_black, 0.75);
+}
+
+scrollbar.horizontal trough {
+    background-image: linear-gradient(
+        alpha(@pa_cyan, 0.82),
+        alpha(@pa_cyan, 0.82)
+    );
+    background-size: 100% 3px;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+scrollbar.vertical trough {
+    background-image: linear-gradient(
+        alpha(@pa_cyan, 0.82),
+        alpha(@pa_cyan, 0.82)
+    );
+    background-size: 3px 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+scrollbar slider,
+scrollbar slider:hover,
+scrollbar slider:active {
+    background-color: transparent;
+    background-image: url("icons/neon-scroll-star.svg");
+    background-size: 16px 16px;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-width: 16px;
+    min-height: 16px;
+    border: none;
+    box-shadow: none;
+}
+
+/* END PA NEON SCROLLBAR */
+
+/* Post Apollo // Fixed glowing star */
+
+scrollbar,
+scrollbar.horizontal trough {
+    min-height: 24px;
+}
+
+scrollbar.vertical,
+scrollbar.vertical trough {
+    min-width: 24px;
+}
+
+scrollbar slider {
+    min-width: 24px;
+    min-height: 24px;
+
+    background-color: transparent;
+    background-image: url("icons/scroll-star-idle.svg");
+    background-size: 24px 24px;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    border: none;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+}
+
+scrollbar slider:hover {
+    background-image: url("icons/scroll-star-hover.svg");
+}
+
+scrollbar slider:active {
+    background-image: url("icons/scroll-star-pressed.svg");
+}
+
+scrolledwindow.post-apollo-bookmark-bar
+scrollbar.horizontal slider {
+    min-width: 24px;
+    margin: 0;
+    padding: 0;
+}
+
+
+/* Post Apollo // Bookmark star containment */
+
+scrolledwindow.post-apollo-bookmark-bar {
+    min-width: 0;
+}
+
+scrolledwindow.post-apollo-bookmark-bar
+scrollbar.horizontal,
+scrolledwindow.post-apollo-bookmark-bar
+scrollbar.horizontal trough {
+    min-height: 24px;
+    padding: 0;
+    margin: 0;
+}
+
+scrolledwindow.post-apollo-bookmark-bar
+scrollbar.horizontal slider {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    margin: 0;
+    background-size: 24px 24px;
+}
+
+/* Preserve GTK's native opacity animation. */
+
+scrolledwindow.post-apollo-bookmark-bar
+scrollbar.overlay-indicator {
+    transition: none;
+}
+
+/* Post Apollo // Dedicated NeonScrollBar */
+
+scale.pa-neon-bookmark-scroll {
+    opacity: 0;
+    transition: opacity 500ms ease;
+    background: alpha(@pa_black, 0.75);
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-height: 24px;
+    box-shadow: none;
+}
+
+scale.pa-neon-bookmark-scroll.pa-revealed {
+    opacity: 1;
+}
+
+scale.pa-neon-bookmark-scroll trough {
+    min-height: 3px;
+    background-color: alpha(@pa_cyan, 0.82);
+    background-image: none;
+    border: none;
+    box-shadow: 0 0 2px alpha(@pa_cyan, 0.24);
+}
+
+scale.pa-neon-bookmark-scroll slider {
+    min-width: 24px;
+    min-height: 24px;
+    background-color: transparent;
+    background-image: url("icons/scroll-star-idle.svg");
+    background-size: 24px 24px;
+    background-position: center;
+    background-repeat: no-repeat;
+    border: none;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+}
+
+scale.pa-neon-bookmark-scroll slider:hover {
+    background-image: url("icons/scroll-star-hover.svg");
+}
+
+scale.pa-neon-bookmark-scroll slider:active {
+    background-image: url("icons/scroll-star-pressed.svg");
+}
+
+
+/* Post Apollo // Preferences semantic colors */
+
+.pa-pref-cyan label.title {
+    color: @pa_cyan;
+    text-shadow: 0 0 3px alpha(@pa_cyan, 0.45);
+}
+
+.pa-pref-red label.title {
+    color: @pa_red;
+    text-shadow: 0 0 3px alpha(@pa_red, 0.45);
+}
+
+.pa-pref-magenta label.title {
+    color: @pa_magenta;
+    text-shadow: 0 0 3px alpha(@pa_magenta, 0.45);
+}
+
+.pa-pref-green label.title {
+    color: @pa_green;
+    text-shadow: 0 0 3px alpha(@pa_green, 0.45);
+}
+
+.pa-pref-orange label.title {
+    color: @pa_orange;
+    text-shadow: 0 0 3px alpha(@pa_orange, 0.45);
+}
+
+/* Preferences navigation buttons */
+
+button.pa-nav-general {
+    color: @pa_cyan;
+    background: @pa_black;
+    border: 1px solid @pa_cyan;
+    border-radius: 0;
+    box-shadow: inset 0 0 3px alpha(@pa_cyan, .65),
+                0 0 5px alpha(@pa_cyan, .55);
+}
+
+button.pa-nav-general label,
+button.pa-nav-general image {
+    color: inherit;
+}
+
+button.pa-nav-general:hover {
+    background: @pa_yellow;
+    color: @pa_orange;
+    border-color: @pa_orange;
+}
+
+button.pa-nav-general:checked {
+    background: @pa_yellow;
+    color: @pa_magenta;
+    border-color: @pa_magenta;
+}
+
+button.pa-nav-general:active {
+    background: @pa_magenta;
+    color: @pa_black;
+    border-color: @pa_magenta;
+}
+
+
+button.pa-nav-privacy {
+    color: @pa_red;
+    background: @pa_black;
+    border: 1px solid @pa_red;
+    border-radius: 0;
+    box-shadow: inset 0 0 3px alpha(@pa_red, .65),
+                0 0 5px alpha(@pa_red, .55);
+}
+
+button.pa-nav-privacy label,
+button.pa-nav-privacy image {
+    color: inherit;
+}
+
+button.pa-nav-privacy:hover {
+    background: @pa_yellow;
+    color: @pa_orange;
+    border-color: @pa_orange;
+}
+
+button.pa-nav-privacy:checked {
+    background: @pa_yellow;
+    color: @pa_magenta;
+    border-color: @pa_magenta;
+}
+
+button.pa-nav-privacy:active {
+    background: @pa_magenta;
+    color: @pa_black;
+    border-color: @pa_magenta;
+}
+
+
+button.pa-nav-appearance {
+    color: @pa_magenta;
+    background: @pa_black;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow: inset 0 0 3px alpha(@pa_magenta, .65),
+                0 0 5px alpha(@pa_magenta, .55);
+}
+
+button.pa-nav-appearance label,
+button.pa-nav-appearance image {
+    color: inherit;
+}
+
+button.pa-nav-appearance:hover {
+    background: @pa_yellow;
+    color: @pa_orange;
+    border-color: @pa_orange;
+}
+
+button.pa-nav-appearance:checked {
+    background: @pa_yellow;
+    color: @pa_magenta;
+    border-color: @pa_magenta;
+}
+
+button.pa-nav-appearance:active {
+    background: @pa_magenta;
+    color: @pa_black;
+    border-color: @pa_magenta;
+}
+
+/* BEGIN PA PREF SWITCHER */
+
+dialog.preferences viewswitcher button.pa-nav-general.toggle:not(:hover):not(:active):not(:checked) {
+    color: @pa_cyan;
+    background-color: @pa_black;
+    background-image: none;
+    border: 1px solid @pa_cyan;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 3px alpha(@pa_cyan, .65),
+        0 0 5px alpha(@pa_cyan, .55);
+}
+
+dialog.preferences viewswitcher button.pa-nav-general.toggle:not(:hover):not(:active):not(:checked) label,
+dialog.preferences viewswitcher button.pa-nav-general.toggle:not(:hover):not(:active):not(:checked) image {
+    color: @pa_cyan;
+    text-shadow: 0 0 3px alpha(@pa_cyan, .45);
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_cyan, .45);
+}
+
+
+dialog.preferences viewswitcher button.pa-nav-general.toggle:hover:not(:active):not(:checked) {
+    color: @pa_orange;
+    background-color: @pa_yellow;
+    background-image: none;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 3px alpha(@pa_orange, .65),
+        0 0 5px alpha(@pa_orange, .55);
+}
+
+dialog.preferences viewswitcher button.pa-nav-general.toggle:hover:not(:active):not(:checked) label,
+dialog.preferences viewswitcher button.pa-nav-general.toggle:hover:not(:active):not(:checked) image {
+    color: @pa_orange;
+    text-shadow: 0 0 3px alpha(@pa_orange, .45);
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_orange, .45);
+}
+
+
+dialog.preferences viewswitcher button.pa-nav-general.toggle:checked:not(:active) {
+    color: @pa_magenta;
+    background-color: @pa_yellow;
+    background-image: none;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 3px alpha(@pa_magenta, .65),
+        0 0 5px alpha(@pa_magenta, .55);
+}
+
+dialog.preferences viewswitcher button.pa-nav-general.toggle:checked:not(:active) label,
+dialog.preferences viewswitcher button.pa-nav-general.toggle:checked:not(:active) image {
+    color: @pa_magenta;
+    text-shadow: 0 0 3px alpha(@pa_magenta, .45);
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_magenta, .45);
+}
+
+
+dialog.preferences viewswitcher button.pa-nav-general.toggle:active {
+    color: @pa_black;
+    background-color: @pa_magenta;
+    background-image: none;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 3px alpha(@pa_magenta, .65),
+        0 0 5px alpha(@pa_magenta, .55);
+}
+
+dialog.preferences viewswitcher button.pa-nav-general.toggle:active label,
+dialog.preferences viewswitcher button.pa-nav-general.toggle:active image {
+    color: @pa_black;
+    text-shadow: 0 0 3px alpha(@pa_black, .45);
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_black, .45);
+}
+
+
+dialog.preferences viewswitcher button.pa-nav-privacy.toggle:not(:hover):not(:active):not(:checked) {
+    color: @pa_red;
+    background-color: @pa_black;
+    background-image: none;
+    border: 1px solid @pa_red;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 3px alpha(@pa_red, .65),
+        0 0 5px alpha(@pa_red, .55);
+}
+
+dialog.preferences viewswitcher button.pa-nav-privacy.toggle:not(:hover):not(:active):not(:checked) label,
+dialog.preferences viewswitcher button.pa-nav-privacy.toggle:not(:hover):not(:active):not(:checked) image {
+    color: @pa_red;
+    text-shadow: 0 0 3px alpha(@pa_red, .45);
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_red, .45);
+}
+
+
+dialog.preferences viewswitcher button.pa-nav-privacy.toggle:hover:not(:active):not(:checked) {
+    color: @pa_orange;
+    background-color: @pa_yellow;
+    background-image: none;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 3px alpha(@pa_orange, .65),
+        0 0 5px alpha(@pa_orange, .55);
+}
+
+dialog.preferences viewswitcher button.pa-nav-privacy.toggle:hover:not(:active):not(:checked) label,
+dialog.preferences viewswitcher button.pa-nav-privacy.toggle:hover:not(:active):not(:checked) image {
+    color: @pa_orange;
+    text-shadow: 0 0 3px alpha(@pa_orange, .45);
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_orange, .45);
+}
+
+
+dialog.preferences viewswitcher button.pa-nav-privacy.toggle:checked:not(:active) {
+    color: @pa_magenta;
+    background-color: @pa_yellow;
+    background-image: none;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 3px alpha(@pa_magenta, .65),
+        0 0 5px alpha(@pa_magenta, .55);
+}
+
+dialog.preferences viewswitcher button.pa-nav-privacy.toggle:checked:not(:active) label,
+dialog.preferences viewswitcher button.pa-nav-privacy.toggle:checked:not(:active) image {
+    color: @pa_magenta;
+    text-shadow: 0 0 3px alpha(@pa_magenta, .45);
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_magenta, .45);
+}
+
+
+dialog.preferences viewswitcher button.pa-nav-privacy.toggle:active {
+    color: @pa_black;
+    background-color: @pa_magenta;
+    background-image: none;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 3px alpha(@pa_magenta, .65),
+        0 0 5px alpha(@pa_magenta, .55);
+}
+
+dialog.preferences viewswitcher button.pa-nav-privacy.toggle:active label,
+dialog.preferences viewswitcher button.pa-nav-privacy.toggle:active image {
+    color: @pa_black;
+    text-shadow: 0 0 3px alpha(@pa_black, .45);
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_black, .45);
+}
+
+
+dialog.preferences viewswitcher button.pa-nav-appearance.toggle:not(:hover):not(:active):not(:checked) {
+    color: @pa_magenta;
+    background-color: @pa_black;
+    background-image: none;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 3px alpha(@pa_magenta, .65),
+        0 0 5px alpha(@pa_magenta, .55);
+}
+
+dialog.preferences viewswitcher button.pa-nav-appearance.toggle:not(:hover):not(:active):not(:checked) label,
+dialog.preferences viewswitcher button.pa-nav-appearance.toggle:not(:hover):not(:active):not(:checked) image {
+    color: @pa_magenta;
+    text-shadow: 0 0 3px alpha(@pa_magenta, .45);
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_magenta, .45);
+}
+
+
+dialog.preferences viewswitcher button.pa-nav-appearance.toggle:hover:not(:active):not(:checked) {
+    color: @pa_orange;
+    background-color: @pa_yellow;
+    background-image: none;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 3px alpha(@pa_orange, .65),
+        0 0 5px alpha(@pa_orange, .55);
+}
+
+dialog.preferences viewswitcher button.pa-nav-appearance.toggle:hover:not(:active):not(:checked) label,
+dialog.preferences viewswitcher button.pa-nav-appearance.toggle:hover:not(:active):not(:checked) image {
+    color: @pa_orange;
+    text-shadow: 0 0 3px alpha(@pa_orange, .45);
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_orange, .45);
+}
+
+
+dialog.preferences viewswitcher button.pa-nav-appearance.toggle:checked:not(:active) {
+    color: @pa_magenta;
+    background-color: @pa_yellow;
+    background-image: none;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 3px alpha(@pa_magenta, .65),
+        0 0 5px alpha(@pa_magenta, .55);
+}
+
+dialog.preferences viewswitcher button.pa-nav-appearance.toggle:checked:not(:active) label,
+dialog.preferences viewswitcher button.pa-nav-appearance.toggle:checked:not(:active) image {
+    color: @pa_magenta;
+    text-shadow: 0 0 3px alpha(@pa_magenta, .45);
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_magenta, .45);
+}
+
+
+dialog.preferences viewswitcher button.pa-nav-appearance.toggle:active {
+    color: @pa_black;
+    background-color: @pa_magenta;
+    background-image: none;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 3px alpha(@pa_magenta, .65),
+        0 0 5px alpha(@pa_magenta, .55);
+}
+
+dialog.preferences viewswitcher button.pa-nav-appearance.toggle:active label,
+dialog.preferences viewswitcher button.pa-nav-appearance.toggle:active image {
+    color: @pa_black;
+    text-shadow: 0 0 3px alpha(@pa_black, .45);
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_black, .45);
+}
+
+/* END PA PREF SWITCHER */
+
+/* BEGIN PA PREF TEXT COLORS */
+
+dialog.preferences label.pa-text-yellow {
+    color: @pa_yellow;
+    text-shadow: 0 0 3px alpha(@pa_yellow, .45);
+}
+
+
+dialog.preferences label.pa-text-red {
+    color: @pa_red;
+    text-shadow: 0 0 3px alpha(@pa_red, .45);
+}
+
+
+dialog.preferences label.pa-text-magenta {
+    color: @pa_magenta;
+    text-shadow: 0 0 3px alpha(@pa_magenta, .45);
+}
+
+
+dialog.preferences label.pa-text-orange {
+    color: @pa_orange;
+    text-shadow: 0 0 3px alpha(@pa_orange, .45);
+}
+
+
+dialog.preferences label.pa-text-cyan {
+    color: @pa_cyan;
+    text-shadow: 0 0 3px alpha(@pa_cyan, .45);
+}
+
+
+dialog.preferences button.pa-pencil-yellow:not(:hover):not(:active):not(:checked) {
+    color: @pa_yellow;
+    background-color: @pa_black;
+    background-image: none;
+    border: 1px solid @pa_yellow;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 3px alpha(@pa_yellow, .65),
+        0 0 5px alpha(@pa_yellow, .55);
+}
+
+dialog.preferences button.pa-pencil-yellow:not(:hover):not(:active):not(:checked) image {
+    color: @pa_yellow;
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_yellow, .55);
+}
+
+
+dialog.preferences button.pa-pencil-yellow:hover:not(:active) {
+    color: @pa_orange;
+    background-color: @pa_yellow;
+    background-image: none;
+    border: 1px solid @pa_orange;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 3px alpha(@pa_orange, .65),
+        0 0 5px alpha(@pa_orange, .55);
+}
+
+dialog.preferences button.pa-pencil-yellow:hover:not(:active) image {
+    color: @pa_orange;
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_orange, .55);
+}
+
+
+dialog.preferences button.pa-pencil-yellow:checked:not(:active):not(:hover) {
+    color: @pa_magenta;
+    background-color: @pa_yellow;
+    background-image: none;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 3px alpha(@pa_magenta, .65),
+        0 0 5px alpha(@pa_magenta, .55);
+}
+
+dialog.preferences button.pa-pencil-yellow:checked:not(:active):not(:hover) image {
+    color: @pa_magenta;
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_magenta, .55);
+}
+
+
+dialog.preferences button.pa-pencil-yellow:active {
+    color: @pa_black;
+    background-color: @pa_magenta;
+    background-image: none;
+    border: 1px solid @pa_magenta;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 3px alpha(@pa_magenta, .65),
+        0 0 5px alpha(@pa_magenta, .55);
+}
+
+dialog.preferences button.pa-pencil-yellow:active image {
+    color: @pa_black;
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_black, .55);
+}
+
+/* END PA PREF TEXT COLORS */
+
+/* BEGIN PA PREF COLOR EXPANSION */
+
+dialog.preferences label.pa-text-magenta {
+    color: @pa_magenta;
+    text-shadow: 0 0 3px alpha(@pa_magenta, .45);
+}
+
+
+dialog.preferences label.pa-text-green {
+    color: @pa_green;
+    text-shadow: 0 0 3px alpha(@pa_green, .45);
+}
+
+
+dialog.preferences label.pa-text-yellow {
+    color: @pa_yellow;
+    text-shadow: 0 0 3px alpha(@pa_yellow, .45);
+}
+
+
+dialog.preferences label.pa-text-orange {
+    color: @pa_orange;
+    text-shadow: 0 0 3px alpha(@pa_orange, .45);
+}
+
+
+dialog.preferences label.pa-text-blue {
+    color: @pa_blue;
+    text-shadow: 0 0 3px alpha(@pa_blue, .45);
+}
+
+
+dialog.preferences label.pa-text-cyan {
+    color: @pa_cyan;
+    text-shadow: 0 0 3px alpha(@pa_cyan, .45);
+}
+
+
+/* Search engine names */
+
+dialog.preferences .pa-search-engines row label.title {
+    color: @pa_magenta;
+    text-shadow: 0 0 3px alpha(@pa_magenta, .45);
+}
+
+dialog.preferences .pa-search-engines label.pa-text-green {
+    color: @pa_green;
+}
+
+/* Pencil and directional-arrow buttons */
+
+dialog.preferences button.pa-pencil-yellow:not(:hover):not(:active),
+dialog.preferences button.pa-arrow-yellow:not(:hover):not(:active) {
+    color: @pa_yellow;
+    background-color: @pa_black;
+    background-image: none;
+    border: 1px solid @pa_yellow;
+    border-radius: 0;
+    box-shadow: inset 0 0 3px alpha(@pa_yellow, .65),
+                0 0 5px alpha(@pa_yellow, .55);
+}
+
+dialog.preferences button.pa-pencil-yellow:not(:hover):not(:active) image,
+dialog.preferences button.pa-arrow-yellow:not(:hover):not(:active) image {
+    color: @pa_yellow;
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_yellow, .55);
+}
+
+dialog.preferences button.pa-arrow-yellow:hover:not(:active) {
+    background-color: @pa_yellow;
+    color: @pa_orange;
+    border: 1px solid @pa_orange;
+}
+
+dialog.preferences button.pa-arrow-yellow:active {
+    background-color: @pa_magenta;
+    color: @pa_black;
+    border: 1px solid @pa_magenta;
+}
+
+/* END PA PREF COLOR EXPANSION */
+
+
+/* BEGIN PA PREF FINAL CSS */
+
+dialog.preferences label.pa-final-green,
+dialog.preferences .pa-final-green-row label.title,
+dialog.preferences .pa-search-engines label.pa-final-green {
+    color: @pa_green;
+    text-shadow: 0 0 3px alpha(@pa_green, .45);
+}
+
+dialog.preferences image.pa-final-arrow {
+    color: @pa_yellow;
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_yellow, .55);
+}
+
+dialog.preferences button.pa-pref-yellow:not(:hover):not(:active):not(:checked),
+dialog.preferences button.pa-pencil-yellow:not(:hover):not(:active):not(:checked) {
+    color: @pa_yellow;
+    background-color: @pa_black;
+    background-image: none;
+    border: 1px solid @pa_yellow;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 3px alpha(@pa_yellow, .65),
+        0 0 5px alpha(@pa_yellow, .55);
+}
+
+dialog.preferences .pa-zoom-output image {
+    color: @pa_yellow;
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_yellow, .45);
+}
+
+/* END PA PREF FINAL CSS */
+
+
+/* BEGIN PA PREF COMPLETION */
+
+dialog.preferences button.pa-pencil-border:not(:hover):not(:active) {
+    border: 1px solid @pa_yellow;
+    border-radius: 0;
+    background-color: @pa_black;
+    background-image: none;
+    color: @pa_yellow;
+    box-shadow: inset 0 0 3px alpha(@pa_yellow, .65),
+                0 0 5px alpha(@pa_yellow, .55);
+}
+
+dialog.preferences button.pa-pencil-border:not(:hover):not(:active) image {
+    color: @pa_yellow;
+    -gtk-icon-shadow: 0 0 3px alpha(@pa_yellow, .55);
+}
+
+dialog.preferences .pa-search-engines
+.pa-add-engine-green label,
+dialog.preferences .pa-search-engines
+.pa-add-engine-green label.title,
+dialog.preferences .pa-add-engine-green,
+dialog.preferences .pa-add-engine-green label {
+    color: @pa_green;
+    text-shadow: 0 0 3px alpha(@pa_green, .45);
+}
+
+/* END PA PREF COMPLETION */
+
+
+/* BEGIN PA PREF BORDER CORRECTION */
+
+/* Add Search Engine: override list-wide Magenta. */
+
+dialog.preferences .pa-search-engines
+row.activatable.button label.title.pa-final-green,
+
+dialog.preferences .pa-search-engines
+row.activatable.button label.title.pa-text-green,
+
+dialog.preferences .pa-search-engines
+row.activatable.button label.title {
+    color: @pa_green;
+    text-shadow: 0 0 3px alpha(@pa_green, .55);
+}
+
+/* Pencil buttons: physical Yellow perimeter. */
+
+dialog.preferences preferencespage
+button.pa-pencil-border:not(:hover):not(:active),
+
+dialog.preferences preferencespage
+button.pa-pencil-yellow:not(:hover):not(:active),
+
+dialog.preferences preferencespage
+button.pa-pref-yellow:not(:hover):not(:active) {
+    background-color: @pa_black;
+    background-image: none;
+    border-color: @pa_yellow;
+    border-style: solid;
+    border-width: 1px;
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 2px alpha(@pa_yellow, .95),
+        inset 0 0 5px alpha(@pa_yellow, .35),
+        0 0 3px alpha(@pa_yellow, .85),
+        0 0 7px alpha(@pa_yellow, .45);
+}
+
+dialog.preferences headerbar viewswitcher
+button.pa-nav-general.toggle:not(:hover):not(:active):not(:checked) {
+    border-color: @pa_cyan;
+    border-style: solid;
+    border-width: 1px;
+    border-radius: 0;
+    background-image: none;
+    background-color: @pa_black;
+    box-shadow:
+        inset 0 0 2px alpha(@pa_cyan, .95),
+        inset 0 0 5px alpha(@pa_cyan, .35),
+        0 0 3px alpha(@pa_cyan, .85),
+        0 0 7px alpha(@pa_cyan, .45);
+}
+
+dialog.preferences headerbar viewswitcher
+button.pa-nav-privacy.toggle:not(:hover):not(:active):not(:checked) {
+    border-color: @pa_red;
+    border-style: solid;
+    border-width: 1px;
+    border-radius: 0;
+    background-image: none;
+    background-color: @pa_black;
+    box-shadow:
+        inset 0 0 2px alpha(@pa_red, .95),
+        inset 0 0 5px alpha(@pa_red, .35),
+        0 0 3px alpha(@pa_red, .85),
+        0 0 7px alpha(@pa_red, .45);
+}
+
+dialog.preferences headerbar viewswitcher
+button.pa-nav-appearance.toggle:not(:hover):not(:active):not(:checked) {
+    border-color: @pa_magenta;
+    border-style: solid;
+    border-width: 1px;
+    border-radius: 0;
+    background-image: none;
+    background-color: @pa_black;
+    box-shadow:
+        inset 0 0 2px alpha(@pa_magenta, .95),
+        inset 0 0 5px alpha(@pa_magenta, .35),
+        0 0 3px alpha(@pa_magenta, .85),
+        0 0 7px alpha(@pa_magenta, .45);
+}
+
+/* END PA PREF BORDER CORRECTION */
+
+/* BEGIN PA PREF PERIMETERS */
+
+dialog.preferences button.pa-pencil-border.pa-pencil-border:not(:hover):not(:active):not(:checked) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_yellow;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_yellow;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_yellow,
+        inset 0 0 4px alpha(@pa_yellow, .65),
+        0 0 4px alpha(@pa_yellow, .75);
+}
+
+dialog.preferences button.pa-pencil-border.pa-pencil-border:not(:hover):not(:active):not(:checked):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-pencil-border.pa-pencil-border:hover:not(:active):not(:checked) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_orange;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_orange;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_orange,
+        inset 0 0 4px alpha(@pa_orange, .65),
+        0 0 4px alpha(@pa_orange, .75);
+}
+
+dialog.preferences button.pa-pencil-border.pa-pencil-border:hover:not(:active):not(:checked):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-pencil-border.pa-pencil-border:checked:not(:active) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_magenta;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_magenta;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_magenta,
+        inset 0 0 4px alpha(@pa_magenta, .65),
+        0 0 4px alpha(@pa_magenta, .75);
+}
+
+dialog.preferences button.pa-pencil-border.pa-pencil-border:checked:not(:active):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-pencil-border.pa-pencil-border:active {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_magenta;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_magenta;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_magenta,
+        inset 0 0 4px alpha(@pa_magenta, .65),
+        0 0 4px alpha(@pa_magenta, .75);
+}
+
+dialog.preferences button.pa-pencil-border.pa-pencil-border:active:focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:not(:hover):not(:active):not(:checked) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_yellow;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_yellow;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_yellow,
+        inset 0 0 4px alpha(@pa_yellow, .65),
+        0 0 4px alpha(@pa_yellow, .75);
+}
+
+dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:not(:hover):not(:active):not(:checked):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:hover:not(:active):not(:checked) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_orange;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_orange;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_orange,
+        inset 0 0 4px alpha(@pa_orange, .65),
+        0 0 4px alpha(@pa_orange, .75);
+}
+
+dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:hover:not(:active):not(:checked):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:checked:not(:active) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_magenta;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_magenta;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_magenta,
+        inset 0 0 4px alpha(@pa_magenta, .65),
+        0 0 4px alpha(@pa_magenta, .75);
+}
+
+dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:checked:not(:active):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:active {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_magenta;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_magenta;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_magenta,
+        inset 0 0 4px alpha(@pa_magenta, .65),
+        0 0 4px alpha(@pa_magenta, .75);
+}
+
+dialog.preferences button.pa-pencil-yellow.pa-pencil-yellow:active:focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-pref-yellow.pa-pref-yellow:not(:hover):not(:active):not(:checked) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_yellow;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_yellow;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_yellow,
+        inset 0 0 4px alpha(@pa_yellow, .65),
+        0 0 4px alpha(@pa_yellow, .75);
+}
+
+dialog.preferences button.pa-pref-yellow.pa-pref-yellow:not(:hover):not(:active):not(:checked):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-pref-yellow.pa-pref-yellow:hover:not(:active):not(:checked) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_orange;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_orange;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_orange,
+        inset 0 0 4px alpha(@pa_orange, .65),
+        0 0 4px alpha(@pa_orange, .75);
+}
+
+dialog.preferences button.pa-pref-yellow.pa-pref-yellow:hover:not(:active):not(:checked):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-pref-yellow.pa-pref-yellow:checked:not(:active) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_magenta;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_magenta;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_magenta,
+        inset 0 0 4px alpha(@pa_magenta, .65),
+        0 0 4px alpha(@pa_magenta, .75);
+}
+
+dialog.preferences button.pa-pref-yellow.pa-pref-yellow:checked:not(:active):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-pref-yellow.pa-pref-yellow:active {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_magenta;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_magenta;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_magenta,
+        inset 0 0 4px alpha(@pa_magenta, .65),
+        0 0 4px alpha(@pa_magenta, .75);
+}
+
+dialog.preferences button.pa-pref-yellow.pa-pref-yellow:active:focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-nav-general.pa-nav-general:not(:hover):not(:active):not(:checked) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_cyan;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_cyan;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_cyan,
+        inset 0 0 4px alpha(@pa_cyan, .65),
+        0 0 4px alpha(@pa_cyan, .75);
+}
+
+dialog.preferences button.pa-nav-general.pa-nav-general:not(:hover):not(:active):not(:checked):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-nav-general.pa-nav-general:hover:not(:active):not(:checked) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_orange;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_orange;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_orange,
+        inset 0 0 4px alpha(@pa_orange, .65),
+        0 0 4px alpha(@pa_orange, .75);
+}
+
+dialog.preferences button.pa-nav-general.pa-nav-general:hover:not(:active):not(:checked):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-nav-general.pa-nav-general:checked:not(:active) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_magenta;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_magenta;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_magenta,
+        inset 0 0 4px alpha(@pa_magenta, .65),
+        0 0 4px alpha(@pa_magenta, .75);
+}
+
+dialog.preferences button.pa-nav-general.pa-nav-general:checked:not(:active):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-nav-general.pa-nav-general:active {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_magenta;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_magenta;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_magenta,
+        inset 0 0 4px alpha(@pa_magenta, .65),
+        0 0 4px alpha(@pa_magenta, .75);
+}
+
+dialog.preferences button.pa-nav-general.pa-nav-general:active:focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-nav-privacy.pa-nav-privacy:not(:hover):not(:active):not(:checked) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_red;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_red;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_red,
+        inset 0 0 4px alpha(@pa_red, .65),
+        0 0 4px alpha(@pa_red, .75);
+}
+
+dialog.preferences button.pa-nav-privacy.pa-nav-privacy:not(:hover):not(:active):not(:checked):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-nav-privacy.pa-nav-privacy:hover:not(:active):not(:checked) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_orange;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_orange;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_orange,
+        inset 0 0 4px alpha(@pa_orange, .65),
+        0 0 4px alpha(@pa_orange, .75);
+}
+
+dialog.preferences button.pa-nav-privacy.pa-nav-privacy:hover:not(:active):not(:checked):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-nav-privacy.pa-nav-privacy:checked:not(:active) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_magenta;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_magenta;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_magenta,
+        inset 0 0 4px alpha(@pa_magenta, .65),
+        0 0 4px alpha(@pa_magenta, .75);
+}
+
+dialog.preferences button.pa-nav-privacy.pa-nav-privacy:checked:not(:active):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-nav-privacy.pa-nav-privacy:active {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_magenta;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_magenta;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_magenta,
+        inset 0 0 4px alpha(@pa_magenta, .65),
+        0 0 4px alpha(@pa_magenta, .75);
+}
+
+dialog.preferences button.pa-nav-privacy.pa-nav-privacy:active:focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-nav-appearance.pa-nav-appearance:not(:hover):not(:active):not(:checked) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_magenta;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_magenta;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_magenta,
+        inset 0 0 4px alpha(@pa_magenta, .65),
+        0 0 4px alpha(@pa_magenta, .75);
+}
+
+dialog.preferences button.pa-nav-appearance.pa-nav-appearance:not(:hover):not(:active):not(:checked):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-nav-appearance.pa-nav-appearance:hover:not(:active):not(:checked) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_orange;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_orange;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_orange,
+        inset 0 0 4px alpha(@pa_orange, .65),
+        0 0 4px alpha(@pa_orange, .75);
+}
+
+dialog.preferences button.pa-nav-appearance.pa-nav-appearance:hover:not(:active):not(:checked):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-nav-appearance.pa-nav-appearance:checked:not(:active) {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_magenta;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_magenta;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_magenta,
+        inset 0 0 4px alpha(@pa_magenta, .65),
+        0 0 4px alpha(@pa_magenta, .75);
+}
+
+dialog.preferences button.pa-nav-appearance.pa-nav-appearance:checked:not(:active):focus-visible {
+    outline-width: 2px;
+}
+
+
+dialog.preferences button.pa-nav-appearance.pa-nav-appearance:active {
+    border-image: none;
+    border-style: solid;
+    border-width: 1px;
+    border-color: @pa_magenta;
+    border-radius: 0;
+
+    outline-style: solid;
+    outline-width: 1px;
+    outline-color: @pa_magenta;
+    outline-offset: -2px;
+
+    box-shadow:
+        inset 0 0 0 1px @pa_magenta,
+        inset 0 0 4px alpha(@pa_magenta, .65),
+        0 0 4px alpha(@pa_magenta, .75);
+}
+
+dialog.preferences button.pa-nav-appearance.pa-nav-appearance:active:focus-visible {
+    outline-width: 2px;
+}
+
+/* END PA PREF PERIMETERS */

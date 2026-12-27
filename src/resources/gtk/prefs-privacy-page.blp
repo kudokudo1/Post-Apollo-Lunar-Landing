@@ -2,6 +2,7 @@ using Gtk 4.0;
 using Adw 1;
 
 template $PrefsPrivacyPage: Adw.PreferencesPage {
+  
   icon-name: "preferences-system-privacy-symbolic";
   title: _("Privacy");
   name: "privacy-page";
@@ -15,6 +16,7 @@ template $PrefsPrivacyPage: Adw.PreferencesPage {
     }
 
     Adw.SwitchRow enable_website_data_storage_row {
+      styles ["pa-pref-blue",]
       subtitle: _(
         "Allow websites to store cookies, databases, and local storage data. Disabling website data storage will break many websites."
       );
@@ -37,6 +39,7 @@ template $PrefsPrivacyPage: Adw.PreferencesPage {
     title: _("Personal Data");
 
     Adw.ActionRow {
+      styles ["pa-pref-blue",]
       title: _("Website _Data");
       activatable: true;
       use-underline: true;
@@ -58,6 +61,7 @@ template $PrefsPrivacyPage: Adw.PreferencesPage {
     }
 
     Adw.ActionRow {
+      styles ["pa-pref-magenta",]
       activatable: true;
       title: _("Autofill _Data");
       use-underline: true;

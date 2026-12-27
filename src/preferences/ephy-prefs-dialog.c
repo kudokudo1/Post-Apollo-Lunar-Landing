@@ -194,12 +194,295 @@ ephy_prefs_dialog_class_init (EphyPrefsDialogClass *klass)
   gtk_widget_class_bind_template_callback (widget_class, on_manage_webapp_additional_urls_row_activated);
 }
 
+
+
+/* BEGIN PA PREF LABEL COLORS */
+
+static gboolean
+pa_pref_is_pencil (const char *name)
+{
+  return g_strcmp0 (name, "document-edit-symbolic") == 0 ||
+         g_strcmp0 (name, "edit-symbolic") == 0 ||
+         g_strcmp0 (name, "pencil-symbolic") == 0 ||
+         g_strcmp0 (name, "text-editor-symbolic") == 0;
+}
+
+static void
+pa_color_preference_item (GtkWidget *widget)
+{
+  if (GTK_IS_LABEL (widget)) {
+    const char *title = gtk_label_get_text (GTK_LABEL (widget));
+    const char *style = NULL;
+
+    if (g_ascii_strcasecmp (title, "Default Zoom Level") == 0)
+      style = "pa-text-yellow";
+
+    else if (g_ascii_strcasecmp (title, "Intelligent Tracking Prevention") == 0 ||
+             g_ascii_strcasecmp (title, "Web Tracking") == 0)
+      style = "pa-text-red";
+
+    else if (g_ascii_strcasecmp (title, "Personal Data") == 0 ||
+             g_ascii_strcasecmp (title, "Custom Page") == 0)
+      style = "pa-text-magenta";
+
+    else if (g_ascii_strcasecmp (title, "Home Page") == 0 ||
+             g_ascii_strcasecmp (title, "Homepage") == 0 ||
+             g_ascii_strcasecmp (title, "Most Visited Pages") == 0)
+      style = "pa-text-orange";
+
+    else if (g_ascii_strcasecmp (title, "Blank Page") == 0 ||
+             g_ascii_strcasecmp (title, "Browsing") == 0 ||
+             g_ascii_strcasecmp (title, "Web Content") == 0)
+      style = "pa-text-cyan";
+
+    if (g_ascii_strcasecmp (title, "Custom Page") == 0 ||
+        g_ascii_strcasecmp (title, "Custom") == 0 ||
+        g_ascii_strcasecmp (title, "Custom:") == 0 ||
+        g_ascii_strcasecmp (title, "Custom Homepage") == 0 ||
+        g_ascii_strcasecmp (title, "Custom Home Page") == 0 ||
+        g_ascii_strcasecmp (title, "Search") == 0 ||
+        g_ascii_strcasecmp (title, "Search Engine") == 0 ||
+        g_ascii_strcasecmp (title, "Search Engines") == 0 ||
+        g_ascii_strcasecmp (title, "Default Search Engine") == 0 ||
+        g_ascii_strcasecmp (title, "Search Suggestions") == 0 ||
+        g_ascii_strcasecmp (title, "Enable Search Suggestions") == 0 ||
+        g_ascii_strcasecmp (title, "Style") == 0)
+      style = "pa-text-magenta";
+
+    if (g_ascii_strcasecmp (title, "Add Search Engine") == 0 ||
+        g_ascii_strcasecmp (title, "Add Language") == 0 ||
+        g_ascii_strcasecmp (title, "System Language") == 0 ||
+        g_ascii_strcasecmp (title, "Languages") == 0 ||
+        g_ascii_strcasecmp (title, "Spell Checking") == 0 ||
+        g_ascii_strcasecmp (title, "Enable Spell Checking") == 0)
+      style = "pa-text-green";
+
+    if (g_ascii_strcasecmp (title, "Mouse Gestures") == 0 ||
+        g_ascii_strcasecmp (title, "Enable Mouse Gestures") == 0 ||
+        g_ascii_strcasecmp (title, "Touch Navigation Gestures") == 0 ||
+        g_ascii_strcasecmp (title, "Enable Touch Navigation Gestures") == 0)
+      style = "pa-text-yellow";
+
+    if (g_ascii_strcasecmp (title, "Developer") == 0 ||
+        g_ascii_strcasecmp (title, "Reader Mode") == 0)
+      style = "pa-text-orange";
+
+    if (g_ascii_strcasecmp (title, "Forms and Autofill") == 0 ||
+        g_ascii_strcasecmp (title, "Forms & Autofill") == 0 ||
+        g_ascii_strcasecmp (title, "Autofill Forms") == 0)
+      style = "pa-text-blue";
+
+    if (g_ascii_strcasecmp (title, "Font") == 0 ||
+        g_ascii_strcasecmp (title, "Fonts") == 0)
+      style = "pa-text-cyan";
+
+    if (style)
+      gtk_widget_add_css_class (widget, style);
+  }
+
+  if (GTK_IS_BUTTON (widget)) {
+    if (pa_pref_is_pencil (
+            gtk_button_get_icon_name (GTK_BUTTON (widget))))
+      gtk_widget_add_css_class (widget, "pa-pencil-yellow");
+  }
+
+  if (GTK_IS_IMAGE (widget)) {
+    GtkWidget *button;
+    const char *icon = gtk_image_get_icon_name (GTK_IMAGE (widget));
+
+    if (icon &&
+        (g_str_has_prefix (icon, "go-up") ||
+         g_str_has_prefix (icon, "go-down") ||
+         g_str_has_prefix (icon, "go-next") ||
+         g_str_has_prefix (icon, "go-previous") ||
+         g_str_has_prefix (icon, "go-back") ||
+         g_str_has_prefix (icon, "go-forward"))) {
+      button = gtk_widget_get_ancestor (widget, GTK_TYPE_BUTTON);
+
+      if (button)
+        gtk_widget_add_css_class (button, "pa-arrow-yellow");
+    }
+
+
+    if (pa_pref_is_pencil (
+            gtk_image_get_icon_name (GTK_IMAGE (widget)))) {
+      button = gtk_widget_get_ancestor (widget, GTK_TYPE_BUTTON);
+
+      if (button)
+        gtk_widget_add_css_class (button, "pa-pencil-yellow");
+    }
+  }
+}
+
+/* END PA PREF LABEL COLORS */
+
+
+/* BEGIN PA PREF FINAL COLORS */
+
+static void
+pa_pref_zoom_value (GtkLabel *label,
+                    GParamSpec *pspec,
+                    gpointer data)
+{
+  const char *value = gtk_label_get_text (label);
+  const char *p = value;
+  PangoAttrList *attrs;
+  PangoAttribute *attr;
+
+  (void) pspec;
+  (void) data;
+
+  while (g_ascii_isdigit (*p))
+    p++;
+
+  if (p == value || g_strcmp0 (p, "%") != 0)
+    return;
+
+  attrs = pango_attr_list_new ();
+
+  attr = pango_attr_foreground_new (
+      0xF2F2, 0xBEBE, 0x4E4E);
+  attr->start_index = 0;
+  attr->end_index = p - value;
+  pango_attr_list_insert (attrs, attr);
+
+  attr = pango_attr_foreground_new (
+      0xDCDC, 0xF3F3, 0xFAFA);
+  attr->start_index = p - value;
+  attr->end_index = G_MAXUINT;
+  pango_attr_list_insert (attrs, attr);
+
+  gtk_label_set_attributes (label, attrs);
+  pango_attr_list_unref (attrs);
+}
+
+static void
+pa_pref_final_colors (GtkWidget *widget)
+{
+  if (GTK_IS_LABEL (widget)) {
+    const char *title = gtk_label_get_text (GTK_LABEL (widget));
+    char *lower = g_utf8_strdown (title, -1);
+    GtkWidget *parent;
+
+    if (g_str_has_prefix (lower, "add search engine") ||
+        g_str_has_prefix (lower, "system language"))
+      gtk_widget_add_css_class (widget, "pa-final-green");
+
+    g_free (lower);
+
+    for (parent = gtk_widget_get_parent (widget);
+         parent;
+         parent = gtk_widget_get_parent (parent)) {
+      if (gtk_widget_has_css_class (parent, "pa-zoom-output")) {
+        pa_pref_zoom_value (GTK_LABEL (widget), NULL, NULL);
+
+        if (!g_object_get_data (G_OBJECT (widget),
+                                "pa-zoom-connected")) {
+          g_signal_connect (widget, "notify::label",
+                            G_CALLBACK (pa_pref_zoom_value), NULL);
+          g_object_set_data (G_OBJECT (widget),
+                             "pa-zoom-connected",
+                             GINT_TO_POINTER (1));
+        }
+        break;
+      }
+    }
+  }
+
+  if (ADW_IS_PREFERENCES_ROW (widget)) {
+    const char *title = adw_preferences_row_get_title (
+        ADW_PREFERENCES_ROW (widget));
+
+    char *lower = g_utf8_strdown (title ? title : "", -1);
+
+    if (g_str_has_prefix (lower, "add search engine") ||
+        g_str_has_prefix (lower, "system language"))
+      gtk_widget_add_css_class (widget, "pa-final-green-row");
+
+    if (g_strcmp0 (title, "Default Zoom Level") == 0)
+      gtk_widget_add_css_class (widget, "pa-zoom-output");
+
+    g_free (lower);
+  }
+
+  if (GTK_IS_IMAGE (widget)) {
+    const char *icon = gtk_image_get_icon_name (GTK_IMAGE (widget));
+
+    if (icon &&
+        (g_str_has_prefix (icon, "go-") ||
+         g_str_has_prefix (icon, "pan-") ||
+         g_str_has_prefix (icon, "arrow-")))
+      gtk_widget_add_css_class (widget, "pa-final-arrow");
+  }
+}
+
+/* END PA PREF FINAL COLORS */
+
+static void
+pa_color_preferences_navigation (GtkWidget *widget)
+{
+  GtkWidget *child;
+
+  pa_color_preference_item (widget);
+  pa_pref_final_colors (widget);
+
+  if (g_strcmp0 (G_OBJECT_TYPE_NAME (widget),
+                 "EphySearchEngineListBox") == 0)
+    gtk_widget_add_css_class (widget, "pa-search-engines");
+
+
+
+  if (GTK_IS_LABEL (widget)) {
+    const char *title = gtk_label_get_text (GTK_LABEL (widget));
+    const char *style = NULL;
+    GtkWidget *parent;
+
+    if (g_strcmp0 (title, "General") == 0)
+      style = "pa-nav-general";
+    else if (g_strcmp0 (title, "Privacy") == 0)
+      style = "pa-nav-privacy";
+    else if (g_strcmp0 (title, "Appearance") == 0)
+      style = "pa-nav-appearance";
+
+    if (style) {
+      for (parent = gtk_widget_get_parent (widget);
+           parent;
+           parent = gtk_widget_get_parent (parent)) {
+        if (GTK_IS_BUTTON (parent)) {
+          if (gtk_widget_get_ancestor (
+                  parent, ADW_TYPE_HEADER_BAR))
+            gtk_widget_add_css_class (parent, style);
+
+          break;
+        }
+      }
+    }
+  }
+
+  for (child = gtk_widget_get_first_child (widget);
+       child;
+       child = gtk_widget_get_next_sibling (child))
+    pa_color_preferences_navigation (child);
+}
+
+static void
+pa_preferences_mapped (GtkWidget *widget,
+                       gpointer data)
+{
+  (void) data;
+  pa_color_preferences_navigation (widget);
+}
+
 static void
 ephy_prefs_dialog_init (EphyPrefsDialog *dialog)
 {
   EphySearchEngineListBox *search_engine_list_box;
 
   gtk_widget_init_template (GTK_WIDGET (dialog));
+
+  g_signal_connect (dialog, "map",
+                    G_CALLBACK (pa_preferences_mapped), NULL);
+
 
   gtk_widget_set_size_request (GTK_WIDGET (dialog), 360, 200);
   sync_extensions (dialog);

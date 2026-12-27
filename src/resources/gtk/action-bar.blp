@@ -3,7 +3,10 @@ using Adw 1;
 
 template $EphyActionBar: Adw.Bin {
   Box toolbar {
-    homogeneous: true;
+    homogeneous: false;
+    halign: start;
+    hexpand: false;
+    spacing: 4;
 
     styles [
       "toolbar",
@@ -15,6 +18,7 @@ template $EphyActionBar: Adw.Bin {
       tooltip-text: _("Back");
 
       styles [
+        "pa-navigation",
         "toolbar-button",
       ]
 
@@ -40,6 +44,7 @@ template $EphyActionBar: Adw.Bin {
       tooltip-text: _("Forward");
 
       styles [
+        "pa-navigation",
         "toolbar-button",
       ]
 
@@ -64,6 +69,8 @@ template $EphyActionBar: Adw.Bin {
     }
 
     Adw.TabButton tab_button {
+      styles ["pa-overview"]
+
       action-name: "win.tabs-view";
     }
 
@@ -73,17 +80,21 @@ template $EphyActionBar: Adw.Bin {
       icon-name: "ephy-library-symbolic";
 
       styles [
+        "pa-bookmarks",
         "toolbar-button",
       ]
     }
 
-    $EphyPageMenuButton menu_button {}
+    $EphyPageMenuButton menu_button {
+      styles ["pa-menu"]
+}
 
     MenuButton downloads_button {
       tooltip-text: _("Downloads");
       receives-default: true;
 
       styles [
+        "pa-downloads",
         "image-button",
         "toolbar-button",
       ]

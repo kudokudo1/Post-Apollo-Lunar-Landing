@@ -21,6 +21,7 @@
  */
 
 #include "prefs-appearance-page.h"
+#include "../theme/pa-theme-browser-pilot.h"
 
 #include <math.h>
 
@@ -57,6 +58,92 @@ struct _PrefsAppearancePage {
 };
 
 G_DEFINE_FINAL_TYPE (PrefsAppearancePage, prefs_appearance_page, ADW_TYPE_PREFERENCES_PAGE)
+
+/* BEGIN PA ZOOM FACTORY */
+
+static void
+pa_zoom_setup (GtkSignalListItemFactory *factory,
+               GtkListItem              *item,
+               gpointer                  data)
+{
+  GtkWidget *label = gtk_label_new (NULL);
+
+  (void) factory;
+  (void) data;
+
+  gtk_label_set_xalign (GTK_LABEL (label), 1.0);
+  gtk_list_item_set_child (item, label);
+}
+
+
+static void
+pa_zoom_bind (GtkSignalListItemFactory *factory,
+              GtkListItem              *item,
+              gpointer                  data)
+{
+  GtkWidget *label = gtk_list_item_get_child (item);
+  GObject *object = gtk_list_item_get_item (item);
+  const char *value;
+  const char *percent;
+  PangoAttrList *attrs;
+  PangoAttribute *attr;
+
+  (void) factory;
+  (void) data;
+
+  if (!GTK_IS_STRING_OBJECT (object))
+    return;
+
+  value = gtk_string_object_get_string (
+      GTK_STRING_OBJECT (object));
+
+  gtk_label_set_text (GTK_LABEL (label), value);
+
+  percent = strchr (value, '%');
+
+  attrs = pango_attr_list_new ();
+
+  attr = pango_attr_foreground_new (
+      0xF2F2, 0xBEBE, 0x4E4E);
+
+  attr->start_index = 0;
+  attr->end_index = percent ? percent - value : G_MAXUINT;
+
+  pango_attr_list_insert (attrs, attr);
+
+  if (percent) {
+    attr = pango_attr_foreground_new (
+        0xDCDC, 0xF3F3, 0xFAFA);
+
+    attr->start_index = percent - value;
+    attr->end_index = G_MAXUINT;
+
+    pango_attr_list_insert (attrs, attr);
+  }
+
+  gtk_label_set_attributes (GTK_LABEL (label), attrs);
+  pango_attr_list_unref (attrs);
+}
+
+static void
+pa_install_zoom_factory (AdwComboRow *row)
+{
+  GtkListItemFactory *factory;
+
+  factory = gtk_signal_list_item_factory_new ();
+
+  g_signal_connect (factory, "setup",
+                    G_CALLBACK (pa_zoom_setup), NULL);
+
+  g_signal_connect (factory, "bind",
+                    G_CALLBACK (pa_zoom_bind), NULL);
+
+  adw_combo_row_set_factory (row, factory);
+  g_object_unref (factory);
+}
+
+/* END PA ZOOM FACTORY */
+
 
 static gchar *
 reader_font_style_get_name (gpointer                 user_data,
@@ -358,6 +445,8 @@ setup_appearance_page (PrefsAppearancePage *appearance_page)
                     G_CALLBACK (js_edit_button_clicked_cb),
                     appearance_page);
 
+  pa_install_zoom_factory (ADW_COMBO_ROW (appearance_page->default_zoom_row));
+
   adw_combo_row_set_selected (ADW_COMBO_ROW (appearance_page->default_zoom_row),
                               ephy_zoom_get_index (g_settings_get_double (EPHY_SETTINGS_WEB, EPHY_PREFS_WEB_DEFAULT_ZOOM_LEVEL)));
 
@@ -419,6 +508,8 @@ prefs_appearance_page_init (PrefsAppearancePage *appearance_page)
   EphyEmbedShellMode mode = ephy_embed_shell_get_mode (ephy_embed_shell_get_default ());
 
   gtk_widget_init_template (GTK_WIDGET (appearance_page));
+
+  pa_theme_browser_pilot_add_controls (ADW_PREFERENCES_PAGE (appearance_page));
 
   gtk_widget_set_visible (appearance_page->reader_mode_box,
                           mode != EPHY_EMBED_SHELL_MODE_APPLICATION);

@@ -1267,6 +1267,16 @@ ephy_location_entry_init (EphyLocationEntry *self)
 
   gtk_widget_init_template (GTK_WIDGET (self));
 
+  gtk_widget_add_css_class (
+      GTK_WIDGET (self->url_button),
+      "pa-url-display");
+
+
+  gtk_widget_add_css_class (
+      GTK_WIDGET (self->url_button_label),
+      "pa-idle-url");
+
+
   g_signal_connect_object (G_OBJECT (gtk_editable_get_delegate (GTK_EDITABLE (self->text))), "delete-text", G_CALLBACK (on_delete_text), self, G_CONNECT_DEFAULT);
   g_signal_connect_object (G_OBJECT (gtk_editable_get_delegate (GTK_EDITABLE (self->text))), "insert-text", G_CALLBACK (on_insert_text), self, G_CONNECT_DEFAULT);
 }
