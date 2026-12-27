@@ -1,3 +1,13 @@
+# Post-Apollo-Lunar-Landing
+
+Lunar Landing is Post Apollo’s browser project, based on GNOME Web (Epiphany) 51.3 and WebKitGTK.
+
+This branch contains the appearance and identity checkpoint. The separate `post-apollo/security` branch preserves ongoing security work; `upstream-epiphany-51.3` preserves the original upstream baseline. No user profiles or credentials are included.
+
+The upstream documentation follows. Its license is retained in `COPYING`.
+
+---
+
 # GNOME Web
 
 GNOME Web (codename: Epiphany) is a GNOME web browser based on
