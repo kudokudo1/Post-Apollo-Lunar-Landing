@@ -96,6 +96,49 @@ gboolean pa_theme_manager_preview (PaThemeManager *m, const PaThemePalette *draf
     m->previewing = TRUE;
     return TRUE;
 }
+gboolean pa_theme_manager_prepare_portable (PaThemeManager *m,
+                                             const gchar *data, gsize length,
+                                             PaThemePalette *result, gboolean *changed,
+                                             GError **error)
+{
+    PaThemePalette imported, draft, clean;
+    gboolean assigned[PA_THEME_MAX_SLOTS] = {FALSE};
+    gboolean modified = FALSE;
+    g_return_val_if_fail (m && result && changed, FALSE);
+    if (m->recovery_reason) return reject (error, "RECOVERY_REQUIRED_NO_PREVIEW");
+    if (m->previewing) return reject (error, "FINISH_LOCAL_PREVIEW_FIRST");
+    /* The existing portable parser is intentionally v1 only. No CSS,
+     * browser-local v8, arbitrary properties, profile paths or scripts. */
+    if (!pa_theme_palette_parse (data, length, &imported, error)) return FALSE;
+    draft = m->committed;
+    for (guint role = 0; role < PA_THEME_COLOR_COUNT; role++) {
+        guint slot = pa_theme_palette_role_slot (&draft, role);
+        if (slot >= pa_theme_palette_slot_count (&draft))
+            return reject (error, "INVALID_BROWSER_ROLE_SLOT");
+        if (assigned[slot] && strcmp (draft.colors[slot], imported.colors[role]))
+            return reject (error, "ALIASED_BROWSER_ROLES_CONFLICT");
+        assigned[slot] = TRUE;
+        if (strcmp (draft.colors[slot], imported.colors[role])) {
+            g_strlcpy (draft.colors[slot], imported.colors[role], sizeof draft.colors[slot]);
+            modified = TRUE;
+        }
+    }
+    if (modified) {
+        if (same (&m->committed, &m->original)) {
+            g_strlcpy (draft.id, "browser-custom", sizeof draft.id);
+            draft.revision = 0;
+        }
+        if (draft.revision == PA_THEME_MAX_REVISION)
+            return reject (error, "REVISION_EXHAUSTED");
+        draft.revision++;
+    }
+    if (!pa_theme_store_validate (&draft, &clean, error)) return FALSE;
+    if (!allowed (m, &clean)) return reject (error, "PROTECTED_BUILTIN");
+    *result = clean;
+    *changed = modified;
+    return TRUE;
+}
+
 void pa_theme_manager_cancel (PaThemeManager *m)
 {
     m->previewing = FALSE;

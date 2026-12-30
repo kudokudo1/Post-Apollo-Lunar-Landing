@@ -1,0 +1,35 @@
+name: Lunar Landing Hologram portable preview
+on:
+  pull_request:
+    paths:
+      - 'src/theme/**'
+      - 'appearance/themes/original-post-apollo.json'
+      - 'appearance/tests/**'
+      - '.github/workflows/hologram-portable-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-theme:
+    runs-on: ubuntu-latest
+    container: fedora:44
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install isolated theme-test dependencies
+        run: dnf install -y --setopt=install_weak_deps=False gcc pkgconf-pkg-config glib2-devel json-glib-devel gtk4-devel libadwaita-devel python3 xorg-x11-server-Xvfb xorg-x11-xauth dbus-daemon
+      - name: Compile actual browser theme owner and editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          export HOME="$work/home" XDG_DATA_HOME="$work/data" XDG_CONFIG_HOME="$work/config" XDG_CACHE_HOME="$work/cache" XDG_RUNTIME_DIR="$work/runtime"
+          mkdir -m 700 "$HOME" "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR"
+          python3 src/theme/generate-theme-seed.py appearance/themes/original-post-apollo.json "$work/pa-theme-seed.h"
+          common=(src/theme/pa-theme-palette.c src/theme/pa-theme-store.c src/theme/pa-theme-manager.c)
+          gcc -Wall -Wextra "${common[@]}" src/theme/test-theme-manager.c $(pkg-config --cflags --libs gio-2.0 json-glib-1.0) -o "$work/manager"
+          "$work/manager"
+          gcc -Wall -Wextra -I"$work" "${common[@]}" src/theme/pa-theme-renderer.c src/theme/pa-theme-browser-pilot.c src/theme/test-theme-editor.c $(pkg-config --cflags --libs gio-2.0 json-glib-1.0 gtk4 libadwaita-1) -o "$work/editor"
+          dbus-run-session -- xvfb-run -a "$work/editor"
+          python3 -m unittest discover -s appearance/tests

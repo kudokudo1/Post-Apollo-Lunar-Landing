@@ -109,6 +109,78 @@ static void protected_builtin (void)
     g_assert_cmpstr (pa_theme_manager_effective (m)->colors[0], ==, original.colors[0]);
     pa_theme_manager_free (m); cleanup ();
 }
+static void portable_preview (void)
+{
+    setup ();
+    PaThemeManager *m = open_manager ();
+    PaThemePalette draft, custom_theme = original;
+    g_autofree gchar *recipe = NULL;
+    gsize length;
+    gboolean changed = FALSE;
+    g_assert_true (g_file_get_contents ("appearance/tests/fixtures/hologram-portable-preview.json", &recipe, &length, NULL));
+    g_assert_true (pa_theme_manager_prepare_portable (m, recipe, length, &draft, &changed, NULL));
+    g_assert_true (changed);
+    g_assert_cmpstr (draft.id, ==, "browser-custom");
+    g_assert_cmpint (draft.revision, ==, 1);
+    g_assert_cmpstr (draft.colors[5], ==, "#123456");
+    g_assert_cmpstr (pa_theme_manager_effective (m)->id, ==, original.id);
+    g_assert_true (pa_theme_manager_preview (m, &draft, NULL));
+    g_assert_false (pa_theme_manager_prepare_portable (m, recipe, length, &draft, &changed, NULL));
+    pa_theme_manager_cancel (m);
+    g_assert_cmpstr (pa_theme_manager_effective (m)->colors[5], ==, original.colors[5]);
+    g_autofree gchar *path = g_build_filename (dir, ".active.json", NULL);
+    g_assert_false (g_file_test (path, G_FILE_TEST_EXISTS));
+
+    /* Fixture-only explicit setup of independently authored browser theme:
+     * cyan uses an extra slot also referenced by a component, so the existing
+     * assignment follows the shared role. An unrelated extra slot remains
+     * untouched, as do names and geometry. */
+    g_strlcpy (custom_theme.id, "custom-appearance", sizeof custom_theme.id);
+    custom_theme.revision = 4;
+    custom_theme.extra_count = 2;
+    g_strlcpy (custom_theme.colors[12], "#AABBCC", sizeof custom_theme.colors[12]);
+    g_strlcpy (custom_theme.colors[13], "#112233", sizeof custom_theme.colors[13]);
+    g_strlcpy (custom_theme.slot_names[12], "linked cyan", sizeof custom_theme.slot_names[12]);
+    custom_theme.role_slots[5] = 13;
+    custom_theme.component_slots[0] = 13;
+    custom_theme.component_slots[1] = 14;
+    custom_theme.geometry[1] = 4;
+    g_assert_true (pa_theme_manager_preview (m, &custom_theme, NULL));
+    g_assert_true (pa_theme_manager_apply (m, NULL));
+    g_autofree gchar *before = NULL, *after = NULL;
+    gsize before_len, after_len;
+    g_assert_true (g_file_get_contents (path, &before, &before_len, NULL));
+    g_assert_true (pa_theme_manager_prepare_portable (m, recipe, length, &draft, &changed, NULL));
+    g_assert_true (changed);
+    g_assert_cmpstr (draft.id, ==, custom_theme.id);
+    g_assert_cmpint (draft.revision, ==, 5);
+    g_assert_cmpstr (draft.colors[5], ==, original.colors[5]);
+    g_assert_cmpstr (draft.colors[12], ==, "#123456");
+    g_assert_cmpstr (draft.colors[13], ==, "#112233");
+    g_assert_cmpstr (draft.slot_names[12], ==, "linked cyan");
+    g_assert_cmpint (draft.role_slots[5], ==, 13);
+    g_assert_cmpint (draft.component_slots[0], ==, 13);
+    g_assert_cmpint (draft.component_slots[1], ==, 14);
+    g_assert_cmpint (draft.geometry[1], ==, 4);
+    g_assert_true (pa_theme_manager_preview (m, &draft, NULL));
+    pa_theme_manager_cancel (m);
+    g_assert_cmpstr (pa_theme_manager_effective (m)->colors[12], ==, "#AABBCC");
+    g_assert_true (g_file_get_contents (path, &after, &after_len, NULL));
+    g_assert_cmpmem (before, before_len, after, after_len);
+
+    custom_theme.role_slots[0] = 13; /* red and cyan share one slot */
+    custom_theme.revision++;
+    g_assert_true (pa_theme_manager_preview (m, &custom_theme, NULL));
+    g_assert_true (pa_theme_manager_apply (m, NULL));
+    g_autoptr(GError) error = NULL;
+    g_assert_false (pa_theme_manager_prepare_portable (m, recipe, length, &draft, &changed, &error));
+    g_assert_cmpstr (error->message, ==, "ALIASED_BROWSER_ROLES_CONFLICT");
+    g_assert_cmpstr (pa_theme_manager_effective (m)->colors[12], ==, "#AABBCC");
+    g_clear_error (&error);
+    g_assert_false (pa_theme_manager_prepare_portable (m, "{\"version\":8}", 13, &draft, &changed, NULL));
+    pa_theme_manager_free (m);
+    cleanup ();
+}
 int main (int argc, char **argv)
 {
     g_test_init (&argc, &argv, NULL);
@@ -121,5 +193,6 @@ int main (int argc, char **argv)
     g_test_add_func ("/manager/competing-managers", competing_managers);
     g_test_add_func ("/manager/corrupt-fallback", corrupt_fallback);
     g_test_add_func ("/manager/protected-builtin", protected_builtin);
+    g_test_add_func ("/manager/portable-preview", portable_preview);
     return g_test_run ();
 }
