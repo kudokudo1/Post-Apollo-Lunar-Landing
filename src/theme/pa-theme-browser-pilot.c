@@ -35,7 +35,8 @@ typedef struct {
     GtkDrawingArea *swatch_samples[PA_THEME_MAX_SLOTS];
     GtkLabel *swatch_labels[PA_THEME_MAX_SLOTS];
     GdkRGBA swatch_colors[PA_THEME_MAX_SLOTS];
-    GtkEntry *hex, *identity, *slot_name;
+    GtkEntry *hex, *identity, *slot_name, *portable;
+    GtkWidget *preview_portable;
     GtkWidget *set_name, *add_slot, *remove_slot;
     GtkColorDialogButton *picker;
     GtkLabel *status;
@@ -163,6 +164,8 @@ static void buttons (Editor *e)
     gtk_widget_set_sensitive (e->load, owned);
     gtk_widget_set_sensitive (e->restore, owned && healthy);
     gtk_widget_set_sensitive (e->cancel, owned);
+    gtk_widget_set_sensitive (GTK_WIDGET (e->portable), owned && healthy && !e->state->previewing);
+    gtk_widget_set_sensitive (e->preview_portable, owned && healthy && e->valid && !e->state->previewing);
     gtk_widget_set_sensitive (GTK_WIDGET (e->choice), owned);
     gtk_widget_set_sensitive (e->swatches, owned && e->valid);
     gtk_widget_set_sensitive (GTK_WIDGET (e->hex), owned);
@@ -490,6 +493,22 @@ static void clicked (GtkButton *button, gpointer data)
     const gchar *id = gtk_editable_get_text (GTK_EDITABLE (e->identity));
     PaThemePalette value;
     if (s->owner != e) return;
+    if (widget == e->preview_portable) {
+        gboolean changed;
+        const gchar *recipe = gtk_editable_get_text (GTK_EDITABLE (e->portable));
+        if (!e->valid || !pa_theme_manager_prepare_portable (s->manager, recipe, strlen (recipe),
+                                                            &value, &changed, &error))
+            goto failed;
+        if (!changed) {
+            status (e, "The twelve shared colors already match. Browser theme unchanged.");
+            return;
+        }
+        if (!preview (e, &value, &error)) goto failed;
+        gtk_editable_set_text (GTK_EDITABLE (e->portable), "");
+        refresh (e);
+        status (e, "Hologram palette previewed. Browser slot assignments, names and geometry retained. Cancel restores the applied theme; Apply is separate.");
+        return;
+    }
     if (widget == e->set_geometry || widget == e->reset_geometry) {
         guint index = gtk_drop_down_get_selected (e->geometry_choice);
         guint encoded = widget == e->reset_geometry ? 0 : (guint) gtk_spin_button_get_value_as_int (e->geometry_value) + 1;
@@ -914,6 +933,14 @@ void pa_theme_browser_pilot_add_controls (AdwPreferencesPage *page)
     box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
     e->save = action_button (box, "Save As", group);
     e->load = action_button (box, "Load", group);
+    studio_add (library, box);
+    e->portable = GTK_ENTRY (gtk_entry_new ());
+    gtk_widget_set_name (GTK_WIDGET (e->portable), "pa-theme-hologram-palette");
+    gtk_entry_set_placeholder_text (e->portable, "Paste Hologram v1 palette JSON (12 shared colors)");
+    gtk_entry_set_max_length (e->portable, PA_THEME_MAX_BYTES);
+    studio_add (library, GTK_WIDGET (e->portable));
+    box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+    e->preview_portable = action_button (box, "Preview Hologram Palette", group);
     studio_add (library, box);
     box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
     e->apply = action_button (box, "Apply", group);

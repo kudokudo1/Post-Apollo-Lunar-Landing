@@ -113,6 +113,25 @@ int main (void)
     identity = find_widget (window, "pa-theme-id", FALSE);
     apply = find_widget (window, "Apply", TRUE);
     g_assert_nonnull (hex); g_assert_nonnull (identity); g_assert_nonnull (apply);
+    {
+        GtkWidget *portable = find_widget (window, "pa-theme-hologram-palette", FALSE);
+        g_autofree gchar *recipe = NULL;
+        gsize length;
+        g_assert_nonnull (portable);
+        g_assert_true (g_file_get_contents ("appearance/tests/fixtures/hologram-portable-preview.json", &recipe, &length, NULL));
+        g_strchomp (recipe);
+        gtk_editable_set_text (GTK_EDITABLE (portable), recipe);
+        click (window, "Preview Hologram Palette");
+        check_role_color (window, "#123456");
+        g_assert_true (gtk_widget_get_sensitive (apply));
+        g_assert_false (g_file_test (active, G_FILE_TEST_EXISTS));
+        g_assert_false (gtk_widget_get_sensitive (portable));
+        click (window, "Cancel");
+        check_role_color (window, "#55CFCA");
+        g_assert_false (g_file_test (active, G_FILE_TEST_EXISTS));
+        g_assert_true (gtk_widget_get_sensitive (portable));
+        g_print ("PASS: Actual Hologram portable palette input previews renderer and cancels without persist.\n");
+    }
     library = find_widget (window, "pa-theme-library", FALSE);
     g_assert_nonnull (library);
     model = gtk_drop_down_get_model (GTK_DROP_DOWN (library));
